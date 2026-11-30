@@ -1,15 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>TestaZap - IA, Agenda e Financeiro no WhatsApp</title>
   
-  <meta name="theme-color" content="#111b21">
+  <meta name="theme-color" content="#f0f2f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="https://studiotesta.com.br/favicon.ico">
   
+  <!-- Fonte Plus Jakarta Sans (Ultra nítida) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -20,6 +25,9 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
           colors: {
             wa: {
               bgDark: '#0c1317',
@@ -42,6 +50,10 @@
   </script>
 
   <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
     .wa-bg-pattern-dark {
       background-color: #0b141a;
       background-image: radial-gradient(#182229 1px, transparent 1px);
@@ -58,6 +70,9 @@
 </head>
 <body class="h-screen w-screen overflow-hidden font-sans antialiased bg-wa-bgLight dark:bg-wa-bgDark text-neutral-800 dark:text-neutral-200">
 
+  <!-- Input invisível compartilhado para upload do Logo -->
+  <input type="file" id="input-upload-logo" accept="image/*" class="hidden" onchange="processarUploadLogo(event)">
+
   <!-- ========================================================= -->
   <!-- TELA 1: LOGIN E CADASTRO -->
   <!-- ========================================================= -->
@@ -67,8 +82,8 @@
         <div class="flex items-center gap-3">
           <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
           <div>
-            <h1 class="text-xl font-bold leading-none">TestaZap</h1>
-            <p class="text-xs text-wa-green mt-1 font-medium">3 Dias Grátis • Agenda & Caixa</p>
+            <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">TestaZap</h1>
+            <p class="text-xs text-wa-green mt-1 font-semibold">3 Dias Grátis • Agenda & Caixa</p>
           </div>
         </div>
         <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
@@ -161,12 +176,19 @@
     <!-- COLUNA ESQUERDA (MENU ESTILO CHATS) -->
     <aside id="painel-sidebar" class="w-full md:w-[350px] lg:w-[390px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20">
       
-      <header class="h-16 px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
-        <div class="flex items-center space-x-3 min-w-0">
-          <div class="h-10 w-10 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0">⚡</div>
+      <header class="h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
+        <div class="flex items-center space-x-3.5 min-w-0">
+          <!-- Avatar / Logo Clicável estilo WhatsApp -->
+          <button onclick="document.getElementById('input-upload-logo').click()" class="relative group h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0 overflow-hidden border border-black/10 dark:border-white/10" title="Clique para alterar o logotipo">
+            <img id="sidebar-logo-img" src="" alt="Logo" class="hidden h-full w-full object-cover">
+            <span id="sidebar-logo-fallback">⚡</span>
+            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+              <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+            </div>
+          </button>
           <div class="min-w-0">
-            <h1 id="sidebar-empresa-nome" class="font-semibold text-sm leading-tight truncate">TestaZap</h1>
-            <p id="badge-top-status" class="text-[11px] text-neutral-500 font-medium flex items-center gap-1.5">
+            <h1 id="sidebar-empresa-nome" class="font-bold text-[17px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaZap</h1>
+            <p id="badge-top-status" class="text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5">
               <span class="h-2 w-2 rounded-full bg-amber-500"></span> Desconectado
             </p>
           </div>
@@ -184,40 +206,40 @@
 
       <!-- Banner Status do Plano -->
       <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
-        <div class="flex items-center gap-2 text-xs font-medium text-wa-green">
+        <div class="flex items-center gap-2 text-xs font-semibold text-wa-greenDark dark:text-wa-green">
           <i data-lucide="crown" class="w-4 h-4"></i>
           <span id="texto-validade-plano">Verificando plano...</span>
         </div>
-        <span class="text-[10px] font-bold uppercase underline text-wa-green">Assinar</span>
+        <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green">Assinar</span>
       </div>
 
       <!-- Filtros Rápidos -->
       <div class="p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-green text-white transition whitespace-nowrap">Agenda</button>
-        <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">Financeiro</button>
-        <button onclick="mudarAba('conexao')" id="pill-conexao" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">WhatsApp</button>
+        <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap">Agenda</button>
+        <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">Financeiro</button>
+        <button onclick="mudarAba('conexao')" id="pill-conexao" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">WhatsApp</button>
       </div>
 
       <!-- Lista de Módulos -->
       <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight dark:divide-wa-borderDark">
         
         <div onclick="mudarAba('agenda')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-500 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Central de Agendamentos</h2>
-              <span id="badge-agenda-hoje" class="text-[10px] bg-wa-green/15 text-wa-green px-2 py-0.5 rounded-full font-bold">0 hoje</span>
+              <h2 class="font-semibold text-sm truncate">Central de Agendamentos</h2>
+              <span id="badge-agenda-hoje" class="text-[10px] bg-wa-green/15 text-wa-greenDark dark:text-wa-green px-2 py-0.5 rounded-full font-bold">0 hoje</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Horários marcados pela IA e manuais</p>
           </div>
         </div>
 
         <div onclick="mudarAba('financeiro')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Painel Financeiro</h2>
-              <span class="text-[10px] text-emerald-500 font-semibold">Caixa</span>
+              <h2 class="font-semibold text-sm truncate">Painel Financeiro</h2>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Caixa</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Gráficos, entradas e despesas</p>
           </div>
@@ -227,29 +249,29 @@
           <div class="h-11 w-11 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Conectar WhatsApp</h2>
-              <span id="badge-status-conexao" class="text-[10px] text-amber-500 font-semibold">Pendente</span>
+              <h2 class="font-semibold text-sm truncate">Conectar WhatsApp</h2>
+              <span id="badge-status-conexao" class="text-[10px] text-amber-600 dark:text-amber-500 font-semibold">Pendente</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Pareamento via QR Code</p>
           </div>
         </div>
 
         <div onclick="mudarAba('agente')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Personalidade & Regras</h2>
+              <h2 class="font-semibold text-sm truncate">Personalidade, Logo & Regras</h2>
               <span class="text-[10px] text-neutral-400">IA & Voz</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Nome, voz e horários de atendimento</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Logotipo, nome, voz e horários</p>
           </div>
         </div>
 
         <div onclick="mudarAba('servicos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Tabela de Preços & PIX</h2>
+              <h2 class="font-semibold text-sm truncate">Tabela de Preços & PIX</h2>
               <span class="text-[10px] text-neutral-400">Catálogo</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Serviços, valores e chave PIX</p>
@@ -257,10 +279,10 @@
         </div>
 
         <div onclick="mudarAba('simulador')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-cyan-500/10 text-cyan-500 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Simulador ao Vivo</h2>
+              <h2 class="font-semibold text-sm truncate">Simulador ao Vivo</h2>
               <span class="text-[10px] text-wa-green font-semibold">IA Real</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Teste seu robô antes de atender</p>
@@ -268,11 +290,11 @@
         </div>
 
         <div onclick="mudarAba('assinatura')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-medium text-sm truncate">Assinatura & PIX</h2>
-              <span id="badge-preco-menu" class="text-[10px] text-amber-500 font-semibold">R$ 39,90</span>
+              <h2 class="font-semibold text-sm truncate">Assinatura & PIX</h2>
+              <span id="badge-preco-menu" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">R$ 39,90</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Renove seu acesso mensal</p>
           </div>
@@ -289,16 +311,16 @@
     <!-- ÁREA CENTRAL FULLSCREEN -->
     <main id="painel-main" class="hidden md:flex flex-1 flex-col bg-wa-bgLight dark:bg-wa-bgDark relative overflow-hidden wa-bg-pattern-light dark:wa-bg-pattern-dark">
       
-      <header class="h-16 px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
+      <header class="h-[68px] px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
         <div class="flex items-center space-x-3">
           <button onclick="voltarMenuMobile()" class="md:hidden p-2 -ml-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" title="Voltar ao Menu">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
-          <div id="header-avatar" class="h-10 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700 flex items-center justify-center text-wa-green">
+          <div id="header-avatar" class="h-10 w-10 rounded-full bg-white dark:bg-neutral-700 shadow-sm flex items-center justify-center text-wa-green">
             <i data-lucide="calendar-check" class="w-5 h-5"></i>
           </div>
           <div>
-            <h2 id="header-title" class="font-semibold text-sm">Central de Agendamentos</h2>
+            <h2 id="header-title" class="font-bold text-sm text-neutral-900 dark:text-white">Central de Agendamentos</h2>
             <p id="header-subtitle" class="text-xs text-neutral-500 hidden sm:block">Horários marcados pela IA no seu banco de dados</p>
           </div>
         </div>
@@ -306,7 +328,7 @@
           <button id="btn-desconectar-header" onclick="desconectarInstancia()" class="hidden bg-red-500/10 hover:bg-red-500/20 text-red-500 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-500/30 transition flex items-center gap-1.5">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Desconectar</span>
           </button>
-          <span class="hidden sm:flex text-[11px] px-2.5 py-1 rounded-full bg-wa-green/10 text-wa-green font-medium items-center gap-1">
+          <span class="hidden sm:flex text-[11px] px-2.5 py-1 rounded-full bg-wa-green/10 text-wa-greenDark dark:text-wa-green font-semibold items-center gap-1">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Isolamento Seguro
           </span>
         </div>
@@ -364,7 +386,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
                 <p class="text-xs text-neutral-500 font-semibold uppercase">Entradas (Receitas)</p>
-                <h3 id="fin-total-entradas" class="text-2xl font-extrabold text-emerald-500 mt-1">R$ 0,00</h3>
+                <h3 id="fin-total-entradas" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">R$ 0,00</h3>
               </div>
               <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
                 <p class="text-xs text-neutral-500 font-semibold uppercase">Saídas (Despesas)</p>
@@ -431,7 +453,7 @@
               <div class="h-20 w-20 bg-wa-green/10 text-wa-green rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">✓</div>
               <div>
                 <h3 id="nome-instancia-conectada" class="text-2xl font-bold">Empresa Conectada</h3>
-                <p class="text-sm text-wa-green font-medium mt-1">● WhatsApp Ativo e Integrado à IA</p>
+                <p class="text-sm text-wa-green font-semibold mt-1">● WhatsApp Ativo e Integrado à IA</p>
               </div>
               <p class="text-xs text-neutral-500 max-w-md mx-auto">Seu número está online. Os agendamentos feitos pelo WhatsApp aparecerão na hora na sua aba Agenda!</p>
               <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
@@ -443,14 +465,32 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 4: PERSONALIDADE & REGRAS -->
+          <!-- ABA 4: PERSONALIDADE, LOGO & REGRAS -->
           <!-- ========================================== -->
           <section id="aba-agente" class="hidden w-full max-w-3xl mx-auto space-y-6">
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5">
               <div>
-                <h3 class="text-xl font-bold">Personalidade, Voz e Regras</h3>
+                <h3 class="text-xl font-bold">Personalidade, Logotipo e Regras</h3>
                 <p class="text-xs text-neutral-500">Tudo o que você salvar aqui vai direto para o cérebro do seu atendente.</p>
               </div>
+
+              <!-- Card de Upload do Logo -->
+              <div class="p-4 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="h-14 w-14 rounded-full bg-wa-green flex items-center justify-center text-white text-xl font-bold overflow-hidden flex-shrink-0 shadow-sm">
+                    <img id="agente-logo-preview" src="" alt="Logo" class="hidden h-full w-full object-cover">
+                    <span id="agente-logo-fallback">⚡</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold">Logotipo da Empresa</h4>
+                    <p class="text-[11px] text-neutral-500">Redimensionado automaticamente para ícone leve (máx. 150x150px)</p>
+                  </div>
+                </div>
+                <button onclick="document.getElementById('input-upload-logo').click()" id="btn-upload-logo-agente" class="px-4 py-2 rounded-lg bg-wa-green hover:bg-wa-greenDark text-white text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                  Alterar Logo
+                </button>
+              </div>
+
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label class="text-xs font-semibold text-neutral-500 uppercase">Nome do Atendente:</label>
@@ -516,7 +556,7 @@
                   <h3 class="font-bold text-sm">Simulador com IA Real</h3>
                   <p id="simulador-status" class="text-[11px] text-wa-green">Online • Lendo suas configurações</p>
                 </div>
-                <button onclick="limparChatSimulador()" class="text-xs text-neutral-400 hover:text-neutral-200 transition">Limpar chat</button>
+                <button onclick="limparChatSimulador()" class="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition">Limpar chat</button>
               </div>
               <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-[350px] max-h-[500px] select-text">
                 <div class="flex items-start gap-2">
@@ -542,14 +582,14 @@
                 ⚠️ Seu período gratuito ou mensalidade expirou! Pague via PIX abaixo para liberar tudo na hora.
               </div>
               <div class="space-y-2">
-                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
+                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-greenDark dark:text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
                 <div class="flex items-baseline justify-center gap-1 pt-2">
                   <span class="text-sm text-neutral-500">R$</span>
-                  <span id="assinatura-valor-destaque" class="text-4xl font-extrabold">39,90</span>
+                  <span id="assinatura-valor-destaque" class="text-4xl font-extrabold text-neutral-900 dark:text-white">39,90</span>
                   <span class="text-sm text-neutral-500">/mês</span>
                 </div>
-                <p id="assinatura-subinfo-promo" class="text-xs text-wa-green font-medium">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
-                <p id="assinatura-vencimento-info" class="text-xs text-neutral-400">Vencimento atual: ---</p>
+                <p id="assinatura-subinfo-promo" class="text-xs text-wa-greenDark dark:text-wa-green font-semibold">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
+                <p id="assinatura-vencimento-info" class="text-xs text-neutral-500">Vencimento atual: ---</p>
               </div>
               <ul class="text-left text-xs space-y-2.5 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
                 <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Atendimento 24h por Texto e Áudio no WhatsApp</li>
@@ -570,7 +610,7 @@
                     <button onclick="copiarPix()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">Copiar</button>
                   </div>
                 </div>
-                <button onclick="reentrarAposPagamento()" class="w-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 py-2.5 rounded-xl text-xs font-semibold transition">
+                <button onclick="reentrarAposPagamento()" class="w-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 py-2.5 rounded-xl text-xs font-semibold transition">
                   Já paguei o PIX • Atualizar meu acesso
                 </button>
               </div>
@@ -591,7 +631,7 @@
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">Novo Agendamento Manual</h3>
-        <button onclick="document.getElementById('modal-novo-agendamento').classList.add('hidden')" class="text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="document.getElementById('modal-novo-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-neutral-900 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="salvarNovoAgendamento(event)" class="space-y-3 text-xs">
         <input type="text" id="ag-form-nome" required placeholder="Nome do Cliente" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
@@ -611,14 +651,14 @@
     <div class="w-full max-w-sm bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">Concluir e Lançar no Caixa</h3>
-        <button onclick="document.getElementById('modal-concluir-agendamento').classList.add('hidden')" class="text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="document.getElementById('modal-concluir-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-neutral-900 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="confirmarConclusaoAgendamento(event)" class="space-y-3 text-xs">
         <input type="hidden" id="conc-ag-id">
-        <p id="conc-ag-resumo" class="text-neutral-400"></p>
+        <p id="conc-ag-resumo" class="text-neutral-500"></p>
         <div>
           <label class="font-semibold text-neutral-500 uppercase">Valor Cobrado (R$):</label>
-          <input type="number" step="0.01" id="conc-ag-valor" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-bold text-emerald-500">
+          <input type="number" step="0.01" id="conc-ag-valor" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-bold text-emerald-600 dark:text-emerald-400">
         </div>
         <div>
           <label class="font-semibold text-neutral-500 uppercase">Forma de Pagamento:</label>
@@ -638,7 +678,7 @@
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">Nova Movimentação Financeira</h3>
-        <button onclick="document.getElementById('modal-novo-financeiro').classList.add('hidden')" class="text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="document.getElementById('modal-novo-financeiro').classList.add('hidden')" class="text-neutral-500 hover:text-neutral-900 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="salvarMovimentacaoFinanceira(event)" class="space-y-3 text-xs">
         <select id="fin-form-tipo" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-semibold">
@@ -689,6 +729,31 @@
     let chartBarrasInst = null;
     let chartPagInst = null;
 
+    // Tema Diurno (Claro) como padrão
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f0f2f5');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f0f2f5');
+      } else {
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+      }
+      if (!document.getElementById('aba-financeiro').classList.contains('hidden')) {
+        renderizarFinanceiro();
+      }
+    }
+
     function getHojeIsoLocal() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -716,23 +781,6 @@
       return data;
     }
 
-    function toggleTheme() {
-      const html = document.documentElement;
-      if (html.classList.contains('dark')) {
-        html.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
-      } else {
-        html.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
-      }
-      if (!document.getElementById('aba-financeiro').classList.contains('hidden')) {
-        renderizarFinanceiro();
-      }
-    }
-    if (localStorage.getItem('theme') === 'light') {
-      document.documentElement.classList.remove('dark');
-    }
-
     function parseJwt(token) {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -744,10 +792,11 @@
 
     function inicializarBotaoGoogle() {
       if (window.google && google.accounts && google.accounts.id) {
+        const isDark = document.documentElement.classList.contains('dark');
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCallback });
         google.accounts.id.renderButton(
           document.getElementById("google-btn-container"),
-          { theme: "filled_black", size: "large", width: 320, text: "continue_with", locale: "pt-BR" }
+          { theme: isDark ? "filled_black" : "outline", size: "large", width: 320, text: "continue_with", locale: "pt-BR" }
         );
       } else {
         setTimeout(inicializarBotaoGoogle, 300);
@@ -873,10 +922,87 @@
       }
     }
 
+    function atualizarLogoNaTela(logoUrl) {
+      const sideImg = document.getElementById('sidebar-logo-img');
+      const sideFall = document.getElementById('sidebar-logo-fallback');
+      const agImg = document.getElementById('agente-logo-preview');
+      const agFall = document.getElementById('agente-logo-fallback');
+
+      if (logoUrl && logoUrl.trim() !== '') {
+        sideImg.src = logoUrl;
+        sideImg.classList.remove('hidden');
+        sideFall.classList.add('hidden');
+        agImg.src = logoUrl;
+        agImg.classList.remove('hidden');
+        agFall.classList.add('hidden');
+      } else {
+        sideImg.classList.add('hidden');
+        sideFall.classList.remove('hidden');
+        agImg.classList.add('hidden');
+        agFall.classList.remove('hidden');
+      }
+    }
+
+    // Comprime e redimensiona o logo no próprio navegador para 150x150px (~8KB)
+    function processarUploadLogo(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = async function () {
+          const size = 150;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Corte quadrado centralizado
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
+
+          const btnAg = document.getElementById('btn-upload-logo-agente');
+          const txtAntigo = btnAg.innerText;
+          btnAg.innerText = "Salvando...";
+          btnAg.disabled = true;
+
+          try {
+            const res = await chamarApiSaas("salvar_logo", { logo_url: dataUrl });
+            if (res.status === "success" && res.user) {
+              usuarioLogado = res.user;
+              localStorage.setItem('testazap_user', JSON.stringify(res.user));
+              atualizarLogoNaTela(dataUrl);
+              alert("✅ Logotipo atualizado com sucesso!");
+            } else {
+              alert("Erro ao salvar logotipo no banco.");
+            }
+          } catch (err) {
+            alert("Erro de comunicação ao salvar logotipo.");
+          } finally {
+            btnAg.innerText = txtAntigo;
+            btnAg.disabled = false;
+            event.target.value = "";
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function preencherPainelComDados(user) {
       document.getElementById('sidebar-empresa-nome').innerText = user.nome_empresa || 'TestaZap';
       document.getElementById('usuario-email-rodape').innerText = user.email || '';
       document.getElementById('instanceName').value = user.instance_name || '';
+
+      atualizarLogoNaTela(user.logo_url);
 
       document.getElementById('ai-nome').value = user.ai_nome || 'Atendente';
       document.getElementById('ai-nicho').value = user.nicho || '';
@@ -902,7 +1028,6 @@
       const infoVenc = document.getElementById('assinatura-vencimento-info');
       const alertaVenc = document.getElementById('alerta-vencido');
 
-      // Atualiza preço dinâmico (39,90 nos 3 primeiros meses -> depois 89,90)
       const mesesPagos = parseInt(user.meses_pagos || 0, 10);
       const ehPromo = mesesPagos < 3;
       const valorAtualStr = ehPromo ? '39,90' : '89,90';
@@ -985,8 +1110,8 @@
         const pill = document.getElementById(`pill-${p}`);
         if (pill) {
           pill.className = p === aba
-            ? "px-3 py-1.5 rounded-full text-xs font-medium bg-wa-green text-white transition whitespace-nowrap"
-            : "px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap";
+            ? "px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap"
+            : "px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap";
         }
       });
 
@@ -998,7 +1123,7 @@
         agenda: ["Central de Agendamentos", "Horários marcados pela IA e lançamentos manuais", "calendar-check"],
         financeiro: ["Painel Financeiro", "Controle de receitas, despesas e gráficos", "bar-chart-3"],
         conexao: ["Conectar WhatsApp", "Gere e leia o QR Code com a câmera do seu celular", "qr-code"],
-        agente: ["Personalidade & Regras", "Defina nome, voz e instruções do atendente", "bot"],
+        agente: ["Personalidade, Logo & Regras", "Defina logotipo, nome, voz e instruções", "bot"],
         servicos: ["Tabela de Preços & PIX", "Valores e chave PIX consultados pela IA", "badge-dollar-sign"],
         simulador: ["Simulador ao Vivo (IA Real)", "Converse diretamente com a IA salva no seu banco", "message-square-dashed"],
         assinatura: ["Assinatura Mensal TestaZap", "Pagamento automático via PIX (PushinPay)", "credit-card"]
@@ -1049,14 +1174,14 @@
       });
 
       if (lista.length === 0) {
-        container.innerHTML = `<div class="col-span-full bg-wa-panelLight dark:bg-wa-panelDark p-10 rounded-2xl text-center text-xs text-neutral-400 border border-wa-borderLight dark:border-wa-borderDark">Nenhum agendamento encontrado neste filtro.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-wa-panelLight dark:bg-wa-panelDark p-10 rounded-2xl text-center text-xs text-neutral-500 border border-wa-borderLight dark:border-wa-borderDark">Nenhum agendamento encontrado neste filtro.</div>`;
         return;
       }
 
       container.innerHTML = lista.map(ag => {
         const dBr = String(ag.data_agendamento).slice(0, 10).split('-').reverse().join('/');
         const valorFormatado = Number(ag.valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const corStatus = ag.status === 'concluido' ? 'bg-emerald-500/15 text-emerald-500' : ag.status === 'cancelado' ? 'bg-red-500/15 text-red-500' : 'bg-amber-500/15 text-amber-500';
+        const corStatus = ag.status === 'concluido' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : ag.status === 'cancelado' ? 'bg-red-500/15 text-red-500' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
         const tagOrigem = ag.origem === 'ia_whatsapp' ? '🤖 IA WhatsApp' : '✍️ Manual';
 
         return `
@@ -1065,10 +1190,10 @@
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-lg font-extrabold text-wa-green">${escapeHtml(ag.hora_inicio || '--:--')}</span>
-                  <span class="text-xs text-neutral-400">• ${dBr}</span>
+                  <span class="text-xs text-neutral-500">• ${dBr}</span>
                 </div>
-                <h4 class="font-bold text-sm mt-1">${escapeHtml(ag.cliente_nome)}</h4>
-                <p class="text-xs text-neutral-500">${escapeHtml(ag.servico)} — <b class="text-neutral-400">${valorFormatado}</b></p>
+                <h4 class="font-bold text-sm mt-1 text-neutral-900 dark:text-white">${escapeHtml(ag.cliente_nome)}</h4>
+                <p class="text-xs text-neutral-500">${escapeHtml(ag.servico)} — <b class="text-neutral-800 dark:text-neutral-200">${valorFormatado}</b></p>
               </div>
               <div class="text-right space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${corStatus}">${ag.status}</span>
@@ -1076,7 +1201,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-wa-borderLight dark:border-wa-borderDark text-xs">
-              <span class="text-neutral-400 truncate max-w-[140px]">📱 ${escapeHtml(ag.cliente_whatsapp || 'Sem número')}</span>
+              <span class="text-neutral-500 truncate max-w-[140px]">📱 ${escapeHtml(ag.cliente_whatsapp || 'Sem número')}</span>
               ${ag.status === 'confirmado' ? `
                 <div class="flex gap-2">
                   <button onclick="abrirModalConcluir(${ag.id}, '${escapeHtml(ag.cliente_nome)}', '${escapeHtml(ag.servico)}', ${Number(ag.valor || 0)})" class="bg-wa-green hover:bg-wa-greenDark text-white px-3 py-1.5 rounded-lg font-semibold transition">Concluir & Caixa</button>
@@ -1210,11 +1335,11 @@
             <div class="py-3 flex items-center justify-between gap-2">
               <div>
                 <p class="font-semibold">${isIn ? '🟢' : '🔴'} ${escapeHtml(f.descricao)}</p>
-                <p class="text-[11px] text-neutral-400">${dBr} • ${escapeHtml(f.categoria || 'Geral')} • ${escapeHtml(f.forma_pagamento || '-')}</p>
+                <p class="text-[11px] text-neutral-500">${dBr} • ${escapeHtml(f.categoria || 'Geral')} • ${escapeHtml(f.forma_pagamento || '-')}</p>
               </div>
               <div class="flex items-center gap-3">
-                <span class="font-bold ${isIn ? 'text-emerald-500' : 'text-red-500'}">${isIn ? '+' : '-'} ${fmt(Number(f.valor || 0))}</span>
-                <button onclick="deletarFinanceiro(${f.id})" class="text-neutral-500 hover:text-red-500" title="Apagar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <span class="font-bold ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">${isIn ? '+' : '-'} ${fmt(Number(f.valor || 0))}</span>
+                <button onclick="deletarFinanceiro(${f.id})" class="text-neutral-400 hover:text-red-500" title="Apagar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
           `;
@@ -1472,7 +1597,7 @@
       document.getElementById('badge-status-conexao').innerText = "Conectado";
       document.getElementById('badge-status-conexao').className = "text-[10px] text-wa-green font-semibold";
       document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-wa-green animate-pulse"></span> Conectado`;
-      document.getElementById('badge-top-status').className = "text-[11px] text-wa-green font-medium flex items-center gap-1.5";
+      document.getElementById('badge-top-status').className = "text-[11px] text-wa-green font-semibold flex items-center gap-1.5";
       lucide.createIcons();
     }
 
@@ -1489,9 +1614,9 @@
         document.getElementById('painel-qrcode-geral').classList.remove('hidden');
         document.getElementById('btn-desconectar-header').classList.add('hidden');
         document.getElementById('badge-status-conexao').innerText = "Pendente";
-        document.getElementById('badge-status-conexao').className = "text-[10px] text-amber-500 font-semibold";
+        document.getElementById('badge-status-conexao').className = "text-[10px] text-amber-600 dark:text-amber-500 font-semibold";
         document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-amber-500"></span> Desconectado`;
-        document.getElementById('badge-top-status').className = "text-[11px] text-neutral-500 font-medium flex items-center gap-1.5";
+        document.getElementById('badge-top-status').className = "text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5";
         alert("WhatsApp desconectado com sucesso!");
       } catch (err) {
         alert("Erro ao desconectar instância.");
