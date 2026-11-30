@@ -5,17 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>TestaZap - Seu Atendente de IA no WhatsApp</title>
   
-  <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#111b21">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="https://studiotesta.com.br/favicon.ico">
   
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Identity Services (Login Google) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script>
@@ -62,18 +58,17 @@
 <body class="h-screen w-screen overflow-hidden font-sans antialiased bg-wa-bgLight dark:bg-wa-bgDark text-neutral-800 dark:text-neutral-200">
 
   <!-- ========================================================= -->
-  <!-- TELA 1: LOGIN E CADASTRO (EXIBIDA SE NÃO ESTIVER LOGADO) -->
+  <!-- TELA 1: LOGIN E CADASTRO -->
   <!-- ========================================================= -->
   <div id="tela-auth" class="h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6">
       
-      <!-- Logo & Tema -->
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
           <div>
             <h1 class="text-xl font-bold leading-none">TestaZap</h1>
-            <p class="text-xs text-wa-green mt-1 font-medium">Atendente de IA 24h</p>
+            <p class="text-xs text-wa-green mt-1 font-medium">7 Dias Grátis • Sem Cartão</p>
           </div>
         </div>
         <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
@@ -87,7 +82,6 @@
         <p class="text-xs text-neutral-500">Crie e gerencie seu atendente virtual do WhatsApp</p>
       </div>
 
-      <!-- Botão Login com Google -->
       <div class="flex flex-col items-center space-y-3">
         <div id="google-btn-container" class="w-full flex justify-center min-h-[44px]"></div>
       </div>
@@ -98,13 +92,11 @@
         <div class="flex-grow border-t border-wa-borderLight dark:border-wa-borderDark"></div>
       </div>
 
-      <!-- Abas Entrar / Criar Conta -->
       <div class="flex rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark p-1 text-xs font-semibold">
         <button onclick="alternarModoAuth('login')" id="btn-modo-login" class="flex-1 py-2 rounded-lg bg-wa-green text-white transition">Entrar</button>
         <button onclick="alternarModoAuth('cadastro')" id="btn-modo-cadastro" class="flex-1 py-2 rounded-lg text-neutral-500 transition">Criar Conta</button>
       </div>
 
-      <!-- Formulário E-mail/Senha -->
       <form onsubmit="enviarAuthEmail(event)" class="space-y-3">
         <div id="campo-nome-cadastro" class="hidden">
           <label class="text-[11px] font-semibold uppercase text-neutral-500">Seu Nome:</label>
@@ -134,7 +126,7 @@
 
 
   <!-- ========================================================= -->
-  <!-- TELA 2: COMPLEMENTO DE CADASTRO (1º ACESSO) -->
+  <!-- TELA 2: COMPLEMENTO DE CADASTRO -->
   <!-- ========================================================= -->
   <div id="tela-complemento" class="hidden h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
     <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6">
@@ -142,8 +134,8 @@
         <div class="h-14 w-14 mx-auto rounded-full bg-wa-green/10 text-wa-green flex items-center justify-center">
           <i data-lucide="store" class="w-7 h-7"></i>
         </div>
-        <h2 class="text-xl font-bold">Falta só 1 passo!</h2>
-        <p class="text-xs text-neutral-500">Complete os dados do seu negócio para criarmos o seu atendente exclusivo.</p>
+        <h2 class="text-xl font-bold">Ative seus 7 Dias Grátis!</h2>
+        <p class="text-xs text-neutral-500">Complete os dados abaixo para liberarmos o seu atendente de IA.</p>
       </div>
 
       <form onsubmit="salvarComplemento(event)" class="space-y-4">
@@ -154,7 +146,7 @@
         </div>
 
         <div>
-          <label class="text-xs font-semibold uppercase text-neutral-500">Seu WhatsApp com DDD (Para notificações):</label>
+          <label class="text-xs font-semibold uppercase text-neutral-500">Seu WhatsApp com DDD (Para avisos de conta):</label>
           <input type="tel" id="comp-whatsapp" required placeholder="Ex: 13999999999" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
         </div>
 
@@ -170,7 +162,7 @@
         </div>
 
         <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition">
-          Finalizar Cadastro e Abrir Painel →
+          Começar 7 Dias Grátis Agora →
         </button>
       </form>
     </div>
@@ -178,19 +170,16 @@
 
 
   <!-- ========================================================= -->
-  <!-- TELA 3: PAINEL PRINCIPAL ESTILO WHATSAPP WEB (FULLSCREEN) -->
+  <!-- TELA 3: PAINEL PRINCIPAL WHATSAPP WEB -->
   <!-- ========================================================= -->
   <div id="tela-painel" class="hidden h-full w-full flex overflow-hidden select-none">
     
-    <!-- COLUNA ESQUERDA (MENU ESTILO CHATS) -->
+    <!-- COLUNA ESQUERDA -->
     <aside class="w-full md:w-[370px] lg:w-[410px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20">
       
-      <!-- Topo da Sidebar -->
       <header class="h-16 px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
         <div class="flex items-center space-x-3 min-w-0">
-          <div class="h-10 w-10 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0">
-            ⚡
-          </div>
+          <div class="h-10 w-10 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0">⚡</div>
           <div class="min-w-0">
             <h1 id="sidebar-empresa-nome" class="font-semibold text-sm leading-tight truncate">TestaZap</h1>
             <p id="badge-top-status" class="text-[11px] text-neutral-500 font-medium flex items-center gap-1.5">
@@ -210,26 +199,27 @@
         </div>
       </header>
 
+      <!-- Banner Status do Plano na Sidebar -->
+      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="px-4 py-2.5 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
+        <div class="flex items-center gap-2 text-xs font-medium text-wa-green">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span id="texto-validade-plano">Verificando plano...</span>
+        </div>
+        <span class="text-[10px] font-bold uppercase underline text-wa-green">Assinar</span>
+      </div>
+
       <!-- Filtros Rápidos -->
       <div class="p-3 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="mudarAba('conexao')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-green text-white transition whitespace-nowrap">
-          1. WhatsApp
-        </button>
-        <button onclick="mudarAba('agente')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">
-          2. Personalidade
-        </button>
-        <button onclick="mudarAba('servicos')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">
-          3. Preços & PIX
-        </button>
+        <button onclick="mudarAba('conexao')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-green text-white transition whitespace-nowrap">1. WhatsApp</button>
+        <button onclick="mudarAba('agente')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">2. Personalidade</button>
+        <button onclick="mudarAba('servicos')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">3. Preços & PIX</button>
       </div>
 
       <!-- Lista de Módulos -->
       <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight dark:divide-wa-borderDark">
         
         <div onclick="mudarAba('conexao')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-12 w-12 rounded-full bg-emerald-500/10 text-wa-green flex items-center justify-center flex-shrink-0">
-            <i data-lucide="qr-code" class="w-6 h-6"></i>
-          </div>
+          <div class="h-12 w-12 rounded-full bg-emerald-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-6 h-6"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-medium text-sm truncate">Conectar WhatsApp</h2>
@@ -240,9 +230,7 @@
         </div>
 
         <div onclick="mudarAba('agente')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-12 w-12 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="bot" class="w-6 h-6"></i>
-          </div>
+          <div class="h-12 w-12 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-6 h-6"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-medium text-sm truncate">Personalidade & Regras</h2>
@@ -253,9 +241,7 @@
         </div>
 
         <div onclick="mudarAba('servicos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-12 w-12 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="badge-dollar-sign" class="w-6 h-6"></i>
-          </div>
+          <div class="h-12 w-12 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-6 h-6"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-medium text-sm truncate">Tabela de Preços & PIX</h2>
@@ -266,9 +252,7 @@
         </div>
 
         <div onclick="mudarAba('simulador')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-12 w-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="message-square-dashed" class="w-6 h-6"></i>
-          </div>
+          <div class="h-12 w-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-6 h-6"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-medium text-sm truncate">Simulador ao Vivo</h2>
@@ -278,9 +262,19 @@
           </div>
         </div>
 
+        <div onclick="mudarAba('assinatura')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-12 w-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-6 h-6"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-medium text-sm truncate">Assinatura & PIX</h2>
+              <span class="text-[10px] text-amber-500 font-semibold">R$ 89,90</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Renove seu acesso mensal via PIX</p>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Rodapé -->
       <div class="p-3 bg-wa-sidebarLight dark:bg-wa-sidebarDark border-t border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between text-[11px] text-neutral-500 px-4">
         <span id="usuario-email-rodape" class="truncate max-w-[180px]">---</span>
         <span>Por <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-semibold hover:underline">STUDIOTESTA</a></span>
@@ -290,7 +284,6 @@
     <!-- ÁREA CENTRAL FULLSCREEN -->
     <main class="flex-1 flex flex-col bg-wa-bgLight dark:bg-wa-bgDark relative overflow-hidden wa-bg-pattern-light dark:wa-bg-pattern-dark">
       
-      <!-- Header Central -->
       <header class="h-16 px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
         <div class="flex items-center space-x-3">
           <div id="header-avatar" class="h-10 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700 flex items-center justify-center text-wa-green">
@@ -310,7 +303,6 @@
         </div>
       </header>
 
-      <!-- Conteúdo das Abas -->
       <div class="flex-1 overflow-y-auto p-6 md:p-10 flex justify-center items-stretch">
         <div class="w-full flex flex-col justify-start">
 
@@ -319,11 +311,8 @@
             <div id="painel-qrcode-geral" class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-6 text-center">
               <div class="space-y-2">
                 <h3 class="text-xl font-bold">Escaneie o QR Code no seu WhatsApp</h3>
-                <p class="text-xs text-neutral-500 max-w-md mx-auto">
-                  Abra o WhatsApp > Aparelhos Conectados > Conectar Aparelho e aponte para a imagem abaixo:
-                </p>
+                <p class="text-xs text-neutral-500 max-w-md mx-auto">Abra o WhatsApp > Aparelhos Conectados > Conectar Aparelho e aponte para a imagem abaixo:</p>
               </div>
-
               <div class="text-left space-y-1">
                 <label class="text-xs font-semibold uppercase tracking-wider text-neutral-500">Sua Instância Exclusiva:</label>
                 <div class="flex gap-2">
@@ -333,7 +322,6 @@
                   </button>
                 </div>
               </div>
-
               <div id="qr-box-container" class="flex flex-col items-center justify-center p-6 bg-wa-sidebarLight dark:bg-wa-sidebarDark rounded-xl border border-dashed border-wa-borderLight dark:border-wa-borderDark min-h-[300px]">
                 <div id="qr-loading" class="hidden flex flex-col items-center space-y-3">
                   <div class="w-9 h-9 border-4 border-wa-green border-t-transparent rounded-full animate-spin"></div>
@@ -355,12 +343,8 @@
               </div>
               <p class="text-xs text-neutral-500 max-w-md mx-auto">Seu número está online. As configurações salvas nas abas ao lado já estão valendo para seus clientes!</p>
               <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
-                <button onclick="mudarAba('agente')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">
-                  Configurar Personalidade da IA →
-                </button>
-                <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">
-                  Desconectar & Excluir
-                </button>
+                <button onclick="mudarAba('agente')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Configurar Personalidade da IA →</button>
+                <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">Desconectar & Excluir</button>
               </div>
             </div>
           </section>
@@ -372,13 +356,11 @@
                 <h3 class="text-xl font-bold">Personalidade, Voz e Regras</h3>
                 <p class="text-xs text-neutral-500">Tudo o que você salvar aqui vai direto para o cérebro do seu atendente no banco de dados.</p>
               </div>
-
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label class="text-xs font-semibold text-neutral-500 uppercase">Nome do Atendente:</label>
                   <input type="text" id="ai-nome" placeholder="Ex: Bia, Carlos, Atendente" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
                 </div>
-
                 <div>
                   <label class="text-xs font-semibold text-neutral-500 uppercase">Voz para Respostas em Áudio:</label>
                   <select id="ai-voice" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
@@ -388,17 +370,14 @@
                   </select>
                 </div>
               </div>
-
               <div>
                 <label class="text-xs font-semibold text-neutral-500 uppercase">Nicho do Negócio:</label>
                 <input type="text" id="ai-nicho" placeholder="Ex: Barbearia, Manicure, Clínica..." class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
               </div>
-
               <div>
                 <label class="text-xs font-semibold text-neutral-500 uppercase">Regras de Atendimento e Horários:</label>
-                <textarea id="ai-prompt" rows="6" placeholder="Ex: Seja muito simpático e use emojis leves. Atendemos de terça a sábado das 9h às 19h na Rua Central, 100. Para agendar, pergunte qual serviço o cliente quer e o melhor dia/horário." class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></textarea>
+                <textarea id="ai-prompt" rows="6" placeholder="Ex: Seja muito simpático e use emojis leves. Atendemos de terça a sábado das 9h às 19h..." class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></textarea>
               </div>
-
               <button onclick="salvarTudoNoBanco('btn-salvar-ia')" id="btn-salvar-ia" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
                 <i data-lucide="save" class="w-4 h-4"></i> Salvar Personalidade & Regras
               </button>
@@ -412,18 +391,15 @@
                 <h3 class="text-xl font-bold">Tabela de Preços & Chave PIX</h3>
                 <p class="text-xs text-neutral-500">A IA consulta esta lista automaticamente sempre que o cliente perguntar valores ou quiser pagar.</p>
               </div>
-
               <div class="space-y-4">
                 <div>
                   <label class="text-xs font-semibold text-neutral-500 uppercase">Sua Chave PIX Oficial:</label>
                   <input type="text" id="pix-chave" placeholder="Ex: 13999999999 ou seu-email@pix.com" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
                 </div>
-
                 <div>
                   <label class="text-xs font-semibold text-neutral-500 uppercase">Lista de Serviços / Produtos e Valores:</label>
-                  <textarea id="lista-precos" rows="8" placeholder="Ex:&#10;- Corte Degradê: R$ 40,00&#10;- Barba na Navalha: R$ 30,00&#10;- Combo Cabelo + Barba: R$ 60,00&#10;- Sobrancelha: R$ 15,00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green font-mono text-xs"></textarea>
+                  <textarea id="lista-precos" rows="8" placeholder="Ex:&#10;- Corte Degradê: R$ 40,00&#10;- Barba na Navalha: R$ 30,00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green font-mono text-xs"></textarea>
                 </div>
-
                 <button onclick="salvarTudoNoBanco('btn-salvar-precos')" id="btn-salvar-precos" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
                   <i data-lucide="check" class="w-4 h-4"></i> Salvar Tabela de Preços & PIX
                 </button>
@@ -431,7 +407,7 @@
             </div>
           </section>
 
-          <!-- ABA 4: SIMULADOR AO VIVO (CONECTADO NA IA REAL) -->
+          <!-- ABA 4: SIMULADOR AO VIVO -->
           <section id="aba-simulador" class="hidden w-full max-w-3xl mx-auto flex-1 flex flex-col space-y-4">
             <div class="flex-1 bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark flex flex-col">
               <div class="flex items-center justify-between pb-3 border-b border-wa-borderLight dark:border-wa-borderDark">
@@ -441,7 +417,6 @@
                 </div>
                 <button onclick="limparChatSimulador()" class="text-xs text-neutral-400 hover:text-neutral-200 transition">Limpar chat</button>
               </div>
-
               <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-[350px] max-h-[500px] select-text">
                 <div class="flex items-start gap-2">
                   <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">
@@ -449,13 +424,55 @@
                   </div>
                 </div>
               </div>
-
               <form onsubmit="enviarSimulacao(event)" class="pt-3 border-t border-wa-borderLight dark:border-wa-borderDark flex gap-2">
                 <input type="text" id="simulador-input" placeholder="Digite como se fosse um cliente (ex: Quais os valores?)..." class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-xl text-xs border border-wa-borderLight dark:border-wa-borderDark focus:outline-none focus:border-wa-green">
-                <button type="submit" id="btn-enviar-sim" class="bg-wa-green text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-wa-greenDark transition">
-                  Enviar
-                </button>
+                <button type="submit" id="btn-enviar-sim" class="bg-wa-green text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-wa-greenDark transition">Enviar</button>
               </form>
+            </div>
+          </section>
+
+          <!-- ABA 5: ASSINATURA & COBRANÇA PIX (R$ 89,90) -->
+          <section id="aba-assinatura" class="hidden w-full max-w-xl mx-auto flex-1 flex flex-col justify-center">
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-6">
+              
+              <div id="alerta-vencido" class="hidden p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 text-xs font-semibold">
+                ⚠️ Seu período de acesso expirou! Realize o pagamento via PIX abaixo para reativar seu robô imediatamente.
+              </div>
+
+              <div class="space-y-2">
+                <span class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-green text-xs font-bold uppercase">Plano Mensal Profissional</span>
+                <div class="flex items-baseline justify-center gap-1 pt-2">
+                  <span class="text-sm text-neutral-500">R$</span>
+                  <span class="text-4xl font-extrabold text-neutral-900 dark:text-white">89,90</span>
+                  <span class="text-sm text-neutral-500">/mês</span>
+                </div>
+                <p id="assinatura-vencimento-info" class="text-xs text-neutral-400">Vencimento atual: ---</p>
+              </div>
+
+              <ul class="text-left text-xs space-y-2.5 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Atendimento ilimitado 24h no WhatsApp</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Responde texto e áudios com voz humanizada</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Envio automático de tabela de preços e chave PIX</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Liberação instantânea após o pagamento PIX</li>
+              </ul>
+
+              <button onclick="gerarPixMensalidade()" id="btn-gerar-pix" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
+                <i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora
+              </button>
+
+              <!-- Área onde aparece o PIX gerado -->
+              <div id="area-pix-gerado" class="hidden space-y-4 pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
+                <p class="text-xs font-semibold text-wa-green animate-pulse">● Aguardando confirmação automática do pagamento...</p>
+                <img id="pix-qrcode-img" src="" class="hidden w-52 h-52 mx-auto rounded-xl bg-white p-2 shadow-md">
+                <div class="space-y-2 text-left">
+                  <label class="text-[11px] font-semibold uppercase text-neutral-500">PIX Copia e Cola:</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pix-copia-cola-input" readonly class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg text-xs font-mono border border-wa-borderLight dark:border-wa-borderDark">
+                    <button onclick="copiarPix()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">Copiar</button>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </section>
 
@@ -466,23 +483,21 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- SCRIPTS DE AUTENTICAÇÃO, BANCO, QR CODE E IA REAL -->
+  <!-- SCRIPTS -->
   <!-- ========================================================= -->
   <script>
     lucide.createIcons();
 
-    // ⚙️ CONFIGURAÇÕES PRINCIPAIS
     const N8N_WEBHOOK_QR = "https://n8n.studiotesta.com.br/webhook/instancia-qrcode";
     const N8N_WEBHOOK_SAAS = "https://n8n.studiotesta.com.br/webhook/testazap-saas";
-    
-    // 🔑 SEU CLIENT ID DO GOOGLE CLOUD JÁ CONFIGURADO:
+    const N8N_WEBHOOK_PIX = "https://n8n.studiotesta.com.br/webhook/gerar-pix-testazap";
     const GOOGLE_CLIENT_ID = "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com";
 
     let modoAuthAtual = 'login';
     let usuarioLogado = null;
     let intervalChecagem = null;
+    let planoExpirado = false;
 
-    // 1. Tema Claro / Escuro
     function toggleTheme() {
       const html = document.documentElement;
       if (html.classList.contains('dark')) {
@@ -497,25 +512,18 @@
       document.documentElement.classList.remove('dark');
     }
 
-    // 2. Decodificador JWT do Google (suporta acentos PT-BR)
     function parseJwt(token) {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
       const binaryString = atob(base64);
       const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
+      for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
       return JSON.parse(new TextDecoder('utf-8').decode(bytes));
     }
 
-    // 3. Inicializar Botão do Google (com espera caso o script do Google ainda esteja carregando)
     function inicializarBotaoGoogle() {
       if (window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCallback
-        });
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCallback });
         google.accounts.id.renderButton(
           document.getElementById("google-btn-container"),
           { theme: "filled_black", size: "large", width: 320, text: "continue_with", locale: "pt-BR" }
@@ -525,32 +533,22 @@
       }
     }
 
-    // Callback quando o usuário escolhe a conta Google
     async function handleGoogleCallback(response) {
       const payload = parseJwt(response.credential);
       try {
         const res = await fetch(N8N_WEBHOOK_SAAS, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "auth_google",
-            google_id: payload.sub,
-            email: payload.email,
-            nome: payload.name
-          })
+          body: JSON.stringify({ action: "auth_google", google_id: payload.sub, email: payload.email, nome: payload.name })
         });
         const data = await res.json();
-        if (data.status === "success" && data.user) {
-          processarEntradaUsuario(data.user);
-        } else {
-          alert(data.message || "Erro ao entrar com Google.");
-        }
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert(data.message || "Erro ao entrar com Google.");
       } catch (e) {
         alert("Erro de comunicação com o servidor n8n.");
       }
     }
 
-    // 4. Alternar Login / Cadastro por E-mail
     function alternarModoAuth(modo) {
       modoAuthAtual = modo;
       const btnLogin = document.getElementById('btn-modo-login');
@@ -571,12 +569,11 @@
         btnLogin.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
         campoNome.classList.remove('hidden');
         document.getElementById('auth-nome').required = true;
-        btnSubmit.innerText = "Criar Minha Conta Grátis";
+        btnSubmit.innerText = "Criar Conta (7 Dias Grátis)";
         titulo.innerText = "Crie sua Conta";
       }
     }
 
-    // Enviar Login ou Cadastro por E-mail
     async function enviarAuthEmail(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-submit-auth');
@@ -584,27 +581,20 @@
       btn.disabled = true;
       btn.innerText = "Aguarde...";
 
-      const email = document.getElementById('auth-email').value.trim();
-      const senha = document.getElementById('auth-senha').value.trim();
-      const nome = document.getElementById('auth-nome').value.trim();
-
       try {
         const res = await fetch(N8N_WEBHOOK_SAAS, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: modoAuthAtual === 'login' ? 'auth_email_login' : 'auth_email_register',
-            email,
-            senha,
-            nome
+            email: document.getElementById('auth-email').value.trim(),
+            senha: document.getElementById('auth-senha').value.trim(),
+            nome: document.getElementById('auth-nome').value.trim()
           })
         });
         const data = await res.json();
-        if (data.status === "success" && data.user) {
-          processarEntradaUsuario(data.user);
-        } else {
-          alert(data.message || "Não foi possível acessar.");
-        }
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert(data.message || "Não foi possível acessar.");
       } catch (err) {
         alert("Erro ao conectar com o servidor n8n.");
       } finally {
@@ -613,11 +603,9 @@
       }
     }
 
-    // 5. Decidir para qual tela o usuário vai após logar
     function processarEntradaUsuario(user) {
       usuarioLogado = user;
       localStorage.setItem('testazap_user', JSON.stringify(user));
-
       document.getElementById('tela-auth').classList.add('hidden');
 
       if (!user.cadastro_completo) {
@@ -631,7 +619,6 @@
       lucide.createIcons();
     }
 
-    // Preview do Slug no Complemento de Cadastro
     function atualizarPreviewSlug() {
       const emp = document.getElementById('comp-empresa').value;
       const slug = emp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -639,12 +626,11 @@
       document.getElementById('preview-slug').innerText = slug ? `${slug}_${id}` : '---';
     }
 
-    // Salvar Complemento de Cadastro no Directus
     async function salvarComplemento(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-salvar-comp');
       btn.disabled = true;
-      btn.innerText = "Criando seu ambiente...";
+      btn.innerText = "Ativando seus 7 dias grátis...";
 
       try {
         const res = await fetch(N8N_WEBHOOK_SAAS, {
@@ -659,20 +645,16 @@
           })
         });
         const data = await res.json();
-        if (data.status === "success" && data.user) {
-          processarEntradaUsuario(data.user);
-        } else {
-          alert("Erro ao finalizar cadastro.");
-        }
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert("Erro ao finalizar cadastro.");
       } catch (err) {
         alert("Erro de conexão ao salvar complemento.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "Finalizar Cadastro e Abrir Painel →";
+        btn.innerText = "Começar 7 Dias Grátis Agora →";
       }
     }
 
-    // 6. Preencher os inputs do painel com os dados do banco
     function preencherPainelComDados(user) {
       document.getElementById('sidebar-empresa-nome').innerText = user.nome_empresa || 'TestaZap';
       document.getElementById('usuario-email-rodape').innerText = user.email || '';
@@ -686,8 +668,46 @@
       document.getElementById('pix-chave').value = user.chave_pix || '';
       document.getElementById('lista-precos').value = user.tabela_precos || '';
 
-      if (user.instance_name) {
+      // Verifica validade do plano / teste grátis
+      verificarStatusPlano(user);
+
+      if (user.instance_name && !planoExpirado) {
         verificarStatusInicial(user.instance_name);
+      }
+    }
+
+    function verificarStatusPlano(user) {
+      const banner = document.getElementById('banner-plano-sidebar');
+      const txtValidade = document.getElementById('texto-validade-plano');
+      const infoVenc = document.getElementById('assinatura-vencimento-info');
+      const alertaVenc = document.getElementById('alerta-vencido');
+
+      if (!user.data_expiracao) {
+        txtValidade.innerText = "Teste Grátis (7 dias)";
+        infoVenc.innerText = "Conta em período de avaliação";
+        planoExpirado = false;
+        return;
+      }
+
+      const expira = new Date(user.data_expiracao);
+      const agora = new Date();
+      const diffMs = expira - agora;
+      const diasRestantes = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const dataBr = expira.toLocaleDateString('pt-BR');
+
+      infoVenc.innerText = `Vencimento atual: ${dataBr}`;
+
+      if (diffMs <= 0) {
+        planoExpirado = true;
+        txtValidade.innerText = "Plano Expirado • Clique para renovar";
+        banner.className = "px-4 py-2.5 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between cursor-pointer text-red-500";
+        alertaVenc.classList.remove('hidden');
+        mudarAba('assinatura');
+      } else {
+        planoExpirado = false;
+        alertaVenc.classList.add('hidden');
+        const label = user.plano_status === 'ativo' ? 'Plano Ativo' : 'Teste Grátis';
+        txtValidade.innerText = `${label} • ${diasRestantes} dia(s) restante(s)`;
       }
     }
 
@@ -698,9 +718,13 @@
       location.reload();
     }
 
-    // 7. Navegação entre Abas
     function mudarAba(aba) {
-      ['conexao', 'agente', 'servicos', 'simulador'].forEach(a => {
+      if (planoExpirado && aba !== 'assinatura') {
+        alert("⚠️ Seu período gratuito ou mensalidade expirou! Faça o pagamento via PIX para liberar as funções.");
+        aba = 'assinatura';
+      }
+
+      ['conexao', 'agente', 'servicos', 'simulador', 'assinatura'].forEach(a => {
         document.getElementById(`aba-${a}`)?.classList.add('hidden');
       });
       document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
@@ -725,45 +749,86 @@
         headerTitle.innerText = "Simulador ao Vivo (IA Real)";
         headerSubtitle.innerText = "Converse diretamente com a IA salva no seu banco";
         headerAvatar.innerHTML = `<i data-lucide="message-square-dashed" class="w-5 h-5"></i>`;
+      } else if (aba === 'assinatura') {
+        headerTitle.innerText = "Assinatura Mensal TestaZap";
+        headerSubtitle.innerText = "Pagamento automático via PIX (PushinPay)";
+        headerAvatar.innerHTML = `<i data-lucide="credit-card" class="w-5 h-5"></i>`;
       }
       lucide.createIcons();
     }
 
-    // 8. Salvar Aba 2 e Aba 3 no Banco de Dados (Directus/Postgres)
+    async function gerarPixMensalidade() {
+      if (!usuarioLogado) return;
+      const btn = document.getElementById('btn-gerar-pix');
+      btn.disabled = true;
+      btn.innerHTML = "Gerando PIX...";
+
+      try {
+        const res = await fetch(N8N_WEBHOOK_PIX, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: usuarioLogado.id, email: usuarioLogado.email })
+        });
+        const data = await res.json();
+
+        if (data.pix_copia_cola) {
+          document.getElementById('area-pix-gerado').classList.remove('hidden');
+          document.getElementById('pix-copia-cola-input').value = data.pix_copia_cola;
+          if (data.qr_code_base64) {
+            const img = document.getElementById('pix-qrcode-img');
+            img.src = data.qr_code_base64.startsWith('data:') ? data.qr_code_base64 : `data:image/png;base64,${data.qr_code_base64}`;
+            img.classList.remove('hidden');
+          }
+          btn.innerHTML = "PIX Gerado! Aguardando pagamento...";
+        } else {
+          alert("Erro ao gerar PIX na PushinPay.");
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora`;
+        }
+      } catch (e) {
+        alert("Erro de comunicação ao gerar PIX.");
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora`;
+      }
+      lucide.createIcons();
+    }
+
+    function copiarPix() {
+      const input = document.getElementById('pix-copia-cola-input');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      alert("✅ Código PIX copiado! Cole no app do seu banco para pagar.");
+    }
+
     async function salvarTudoNoBanco(idBotao) {
       if (!usuarioLogado || !usuarioLogado.instance_name) return;
-
       const btn = document.getElementById(idBotao);
       const htmlOriginal = btn.innerHTML;
       btn.disabled = true;
       btn.innerText = "Salvando no banco...";
 
-      const payload = {
-        action: "salvar_configuracoes",
-        instance_name: usuarioLogado.instance_name,
-        nome_empresa: usuarioLogado.nome_empresa,
-        ai_nome: document.getElementById('ai-nome').value.trim(),
-        voice_id: document.getElementById('ai-voice').value,
-        nicho: document.getElementById('ai-nicho').value.trim(),
-        regras_atendimento: document.getElementById('ai-prompt').value.trim(),
-        chave_pix: document.getElementById('pix-chave').value.trim(),
-        tabela_precos: document.getElementById('lista-precos').value.trim()
-      };
-
       try {
         const res = await fetch(N8N_WEBHOOK_SAAS, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            action: "salvar_configuracoes",
+            instance_name: usuarioLogado.instance_name,
+            nome_empresa: usuarioLogado.nome_empresa,
+            ai_nome: document.getElementById('ai-nome').value.trim(),
+            voice_id: document.getElementById('ai-voice').value,
+            nicho: document.getElementById('ai-nicho').value.trim(),
+            regras_atendimento: document.getElementById('ai-prompt').value.trim(),
+            chave_pix: document.getElementById('pix-chave').value.trim(),
+            tabela_precos: document.getElementById('lista-precos').value.trim()
+          })
         });
         const data = await res.json();
         if (data.status === "success" && data.user) {
           usuarioLogado = data.user;
           localStorage.setItem('testazap_user', JSON.stringify(data.user));
-          alert("✅ Configurações gravadas com sucesso! Seu atendente já está atualizado.");
-        } else {
-          alert("Erro ao salvar no banco.");
-        }
+          alert("✅ Configurações gravadas com sucesso!");
+        } else alert("Erro ao salvar no banco.");
       } catch (err) {
         alert("Erro de comunicação com o servidor n8n.");
       } finally {
@@ -773,7 +838,6 @@
       }
     }
 
-    // 9. Simulador ao Vivo REAL (Chama a IA do n8n)
     async function enviarSimulacao(e) {
       e.preventDefault();
       const input = document.getElementById('simulador-input');
@@ -783,13 +847,7 @@
       if (!msg || !usuarioLogado) return;
 
       const chat = document.getElementById('chat-messages');
-      chat.innerHTML += `
-        <div class="flex justify-end">
-          <div class="bg-wa-green text-white p-3 rounded-2xl rounded-tr-none max-w-[80%] shadow-sm">
-            ${escapeHtml(msg)}
-          </div>
-        </div>
-      `;
+      chat.innerHTML += `<div class="flex justify-end"><div class="bg-wa-green text-white p-3 rounded-2xl rounded-tr-none max-w-[80%] shadow-sm">${escapeHtml(msg)}</div></div>`;
       input.value = "";
       input.disabled = true;
       btn.disabled = true;
@@ -800,28 +858,12 @@
         const res = await fetch(N8N_WEBHOOK_SAAS, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "simular_chat",
-            instanceName: usuarioLogado.instance_name,
-            message: msg
-          })
+          body: JSON.stringify({ action: "simular_chat", instanceName: usuarioLogado.instance_name, message: msg })
         });
         const data = await res.json();
-        const resposta = data.reply || "Não obtive resposta da IA.";
-
-        chat.innerHTML += `
-          <div class="flex items-start gap-2">
-            <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm whitespace-pre-wrap">${escapeHtml(resposta)}</div>
-          </div>
-        `;
+        chat.innerHTML += `<div class="flex items-start gap-2"><div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm whitespace-pre-wrap">${escapeHtml(data.reply || "Sem resposta.")}</div></div>`;
       } catch (err) {
-        chat.innerHTML += `
-          <div class="flex items-start gap-2">
-            <div class="bg-red-500/10 text-red-500 p-3 rounded-2xl rounded-tl-none max-w-[80%]">
-              Erro ao chamar a IA no n8n. Verifique se o fluxo TestaZap SaaS está ativo.
-            </div>
-          </div>
-        `;
+        chat.innerHTML += `<div class="flex items-start gap-2"><div class="bg-red-500/10 text-red-500 p-3 rounded-2xl rounded-tl-none max-w-[80%]">Erro ao chamar a IA.</div></div>`;
       } finally {
         input.disabled = false;
         btn.disabled = false;
@@ -832,13 +874,7 @@
     }
 
     function limparChatSimulador() {
-      document.getElementById('chat-messages').innerHTML = `
-        <div class="flex items-start gap-2">
-          <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">
-            Chat limpo! Mande uma nova mensagem para testar.
-          </div>
-        </div>
-      `;
+      document.getElementById('chat-messages').innerHTML = `<div class="flex items-start gap-2"><div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">Chat limpo! Mande uma nova mensagem para testar.</div></div>`;
     }
 
     function escapeHtml(text) {
@@ -847,11 +883,9 @@
       return div.innerHTML;
     }
 
-    // 10. QR Code e Status do WhatsApp (Evolution API)
     async function gerarQrCode() {
       const instance = document.getElementById('instanceName').value.trim().toLowerCase();
       if (!instance) return;
-
       if (intervalChecagem) clearInterval(intervalChecagem);
 
       const qrImage = document.getElementById('qr-image');
@@ -866,13 +900,8 @@
         const response = await fetch(N8N_WEBHOOK_QR, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "create_and_connect_instance",
-            instanceName: instance,
-            whatsappNumber: ""
-          })
+          body: JSON.stringify({ action: "create_and_connect_instance", instanceName: instance, whatsappNumber: "" })
         });
-
         const data = await response.json();
         qrLoading.classList.add('hidden');
 
@@ -920,9 +949,7 @@
           body: JSON.stringify({ action: "get_instance_status", instanceName: instance })
         });
         const res = await response.json();
-        if ((res.status || '').toLowerCase() === 'open') {
-          exibirTelaConectado(instance);
-        }
+        if ((res.status || '').toLowerCase() === 'open') exibirTelaConectado(instance);
       } catch (e) {}
     }
 
@@ -941,7 +968,6 @@
     async function desconectarInstancia() {
       const instance = usuarioLogado?.instance_name;
       if (!instance || !confirm(`Deseja desconectar e excluir a instância "${instance}"?`)) return;
-
       try {
         await fetch(N8N_WEBHOOK_QR, {
           method: "POST",
@@ -961,7 +987,6 @@
       }
     }
 
-    // 11. Restaura sessão ao carregar a página e inicia o botão do Google
     window.addEventListener('DOMContentLoaded', () => {
       inicializarBotaoGoogle();
       const userSalvo = localStorage.getItem('testazap_user');
