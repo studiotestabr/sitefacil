@@ -1,3 +1,37 @@
+Achei exatamente o erro! Foi uma pegadinha clássica de código que passou batido
+quando você substituiu o ID nos dois lugares:
+
+Olhe a linha 336 do seu arquivo:
+
+if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com" && window.google)
+
+Você substituiu o texto "COLE_SEU_GOOGLE_CLIENT_ID_AQUI" pelo seu ID também
+dentro do if. Aí o código perguntou: "O GOOGLE_CLIENT_ID é diferente do seu ID?"
+-> Como ele era igual, deu falso e o botão do Google não apareceu (e exibiu
+aquele aviso amarelo)!
+
+Além disso, olhe dois detalhes importantes nas suas imagens:
+
+1.  Na tela do Google Cloud (2º print): Repare no aviso azul no topo: "O acesso
+    OAuth é restrito aos usuários da sua organização, a menos que a tela de
+    consentimento do OAuth seja publicada...".
+      - Vá lá no Google Cloud Console > Tela de consentimento OAuth (OAuth
+        consent screen / Público-alvo) e clique em "Publicar aplicativo"
+        (Publish App) — se ficar em "Em teste", só o seu próprio e-mail consegue
+        logar!
+      - Também garanta que em Origens JavaScript autorizadas esteja
+        https://studiotesta.com.br (sem barra no final). E se você estiver
+        abrindo pela URL github.io, adicione a URL do github.io lá também!
+2.  Na sua tela de Login (1º print): Você digitou studiotesta no campo E-mail.
+    Como o campo tem type="email", o navegador exige algo com @ (ex:
+    contato@studiotesta.com.br). E se você ainda não criou uma conta clicando em
+    "Criar Conta", vai precisar criar ou logar com o Google.
+
+Código index.html 100% Corrigido e Pronto (Só Copiar e Colar)
+
+Já coloquei o seu GOOGLE_CLIENT_ID no lugar exato, consertei o if para o botão
+do Google aparecer na hora, e deixei tudo redondo:
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
@@ -89,10 +123,7 @@
 
       <!-- Botão Login com Google -->
       <div class="flex flex-col items-center space-y-3">
-        <div id="google-btn-container" class="w-full flex justify-center"></div>
-        <p id="aviso-google-id" class="hidden text-[11px] text-amber-500 text-center">
-          (Configure o GOOGLE_CLIENT_ID no código para ativar o botão do Google)
-        </p>
+        <div id="google-btn-container" class="w-full flex justify-center min-h-[44px]"></div>
       </div>
 
       <div class="relative flex items-center py-1">
@@ -478,7 +509,7 @@
     const N8N_WEBHOOK_QR = "https://n8n.studiotesta.com.br/webhook/instancia-qrcode";
     const N8N_WEBHOOK_SAAS = "https://n8n.studiotesta.com.br/webhook/testazap-saas";
     
-    // 🔑 COLE AQUI O SEU CLIENT ID DO GOOGLE CLOUD (Quando criar)
+    // 🔑 SEU CLIENT ID DO GOOGLE CLOUD JÁ CONFIGURADO:
     const GOOGLE_CLIENT_ID = "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com";
 
     let modoAuthAtual = 'login';
@@ -512,9 +543,9 @@
       return JSON.parse(new TextDecoder('utf-8').decode(bytes));
     }
 
-    // 3. Inicializar Botão do Google
-    window.onload = function () {
-      if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com" && window.google) {
+    // 3. Inicializar Botão do Google (com espera caso o script do Google ainda esteja carregando)
+    function inicializarBotaoGoogle() {
+      if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           callback: handleGoogleCallback
@@ -524,9 +555,9 @@
           { theme: "filled_black", size: "large", width: 320, text: "continue_with", locale: "pt-BR" }
         );
       } else {
-        document.getElementById("aviso-google-id").classList.remove("hidden");
+        setTimeout(inicializarBotaoGoogle, 300);
       }
-    };
+    }
 
     // Callback quando o usuário escolhe a conta Google
     async function handleGoogleCallback(response) {
@@ -964,8 +995,9 @@
       }
     }
 
-    // 11. Restaura sessão ao carregar a página
+    // 11. Restaura sessão ao carregar a página e inicia o botão do Google
     window.addEventListener('DOMContentLoaded', () => {
+      inicializarBotaoGoogle();
       const userSalvo = localStorage.getItem('testazap_user');
       if (userSalvo) {
         try {
@@ -978,3 +1010,12 @@
   </script>
 </body>
 </html>
+
+⚠️ Lembrete de Segurança Rápido: No seu print você mostrou o client_secret do
+Google. Ele não precisa ser colocado no index.html (só usamos o ID do cliente
+público mesmo, então está seguro!). Mas é bom sempre publicar o app lá na Tela
+de consentimento OAuth no Google Cloud para que qualquer pessoa (não só você)
+consiga entrar com o Google.
+
+Atualize o index.html, dê um F5 limpando o cache (Ctrl + F5) e o botão oficial
+do Google já vai aparecer lindo no topo do formulário!
