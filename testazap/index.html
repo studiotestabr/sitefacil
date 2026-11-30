@@ -68,7 +68,7 @@
           <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
           <div>
             <h1 class="text-xl font-bold leading-none">TestaZap</h1>
-            <p class="text-xs text-wa-green mt-1 font-medium">7 Dias Grátis • Agenda & Caixa</p>
+            <p class="text-xs text-wa-green mt-1 font-medium">3 Dias Grátis • Agenda & Caixa</p>
           </div>
         </div>
         <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
@@ -124,7 +124,7 @@
     <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6">
       <div class="text-center space-y-2">
         <div class="h-14 w-14 mx-auto rounded-full bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="store" class="w-7 h-7"></i></div>
-        <h2 class="text-xl font-bold">Ative seus 7 Dias Grátis!</h2>
+        <h2 class="text-xl font-bold">Ative seus 3 Dias Grátis!</h2>
         <p class="text-xs text-neutral-500">Complete os dados do seu negócio para criarmos seu ambiente isolado e seguro.</p>
       </div>
       <form onsubmit="salvarComplemento(event)" class="space-y-4">
@@ -147,7 +147,7 @@
             <option value="Comércio / Loja">Comércio / Delivery / Vendas</option>
           </select>
         </div>
-        <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition">Começar 7 Dias Grátis Agora →</button>
+        <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition">Começar 3 Dias Grátis Agora →</button>
       </form>
     </div>
   </div>
@@ -272,7 +272,7 @@
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-medium text-sm truncate">Assinatura & PIX</h2>
-              <span class="text-[10px] text-amber-500 font-semibold">R$ 89,90</span>
+              <span id="badge-preco-menu" class="text-[10px] text-amber-500 font-semibold">R$ 39,90</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Renove seu acesso mensal</p>
           </div>
@@ -534,7 +534,7 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 7: ASSINATURA & PIX (R$ 89,90) -->
+          <!-- ABA 7: ASSINATURA & PIX (39,90 -> 89,90) -->
           <!-- ========================================== -->
           <section id="aba-assinatura" class="hidden w-full max-w-xl mx-auto flex-1 flex flex-col justify-center">
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-6">
@@ -542,12 +542,13 @@
                 ⚠️ Seu período gratuito ou mensalidade expirou! Pague via PIX abaixo para liberar tudo na hora.
               </div>
               <div class="space-y-2">
-                <span class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-green text-xs font-bold uppercase">Plano Mensal Profissional</span>
+                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
                 <div class="flex items-baseline justify-center gap-1 pt-2">
                   <span class="text-sm text-neutral-500">R$</span>
-                  <span class="text-4xl font-extrabold">89,90</span>
+                  <span id="assinatura-valor-destaque" class="text-4xl font-extrabold">39,90</span>
                   <span class="text-sm text-neutral-500">/mês</span>
                 </div>
+                <p id="assinatura-subinfo-promo" class="text-xs text-wa-green font-medium">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
                 <p id="assinatura-vencimento-info" class="text-xs text-neutral-400">Vencimento atual: ---</p>
               </div>
               <ul class="text-left text-xs space-y-2.5 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
@@ -557,7 +558,7 @@
                 <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Isolamento total e seguro dos seus dados</li>
               </ul>
               <button onclick="gerarPixMensalidade()" id="btn-gerar-pix" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
-                <i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora
+                <i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 39,90 Agora
               </button>
               <div id="area-pix-gerado" class="hidden space-y-4 pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
                 <p class="text-xs font-semibold text-wa-green animate-pulse">● Aguardando confirmação automática...</p>
@@ -789,7 +790,7 @@
         btnLogin.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
         campoNome.classList.remove('hidden');
         document.getElementById('auth-nome').required = true;
-        btnSubmit.innerText = "Criar Conta (7 Dias Grátis)";
+        btnSubmit.innerText = "Criar Conta (3 Dias Grátis)";
         titulo.innerText = "Crie sua Conta";
       }
     }
@@ -854,7 +855,7 @@
       e.preventDefault();
       const btn = document.getElementById('btn-salvar-comp');
       btn.disabled = true;
-      btn.innerText = "Ativando seus 7 dias grátis...";
+      btn.innerText = "Ativando seus 3 dias grátis...";
 
       try {
         const data = await chamarApiSaas("completar_cadastro", {
@@ -868,7 +869,7 @@
         alert("Erro de conexão ao salvar complemento.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "Começar 7 Dias Grátis Agora →";
+        btn.innerText = "Começar 3 Dias Grátis Agora →";
       }
     }
 
@@ -901,8 +902,23 @@
       const infoVenc = document.getElementById('assinatura-vencimento-info');
       const alertaVenc = document.getElementById('alerta-vencido');
 
+      // Atualiza preço dinâmico (39,90 nos 3 primeiros meses -> depois 89,90)
+      const mesesPagos = parseInt(user.meses_pagos || 0, 10);
+      const ehPromo = mesesPagos < 3;
+      const valorAtualStr = ehPromo ? '39,90' : '89,90';
+
+      document.getElementById('badge-preco-menu').innerText = `R$ ${valorAtualStr}`;
+      document.getElementById('assinatura-badge-plano').innerText = ehPromo
+        ? `Oferta Boas-Vindas (${mesesPagos + 1}º de 3 meses)`
+        : 'Plano Mensal Profissional';
+      document.getElementById('assinatura-valor-destaque').innerText = valorAtualStr;
+      document.getElementById('assinatura-subinfo-promo').innerText = ehPromo
+        ? 'Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.'
+        : 'Renovação mensal padrão sem fidelidade.';
+      document.getElementById('btn-gerar-pix').innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ ${valorAtualStr} Agora`;
+
       if (!user.data_expiracao) {
-        txtValidade.innerText = "Teste Grátis (7 dias)";
+        txtValidade.innerText = "Teste Grátis (3 dias)";
         infoVenc.innerText = "Conta em período de avaliação";
         planoExpirado = false;
         return;
@@ -953,7 +969,6 @@
         aba = 'assinatura';
       }
 
-      // Alterna visualização no Mobile (estilo WhatsApp)
       if (window.innerWidth < 768) {
         document.getElementById('painel-sidebar').classList.add('hidden');
         document.getElementById('painel-sidebar').classList.remove('flex');
@@ -1271,6 +1286,7 @@
     async function gerarPixMensalidade() {
       if (!usuarioLogado) return;
       const btn = document.getElementById('btn-gerar-pix');
+      const valorAtualStr = parseInt(usuarioLogado.meses_pagos || 0, 10) < 3 ? '39,90' : '89,90';
       btn.disabled = true;
       btn.innerHTML = "Gerando PIX...";
       try {
@@ -1288,16 +1304,16 @@
             img.src = data.qr_code_base64.startsWith('data:') ? data.qr_code_base64 : `data:image/png;base64,${data.qr_code_base64}`;
             img.classList.remove('hidden');
           }
-          btn.innerHTML = "PIX Gerado! Aguardando pagamento...";
+          btn.innerHTML = `PIX R$ ${data.valor_reais || valorAtualStr} Gerado! Aguardando pagamento...`;
         } else {
           alert("Erro ao gerar PIX.");
           btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora`;
+          btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ ${valorAtualStr} Agora`;
         }
       } catch (e) {
         alert("Erro de comunicação ao gerar PIX.");
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ 89,90 Agora`;
+        btn.innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ ${valorAtualStr} Agora`;
       }
       lucide.createIcons();
     }
