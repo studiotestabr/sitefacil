@@ -2164,6 +2164,7 @@
       const txtValidade = document.getElementById('texto-validade-plano');
       const infoVenc = document.getElementById('assinatura-vencimento-info');
       const alertaVenc = document.getElementById('alerta-vencido');
+      const paywallModal = document.getElementById('modal-bloqueio-total');
 
       const mesesPagos = parseInt(user.meses_pagos || 0, 10);
       const ehPromo = mesesPagos < 3;
@@ -2179,24 +2180,31 @@
         txtValidade.innerText = "Teste Grátis (3 dias)";
         infoVenc.innerText = "Conta em período de avaliação";
         planoExpirado = false;
+        if (paywallModal) paywallModal.classList.add('hidden');
         return;
       }
 
       const expira = new Date(user.data_expiracao);
       const agora = new Date();
-      const diffMs = expira - agora;
+      const diffMs = expira.getTime() - agora.getTime();
       const diasRestantes = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-      infoVenc.innerText = `Vencimento: ${expira.toLocaleDateString('pt-BR')}`;
+      
+      infoVenc.innerText = `Vencimento: ${expira.toLocaleDateString('pt-BR')} às ${expira.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
 
+      // SE JÁ EXPIROU (diffMs <= 0):
       if (diffMs <= 0) {
         planoExpirado = true;
-        txtValidade.innerText = "Plano Expirado • Renovar";
-        banner.className = "sidebar-only-expanded px-4 py-2 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between cursor-pointer text-red-500";
-        alertaVenc.classList.remove('hidden');
+        txtValidade.innerText = "Plano Expirado • Bloqueado";
+        if (banner) banner.className = "sidebar-only-expanded px-4 py-2 bg-red-500/20 border-b border-red-500/40 flex items-center justify-between cursor-pointer text-red-500 font-bold";
+        if (alertaVenc) alertaVenc.classList.remove('hidden');
+        
+        // Ativa o Bloqueio de Tela Cheia (Paywall)
+        if (paywallModal) paywallModal.classList.remove('hidden');
         mudarAba('assinatura');
       } else {
         planoExpirado = false;
-        alertaVenc.classList.add('hidden');
+        if (alertaVenc) alertaVenc.classList.add('hidden');
+        if (paywallModal) paywallModal.classList.add('hidden');
         const label = user.plano_status === 'ativo' ? 'Plano Ativo' : 'Teste Grátis';
         txtValidade.innerText = `${label} • ${diasRestantes} dia(s)`;
       }
@@ -2940,21 +2948,56 @@
     }
     function escapeQuotes(str) { return str ? str.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ') : ''; }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       popularSelectsNichos();
       mudarIdiomaUi(langUi);
       atualizarBotoesInstalarPWA();
       atualizarStatusBotaoNotificacao();
       inicializarBotaoGoogle();
+
       const userSalvo = localStorage.getItem('testazap_user');
       if (userSalvo) {
         try {
-          processarEntradaUsuario(JSON.parse(userSalvo));
+          const userLocal = JSON.parse(userSalvo);
+          processarEntradaUsuario(userLocal);
+
+          // Consulta o Directus em segundo plano para pegar a data real atualizada do banco!
+          try {
+            const sync = await chamarApiSaas("sincronizar_sessao");
+            if (sync && sync.status === "success" && sync.user) {
+              usuarioLogado = sync.user;
+              localStorage.setItem('testazap_user', JSON.stringify(sync.user));
+              verificarStatusPlano(sync.user);
+            }
+          } catch (errSync) {}
+
         } catch (e) {
           localStorage.removeItem('testazap_user');
         }
       }
     });
   </script>
+  <!-- PAYWALL: BLOQUEIO TOTAL QUANDO O PLANO EXPIRA -->
+  <div id="modal-bloqueio-total" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+    <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 rounded-3xl w-full max-w-md p-7 text-center space-y-5 shadow-2xl">
+      <div class="w-16 h-16 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center mx-auto text-3xl border border-red-500/30">
+        🔒
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-2xl font-black text-neutral-900 dark:text-white">Seu Acesso Expirou</h3>
+        <p class="text-xs text-neutral-500">O seu período de teste ou mensalidade encerrou. Realize o pagamento via PIX para reativar imediatamente seu atendente de IA e seu painel.</p>
+      </div>
+      <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark">
+        <span class="text-xs text-neutral-400 block">Valor da Renovação Mensal:</span>
+        <span class="text-3xl font-extrabold text-wa-green font-mono" id="paywall-valor">R$ 39,90</span>
+      </div>
+      <button onclick="document.getElementById('modal-bloqueio-total').classList.add('hidden'); mudarAba('assinatura');" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg transition">
+        Efetuar Pagamento PIX Agora →
+      </button>
+      <button onclick="fazerLogout()" class="text-xs text-neutral-400 hover:text-red-500 font-semibold block mx-auto">
+        Sair da conta
+      </button>
+    </div>
+  </div>
 </body>
 </html>
