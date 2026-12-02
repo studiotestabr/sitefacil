@@ -20,6 +20,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- Captura antecipada de instalação direta do PWA + registro imediato do SW -->
+  <script>
+    window.pwaDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.pwaDeferredPrompt = e;
+      window.dispatchEvent(new CustomEvent('pwa-pronto-para-instalar'));
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('[TestaZap PWA] ServiceWorker ativo:', reg.scope))
+        .catch(err => console.warn('[TestaZap PWA] Erro SW:', err));
+    }
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -68,6 +84,37 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modo Barra Lateral Retrátil (Estilo ChatGPT no Desktop) */
+    @media (min-width: 768px) {
+      #painel-sidebar {
+        transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      #painel-sidebar.sidebar-collapsed {
+        width: 74px !important;
+      }
+      #painel-sidebar.sidebar-collapsed .sidebar-only-expanded {
+        display: none !important;
+      }
+      #painel-sidebar.sidebar-collapsed .sidebar-header {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        justify-content: center !important;
+      }
+      #painel-sidebar.sidebar-collapsed .menu-item {
+        padding: 12px 0 !important;
+        justify-content: center !important;
+      }
+      #painel-sidebar.sidebar-collapsed .sidebar-account-btn {
+        padding: 10px 0 !important;
+        justify-content: center !important;
+      }
+    }
+
+    .menu-item.active-menu {
+      background-color: rgba(0, 168, 132, 0.12);
+      border-left: 3px solid #00a884;
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden font-sans antialiased bg-wa-bgLight dark:bg-wa-bgDark text-neutral-800 dark:text-neutral-200">
@@ -81,14 +128,14 @@
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
+          <img src="./icon-192.png" alt="TestaZap" class="h-11 w-11 rounded-xl object-cover shadow-md border border-black/10 dark:border-white/10">
           <div>
             <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">TestaZap</h1>
             <p class="text-xs text-wa-green mt-1 font-semibold" data-i18n="brand_sub">Serviços, Agenda & IA</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden bg-wa-green/15 hover:bg-wa-green/25 text-wa-greenDark dark:text-wa-green text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-wa-green/40 transition flex items-center gap-1" title="Instalar Aplicativo">
+          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden bg-wa-green hover:bg-wa-greenDark text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow transition flex items-center gap-1" title="Instalar Aplicativo">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_short">Instalar</span>
           </button>
           <select id="select-lang-auth" onchange="mudarIdiomaUi(this.value)" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark text-xs font-semibold px-2 py-1.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark focus:outline-none">
@@ -179,43 +226,40 @@
   <!-- ========================================================= -->
   <div id="tela-painel" class="hidden h-full w-full flex overflow-hidden select-none">
     
-    <!-- COLUNA ESQUERDA (SIDEBAR) -->
-    <aside id="painel-sidebar" class="w-full md:w-[360px] lg:w-[400px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20">
+    <!-- COLUNA ESQUERDA RETRÁTIL (ESTILO CHATGPT) -->
+    <aside id="painel-sidebar" class="w-full md:w-[330px] lg:w-[350px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20 relative">
       
-      <header class="h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
-        <div class="flex items-center space-x-3.5 min-w-0">
-          <button onclick="document.getElementById('input-upload-logo').click()" class="relative group h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0 overflow-hidden border border-black/10 dark:border-white/10" title="Alterar logotipo">
-            <img id="sidebar-logo-img" src="" alt="Logo" class="hidden h-full w-full object-cover">
-            <span id="sidebar-logo-fallback">⚡</span>
-            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-              <i data-lucide="camera" class="w-4 h-4 text-white"></i>
-            </div>
-          </button>
+      <!-- Header da Sidebar -->
+      <header class="sidebar-header h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
+        <div class="sidebar-only-expanded flex items-center space-x-3 min-w-0">
+          <img id="sidebar-logo-img" src="./icon-192.png" alt="Logo" onclick="document.getElementById('input-upload-logo').click()" class="h-10 w-10 rounded-xl object-cover shadow-md flex-shrink-0 cursor-pointer border border-black/10 dark:border-white/10" title="Alterar logotipo">
           <div class="min-w-0">
-            <h1 id="sidebar-empresa-nome" class="font-bold text-[17px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaZap</h1>
+            <h1 id="sidebar-empresa-nome" class="font-bold text-[15px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaZap</h1>
             <p id="badge-top-status" class="text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5">
               <span class="h-2 w-2 rounded-full bg-amber-500"></span> Desconectado
             </p>
           </div>
         </div>
+
         <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
-          <select id="select-lang-painel" onchange="mudarIdiomaUi(this.value)" class="bg-transparent text-xs font-bold px-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 focus:outline-none cursor-pointer">
+          <select id="select-lang-painel" onchange="mudarIdiomaUi(this.value)" class="sidebar-only-expanded bg-transparent text-xs font-bold px-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 focus:outline-none cursor-pointer">
             <option value="pt-BR">🇧🇷</option>
             <option value="en-US">🇺🇸</option>
             <option value="es-ES">🇪🇸</option>
           </select>
-          <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
-            <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
-            <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+          <button onclick="toggleTheme()" class="sidebar-only-expanded p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
+            <i data-lucide="sun" class="hidden dark:block w-4 h-4"></i>
+            <i data-lucide="moon" class="block dark:hidden w-4 h-4"></i>
           </button>
-          <button onclick="fazerLogout()" class="p-2 rounded-full hover:bg-red-500/10 hover:text-red-500 transition" title="Sair">
-            <i data-lucide="log-out" class="w-5 h-5"></i>
+          <!-- Botão Recuar/Expandir Barra Lateral (Desktop) -->
+          <button onclick="alternarSidebar()" id="btn-toggle-sidebar" class="hidden md:flex p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition text-neutral-600 dark:text-neutral-300" title="Recuar / Expandir Menu">
+            <i data-lucide="panel-left" class="w-5 h-5"></i>
           </button>
         </div>
       </header>
 
-      <!-- Banner Status do Plano -->
-      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
+      <!-- Banner Status do Plano (Oculto quando recuado) -->
+      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="sidebar-only-expanded px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
         <div class="flex items-center gap-2 text-xs font-semibold text-wa-greenDark dark:text-wa-green">
           <i data-lucide="crown" class="w-4 h-4"></i>
           <span id="texto-validade-plano">...</span>
@@ -223,34 +267,34 @@
         <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green" data-i18n="btn_subscribe">Assinar</span>
       </div>
 
-      <!-- Barra PWA: Botão Instalar App + Ativar Notificações (Celular & PC) -->
-      <div id="barra-pwa-acoes" class="px-3 py-2 bg-wa-sidebarLight/70 dark:bg-wa-sidebarDark/70 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap gap-2 items-center justify-between">
+      <!-- Barra PWA: Instalação Direta + Notificações -->
+      <div id="barra-pwa-acoes" class="sidebar-only-expanded px-3 py-2 bg-wa-sidebarLight/70 dark:bg-wa-sidebarDark/70 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap gap-2 items-center justify-between">
         <button onclick="instalarPWA()" id="btn-instalar-pwa-sidebar" class="btn-instalar-pwa hidden flex-1 bg-wa-green hover:bg-wa-greenDark text-white text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_app">Instalar App (PC/Celular)</span>
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_app">Instalar App</span>
         </button>
         <button onclick="solicitarPermissaoNotificacoes(true)" id="btn-notificacoes-sidebar" class="flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
           <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> <span id="txt-btn-notif">Ativar Notificações</span>
         </button>
       </div>
 
-      <!-- Filtros Rápidos -->
-      <div class="p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-1.5 overflow-x-auto no-scrollbar">
+      <!-- Filtros Rápidos (Oculto quando recuado) -->
+      <div class="sidebar-only-expanded p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-1.5 overflow-x-auto no-scrollbar">
         <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap" data-i18n="tab_agenda">Agenda</button>
         <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_finance">Caixa</button>
         <button onclick="mudarAba('servicos')" id="pill-servicos" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_services">Serviços</button>
         <button onclick="mudarAba('conexao')" id="pill-conexao" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">WhatsApp</button>
       </div>
 
-      <!-- Lista de Módulos Laterais -->
-      <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight dark:divide-wa-borderDark">
+      <!-- Lista de Módulos Laterais (Visível tanto expandida quanto só ícones!) -->
+      <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight/60 dark:divide-wa-borderDark/60">
         
         <!-- Módulo 1: Agenda -->
-        <div onclick="mudarAba('agenda')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 relative">
+        <div id="menu-item-agenda" onclick="mudarAba('agenda')" title="Agenda & Orçamentos" class="menu-item active-menu p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 relative">
             <i data-lucide="calendar-check" class="w-5 h-5"></i>
             <span id="agenda-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-wa-green animate-ping"></span>
           </div>
-          <div class="flex-1 min-w-0">
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_agenda">Agenda & Orçamentos</h2>
               <span id="badge-agenda-hoje" class="text-[10px] bg-wa-green/15 text-wa-greenDark dark:text-wa-green px-2 py-0.5 rounded-full font-bold">0</span>
@@ -260,9 +304,9 @@
         </div>
 
         <!-- Módulo 2: Financeiro -->
-        <div onclick="mudarAba('financeiro')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-financeiro" onclick="mudarAba('financeiro')" title="Painel Financeiro & Caixa" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_finance">Painel Financeiro & Caixa</h2>
               <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Gráficos</span>
@@ -272,9 +316,9 @@
         </div>
 
         <!-- Módulo 3: Serviços & Preços -->
-        <div onclick="mudarAba('servicos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-servicos" onclick="mudarAba('servicos')" title="Serviços, Duração & PIX" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_services">Serviços, Duração & PIX</h2>
               <span class="text-[10px] text-purple-500 font-semibold">Catálogo</span>
@@ -284,9 +328,9 @@
         </div>
 
         <!-- Módulo 4: WhatsApp Conexão -->
-        <div onclick="mudarAba('conexao')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-conexao" onclick="mudarAba('conexao')" title="Conectar WhatsApp" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_wa">Conectar WhatsApp</h2>
               <span id="badge-status-conexao" class="text-[10px] text-amber-600 dark:text-amber-500 font-semibold">Pendente</span>
@@ -296,9 +340,9 @@
         </div>
 
         <!-- Módulo 5: IA Persona -->
-        <div onclick="mudarAba('agente')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-agente" onclick="mudarAba('agente')" title="Personalidade, Nicho & Voz" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_ai">Personalidade, Nicho & Voz</h2>
               <span class="text-[10px] text-neutral-400">30 Modelos</span>
@@ -308,9 +352,9 @@
         </div>
 
         <!-- Módulo 6: Simulador -->
-        <div onclick="mudarAba('simulador')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-simulador" onclick="mudarAba('simulador')" title="Simulador ao Vivo" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_sim">Simulador ao Vivo</h2>
               <span class="text-[10px] text-wa-green font-semibold">IA Real</span>
@@ -320,9 +364,9 @@
         </div>
 
         <!-- Módulo 7: Assinatura -->
-        <div onclick="mudarAba('assinatura')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
-          <div class="flex-1 min-w-0">
+        <div id="menu-item-assinatura" onclick="mudarAba('assinatura')" title="Assinatura & PIX" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-10 w-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
+          <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_sub">Assinatura & PIX</h2>
               <span id="badge-preco-menu" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">R$ 39,90</span>
@@ -333,9 +377,65 @@
 
       </div>
 
-      <div class="p-3 bg-wa-sidebarLight dark:bg-wa-sidebarDark border-t border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between text-[11px] text-neutral-500 px-4">
-        <span id="usuario-email-rodape" class="truncate max-w-[160px]">---</span>
-        <span>Por <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-semibold hover:underline">STUDIOTESTA</a></span>
+      <!-- MENU FLUTUANTE DE CONTA (ESTILO CHATGPT - ANEXO 3) -->
+      <div id="menu-conta-flutuante" class="hidden fixed md:absolute bottom-[68px] left-3 w-64 bg-wa-panelLight dark:bg-[#232f37] border border-wa-borderLight dark:border-[#32414b] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-xs">
+        <div class="px-3 py-2.5 flex items-center gap-2.5 border-b border-wa-borderLight dark:border-white/10">
+          <div id="conta-popup-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden">
+            ST
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="conta-popup-nome" class="font-bold text-neutral-900 dark:text-white truncate">Empresa</p>
+            <p id="conta-popup-email" class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">---</p>
+          </div>
+        </div>
+
+        <button onclick="toggleMenuConta(false); mudarAba('assinatura');" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+          <span>Assinatura & Plano</span>
+        </button>
+
+        <button onclick="toggleMenuConta(false); abrirModalPerfilEmpresa();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
+          <i data-lucide="building-2" class="w-4 h-4 text-wa-green"></i>
+          <span>Perfil & Dados da Empresa</span>
+        </button>
+
+        <button onclick="toggleMenuConta(false); mudarAba('agente');" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-500"></i>
+          <span>Personalização da IA</span>
+        </button>
+
+        <button onclick="toggleMenuConta(false); solicitarPermissaoNotificacoes(true);" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
+          <i data-lucide="bell" class="w-4 h-4 text-purple-500"></i>
+          <span>Notificações</span>
+        </button>
+
+        <button onclick="toggleMenuConta(false); toggleTheme();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
+          <i data-lucide="contrast" class="w-4 h-4 text-neutral-400"></i>
+          <span>Alternar Tema Claro/Escuro</span>
+        </button>
+
+        <div class="border-t border-wa-borderLight dark:border-white/10 my-1"></div>
+
+        <button onclick="toggleMenuConta(false); fazerLogout();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-red-500/10 text-red-500 transition text-left font-semibold">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Sair da Conta</span>
+        </button>
+      </div>
+
+      <!-- RODAPÉ DE CONTA DA BARRA LATERAL (CLICÁVEL EM AMBOS OS MODOS) -->
+      <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark border-t border-wa-borderLight dark:border-wa-borderDark">
+        <button onclick="toggleMenuConta()" id="btn-conta-sidebar" title="Perfil da Empresa & Configurações" class="sidebar-account-btn w-full px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-black/5 dark:hover:bg-white/5 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="conta-btn-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm overflow-hidden">
+              ST
+            </div>
+            <div class="sidebar-only-expanded text-left min-w-0">
+              <p id="conta-btn-nome" class="text-xs font-bold text-neutral-900 dark:text-white truncate leading-tight">Minha Empresa</p>
+              <p id="conta-btn-sub" class="text-[10px] text-neutral-500 truncate leading-tight">Editar dados e perfil</p>
+            </div>
+          </div>
+          <i data-lucide="chevrons-up-down" class="sidebar-only-expanded w-4 h-4 text-neutral-400 shrink-0"></i>
+        </button>
       </div>
     </aside>
 
@@ -375,7 +475,6 @@
           <!-- ABA 1: CENTRAL DE AGENDAMENTOS & ORÇAMENTOS -->
           <!-- ========================================== -->
           <section id="aba-agenda" class="space-y-5">
-            <!-- Resumo Rápido do Dia -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
                 <div>
@@ -400,7 +499,6 @@
               </div>
             </div>
 
-            <!-- Barra de Filtros e Ação -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
               <div class="flex flex-wrap gap-2">
                 <button onclick="filtrarAgenda('hoje')" id="ag-btn-hoje" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition">Hoje</button>
@@ -574,10 +672,7 @@
               <!-- Upload Logo -->
               <div class="p-4 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                  <div class="h-14 w-14 rounded-full bg-wa-green flex items-center justify-center text-white text-xl font-bold overflow-hidden flex-shrink-0 shadow-sm">
-                    <img id="agente-logo-preview" src="" alt="Logo" class="hidden h-full w-full object-cover">
-                    <span id="agente-logo-fallback">⚡</span>
-                  </div>
+                  <img id="agente-logo-preview" src="./icon-192.png" alt="Logo" class="h-14 w-14 rounded-xl object-cover flex-shrink-0 shadow-sm border border-black/10 dark:border-white/10">
                   <div>
                     <h4 class="text-sm font-bold">Logotipo da Empresa</h4>
                     <p class="text-[11px] text-neutral-500">Ícone leve otimizado automaticamente (máx. 150x150px)</p>
@@ -706,6 +801,59 @@
 
 
   <!-- ========================================================= -->
+  <!-- MODAL PERFIL & DADOS DA EMPRESA (ATUALIZA DIRETO NO DIRECTUS) -->
+  <!-- ========================================================= -->
+  <div id="modal-perfil-empresa" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="building-2" class="w-5 h-5 text-wa-green"></i>
+          <h3 class="font-bold text-base">Perfil & Dados da Empresa</h3>
+        </div>
+        <button onclick="document.getElementById('modal-perfil-empresa').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="flex items-center gap-3.5 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
+        <img id="perfil-logo-preview" src="./icon-192.png" alt="Logo" class="h-14 w-14 rounded-xl object-cover shadow border border-black/10 dark:border-white/10">
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold">Logotipo da Empresa</p>
+          <p class="text-[11px] text-neutral-500">Atualizado direto no banco Directus</p>
+        </div>
+        <button type="button" onclick="document.getElementById('input-upload-logo').click()" class="px-3 py-1.5 rounded-lg bg-wa-green text-white text-xs font-bold">Trocar</button>
+      </div>
+
+      <form onsubmit="salvarPerfilEmpresa(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Nome da Empresa / Negócio:</label>
+          <input type="text" id="perfil-nome-empresa" required placeholder="Ex: Barbearia Premium" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-semibold focus:outline-none focus:border-wa-green">
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Nome do Responsável:</label>
+          <input type="text" id="perfil-nome-responsavel" required placeholder="Seu nome completo" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">WhatsApp do Dono (com DDD):</label>
+          <input type="tel" id="perfil-whatsapp-dono" required placeholder="Ex: 13999999999" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-mono focus:outline-none focus:border-wa-green">
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">E-mail de Acesso:</label>
+            <input type="text" id="perfil-email" readonly class="w-full mt-1 bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark/60 px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-[11px] opacity-75 cursor-not-allowed">
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">ID Instância (Fixo):</label>
+            <input type="text" id="perfil-instancia" readonly class="w-full mt-1 bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark/60 px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-[11px] font-mono opacity-75 cursor-not-allowed">
+          </div>
+        </div>
+        <button type="submit" id="btn-salvar-perfil" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center gap-2 mt-2">
+          <i data-lucide="save" class="w-4 h-4"></i> Salvar Alterações no Directus
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
   <!-- MODAL DETALHES DO AGENDAMENTO (ABERTO AO CLICAR NA NOTIFICAÇÃO) -->
   <!-- ========================================================= -->
   <div id="modal-detalhes-agendamento" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
@@ -728,19 +876,6 @@
       </div>
 
       <div id="det-ag-acoes" class="space-y-2 pt-1"></div>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- MODAL INSTRUÇÕES DE INSTALAÇÃO MANUAL (iOS / NAVEGADORES) -->
-  <!-- ========================================================= -->
-  <div id="modal-instalar-manual" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 text-center">
-      <div class="h-14 w-14 mx-auto rounded-2xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="smartphone" class="w-7 h-7"></i></div>
-      <h3 class="font-bold text-base">Instalar TestaZap no Aparelho</h3>
-      <div id="instrucoes-instalar-texto" class="text-xs text-neutral-500 dark:text-neutral-300 space-y-2 text-left bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-xl"></div>
-      <button onclick="document.getElementById('modal-instalar-manual').classList.add('hidden')" class="w-full bg-wa-green text-white py-2.5 rounded-xl text-xs font-bold">Entendi</button>
     </div>
   </div>
 
@@ -925,21 +1060,113 @@
     let catalogoCache = [];
     let catFiltroAtual = 'Todos';
 
-    // Controle de Instalação PWA (Mobile + Desktop PC)
-    let pwaDeferredPrompt = null;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 
     // =========================================================
-    // PWA: REGISTRO SERVICE WORKER, INSTALL PROMPT & NOTIFICAÇÕES
+    // SIDEBAR RETRÁTIL (ESTILO CHATGPT) + MENU CONTA FLUTUANTE
+    // =========================================================
+    function aplicarEstadoSidebar() {
+      const aside = document.getElementById('painel-sidebar');
+      if (!aside) return;
+      const recuada = localStorage.getItem('testazap_sidebar_collapsed') === 'true';
+      if (recuada) {
+        aside.classList.add('sidebar-collapsed');
+      } else {
+        aside.classList.remove('sidebar-collapsed');
+      }
+    }
+
+    function alternarSidebar() {
+      const aside = document.getElementById('painel-sidebar');
+      if (!aside) return;
+      const vaiRecuar = !aside.classList.contains('sidebar-collapsed');
+      aside.classList.toggle('sidebar-collapsed', vaiRecuar);
+      localStorage.setItem('testazap_sidebar_collapsed', vaiRecuar ? 'true' : 'false');
+      toggleMenuConta(false);
+    }
+
+    function toggleMenuConta(forcar = null) {
+      const menu = document.getElementById('menu-conta-flutuante');
+      if (!menu) return;
+      if (forcar === true) menu.classList.remove('hidden');
+      else if (forcar === false) menu.classList.add('hidden');
+      else menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('menu-conta-flutuante');
+      const btn = document.getElementById('btn-conta-sidebar');
+      if (menu && !menu.classList.contains('hidden')) {
+        if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          menu.classList.add('hidden');
+        }
+      }
+    });
+
+    function abrirModalPerfilEmpresa() {
+      if (!usuarioLogado) return;
+      document.getElementById('perfil-nome-empresa').value = usuarioLogado.nome_empresa || '';
+      document.getElementById('perfil-nome-responsavel').value = usuarioLogado.nome_responsavel || '';
+      document.getElementById('perfil-whatsapp-dono').value = usuarioLogado.whatsapp_dono || '';
+      document.getElementById('perfil-email').value = usuarioLogado.email || '';
+      document.getElementById('perfil-instancia').value = usuarioLogado.instance_name || '';
+      document.getElementById('perfil-logo-preview').src = (usuarioLogado.logo_url && usuarioLogado.logo_url.trim() !== '') ? usuarioLogado.logo_url : './icon-192.png';
+      document.getElementById('modal-perfil-empresa').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    async function salvarPerfilEmpresa(e) {
+      e.preventDefault();
+      if (!usuarioLogado) return;
+      const btn = document.getElementById('btn-salvar-perfil');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerText = "Salvando no Directus...";
+
+      try {
+        const res = await chamarApiSaas("salvar_configuracoes", {
+          nome_empresa: document.getElementById('perfil-nome-empresa').value.trim(),
+          nome_responsavel: document.getElementById('perfil-nome-responsavel').value.trim(),
+          whatsapp_dono: document.getElementById('perfil-whatsapp-dono').value.trim()
+        });
+        if (res.status === "success" && res.user) {
+          usuarioLogado = res.user;
+          localStorage.setItem('testazap_user', JSON.stringify(res.user));
+          atualizarTextosContaUI(res.user);
+          document.getElementById('modal-perfil-empresa').classList.add('hidden');
+          mostrarToast("✅ Dados da empresa atualizados no Directus!");
+        } else {
+          alert(res.message || "Erro ao atualizar dados.");
+        }
+      } catch (err) {
+        alert("Erro de comunicação ao salvar dados da empresa.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        lucide.createIcons();
+      }
+    }
+
+    function atualizarTextosContaUI(user) {
+      const emp = user.nome_empresa || 'TestaZap';
+      const resp = user.nome_responsavel || user.email || '';
+      const initials = emp.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'TZ';
+
+      document.getElementById('sidebar-empresa-nome').innerText = emp;
+      document.getElementById('conta-btn-nome').innerText = emp;
+      document.getElementById('conta-btn-sub').innerText = resp;
+      document.getElementById('conta-popup-nome').innerText = emp;
+      document.getElementById('conta-popup-email').innerText = user.email || '';
+      const nomeInstConectada = document.getElementById('nome-instancia-conectada');
+      if (nomeInstConectada) nomeInstConectada.innerText = emp;
+
+      atualizarLogoNaTela(user.logo_url, initials);
+    }
+
+    // =========================================================
+    // PWA: INSTALAÇÃO DIRETA & NOTIFICAÇÕES NATIVAS
     // =========================================================
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('[TestaZap PWA] ServiceWorker ativo:', reg.scope))
-          .catch(err => console.warn('[TestaZap PWA] Erro SW:', err));
-      });
-
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.tipo === 'ABRIR_AGENDAMENTO' && event.data.agendamento_id) {
           abrirAgendamentoPorId(event.data.agendamento_id);
@@ -947,56 +1174,33 @@
       });
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      pwaDeferredPrompt = e;
+    window.addEventListener('pwa-pronto-para-instalar', () => {
       atualizarBotoesInstalarPWA();
     });
 
     window.addEventListener('appinstalled', () => {
-      pwaDeferredPrompt = null;
+      window.pwaDeferredPrompt = null;
       document.querySelectorAll('.btn-instalar-pwa').forEach(b => b.classList.add('hidden'));
       mostrarToast('✅ TestaZap instalado com sucesso!');
     });
 
     function atualizarBotoesInstalarPWA() {
       const botoes = document.querySelectorAll('.btn-instalar-pwa');
-      if (isStandalone) {
+      if (isStandalone || !window.pwaDeferredPrompt) {
         botoes.forEach(b => b.classList.add('hidden'));
-        return;
-      }
-      if (pwaDeferredPrompt || isIOS || !isStandalone) {
+      } else {
         botoes.forEach(b => b.classList.remove('hidden'));
       }
     }
 
     async function instalarPWA() {
-      if (pwaDeferredPrompt) {
-        pwaDeferredPrompt.prompt();
-        const choice = await pwaDeferredPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          pwaDeferredPrompt = null;
-          document.querySelectorAll('.btn-instalar-pwa').forEach(b => b.classList.add('hidden'));
-        }
-        return;
+      if (!window.pwaDeferredPrompt) return;
+      window.pwaDeferredPrompt.prompt();
+      const choice = await window.pwaDeferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        window.pwaDeferredPrompt = null;
+        atualizarBotoesInstalarPWA();
       }
-
-      const box = document.getElementById('instrucoes-instalar-texto');
-      if (isIOS) {
-        box.innerHTML = `
-          <p><strong>No iPhone / iPad (Safari):</strong></p>
-          <p>1. Toque no ícone <strong>Compartilhar ⎋</strong> na barra inferior.</p>
-          <p>2. Role para baixo e toque em <strong>"Adicionar à Tela de Início" ➕</strong>.</p>
-          <p>3. Depois abra pelo ícone criado para receber alertas!</p>
-        `;
-      } else {
-        box.innerHTML = `
-          <p><strong>No Computador (Chrome / Edge) ou Android:</strong></p>
-          <p>1. Na barra de endereço do navegador (lá em cima à direita), clique no ícone de <strong>Instalar Aplicativo (💻↓)</strong> ou abra o menu <strong>⋮ > Instalar TestaZap</strong>.</p>
-          <p>2. Se já instalou, abra o aplicativo direto pelo ícone na Área de Trabalho / Tela Inicial.</p>
-        `;
-      }
-      document.getElementById('modal-instalar-manual').classList.remove('hidden');
     }
 
     function atualizarStatusBotaoNotificacao() {
@@ -1022,7 +1226,7 @@
 
     async function solicitarPermissaoNotificacoes(exibirTeste = false) {
       if (!('Notification' in window)) {
-        alert("Seu navegador atual não suporta notificações. No iPhone, instale o app na Tela de Início primeiro.");
+        alert("Seu navegador atual não suporta notificações.");
         return;
       }
       if (Notification.permission === 'denied') {
@@ -1211,7 +1415,7 @@
         comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha sua área de atuação e nós já configuramos o roteiro da IA e a tabela inicial de serviços/orçamentos.',
         comp_company: 'Nome do seu Negócio / Profissional:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:',
         comp_niche: 'Qual é o seu Ramo / Serviço?', comp_btn: 'Começar 3 Dias Grátis Agora →',
-        btn_subscribe: 'Assinar', btn_install_short: 'Instalar', btn_install_app: 'Instalar App (PC/Celular)',
+        btn_subscribe: 'Assinar', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App',
         tab_agenda: 'Agenda', tab_finance: 'Caixa', tab_services: 'Serviços',
         menu_agenda: 'Agenda & Orçamentos', menu_agenda_sub: 'Consultas, visitas técnicas e horários',
         menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Receitas, despesas e extrato',
@@ -1228,7 +1432,7 @@
         comp_title: 'Start Your 3-Day Free Trial!', comp_sub: 'Select your service industry and we will configure your AI scripts and service catalog automatically.',
         comp_company: 'Business / Professional Name:', comp_whatsapp: 'Your WhatsApp / Phone Number:',
         comp_niche: 'What is your Industry / Service?', comp_btn: 'Start 3-Day Free Trial Now →',
-        btn_subscribe: 'Upgrade', btn_install_short: 'Install', btn_install_app: 'Install App (PC/Mobile)',
+        btn_subscribe: 'Upgrade', btn_install_short: 'Install App', btn_install_app: 'Install App',
         tab_agenda: 'Schedule', tab_finance: 'Cashflow', tab_services: 'Services',
         menu_agenda: 'Bookings & Quotes', menu_agenda_sub: 'Appointments, visits and time slots',
         menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Income, expenses and statements',
@@ -1245,7 +1449,7 @@
         comp_title: '¡Activa tus 3 Días Gratis!', comp_sub: 'Elige tu rubro y configuramos el guion de la IA y tu catálogo inicial de servicios/presupuestos.',
         comp_company: 'Nombre de tu Negocio / Profesional:', comp_whatsapp: 'Tu WhatsApp / Teléfono:',
         comp_niche: '¿Cuál es tu Rubro / Servicio?', comp_btn: 'Empezar 3 Días Gratis Ahora →',
-        btn_subscribe: 'Suscribir', btn_install_short: 'Instalar', btn_install_app: 'Instalar App (PC/Móvil)',
+        btn_subscribe: 'Suscribir', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App',
         tab_agenda: 'Agenda', tab_finance: 'Caja', tab_services: 'Servicios',
         menu_agenda: 'Agenda y Presupuestos', menu_agenda_sub: 'Citas, visitas técnicas y horarios',
         menu_finance: 'Panel Financiero y Caja', menu_finance_sub: 'Ingresos, gastos y extracto',
@@ -1821,6 +2025,7 @@
       } else {
         document.getElementById('tela-complemento').classList.add('hidden');
         document.getElementById('tela-painel').classList.remove('hidden');
+        aplicarEstadoSidebar();
         preencherPainelComDados(user);
         iniciarPollingSeguro();
       }
@@ -1867,11 +2072,8 @@
     }
 
     function preencherPainelComDados(user) {
-      document.getElementById('sidebar-empresa-nome').innerText = user.nome_empresa || 'TestaZap';
-      document.getElementById('usuario-email-rodape').innerText = user.email || '';
+      atualizarTextosContaUI(user);
       document.getElementById('instanceName').value = user.instance_name || '';
-
-      atualizarLogoNaTela(user.logo_url);
 
       document.getElementById('ai-nome').value = user.ai_nome || 'Atendente';
       const selNicho = document.getElementById('ai-nicho');
@@ -1899,18 +2101,25 @@
       }
     }
 
-    function atualizarLogoNaTela(logoUrl) {
-      const sideImg = document.getElementById('sidebar-logo-img');
-      const sideFall = document.getElementById('sidebar-logo-fallback');
-      const agImg = document.getElementById('agente-logo-preview');
-      const agFall = document.getElementById('agente-logo-fallback');
+    function atualizarLogoNaTela(logoUrl, initials = 'TZ') {
+      const temLogo = logoUrl && logoUrl.trim() !== '';
+      const srcFinal = temLogo ? logoUrl : './icon-192.png';
 
-      if (logoUrl && logoUrl.trim() !== '') {
-        sideImg.src = logoUrl; sideImg.classList.remove('hidden'); sideFall.classList.add('hidden');
-        agImg.src = logoUrl; agImg.classList.remove('hidden'); agFall.classList.add('hidden');
+      const sideImg = document.getElementById('sidebar-logo-img');
+      const agImg = document.getElementById('agente-logo-preview');
+      const perfImg = document.getElementById('perfil-logo-preview');
+      if (sideImg) sideImg.src = srcFinal;
+      if (agImg) agImg.src = srcFinal;
+      if (perfImg) perfImg.src = srcFinal;
+
+      const btnAvatar = document.getElementById('conta-btn-avatar');
+      const popupAvatar = document.getElementById('conta-popup-avatar');
+      if (temLogo) {
+        if (btnAvatar) btnAvatar.innerHTML = `<img src="${logoUrl}" class="h-full w-full object-cover">`;
+        if (popupAvatar) popupAvatar.innerHTML = `<img src="${logoUrl}" class="h-full w-full object-cover">`;
       } else {
-        sideImg.classList.add('hidden'); sideFall.classList.remove('hidden');
-        agImg.classList.add('hidden'); agFall.classList.remove('hidden');
+        if (btnAvatar) btnAvatar.innerText = initials;
+        if (popupAvatar) popupAvatar.innerText = initials;
       }
     }
 
@@ -1936,8 +2145,8 @@
             if (res.status === "success" && res.user) {
               usuarioLogado = res.user;
               localStorage.setItem('testazap_user', JSON.stringify(res.user));
-              atualizarLogoNaTela(dataUrl);
-              alert("✅ Logotipo atualizado!");
+              atualizarTextosContaUI(res.user);
+              mostrarToast("✅ Logotipo atualizado no Directus!");
             }
           } catch (err) {
             alert("Erro ao salvar logotipo.");
@@ -1982,7 +2191,7 @@
       if (diffMs <= 0) {
         planoExpirado = true;
         txtValidade.innerText = "Plano Expirado • Renovar";
-        banner.className = "px-4 py-2 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between cursor-pointer text-red-500";
+        banner.className = "sidebar-only-expanded px-4 py-2 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between cursor-pointer text-red-500";
         alertaVenc.classList.remove('hidden');
         mudarAba('assinatura');
       } else {
@@ -2021,8 +2230,10 @@
       }
       ['agenda', 'financeiro', 'conexao', 'agente', 'servicos', 'simulador', 'assinatura'].forEach(a => {
         document.getElementById(`aba-${a}`)?.classList.add('hidden');
+        document.getElementById(`menu-item-${a}`)?.classList.remove('active-menu');
       });
       document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
+      document.getElementById(`menu-item-${aba}`)?.classList.add('active-menu');
 
       ['agenda', 'financeiro', 'servicos', 'conexao'].forEach(p => {
         const pill = document.getElementById(`pill-${p}`);
@@ -2247,7 +2458,6 @@
           atualizarKpisAgenda();
           renderizarAgenda();
 
-          // Dispara notificação nativa (PC e Celular) para cada novo agendamento detectado
           if (novosAgendamentos.length > 0) {
             if (document.getElementById('aba-agenda').classList.contains('hidden')) {
               document.getElementById('agenda-ping-dot')?.classList.remove('hidden');
@@ -2257,7 +2467,6 @@
             }
           }
 
-          // Se abriu o PWA clicando em uma notificação (?agendamento_id=XXX), navega direto nele
           if (pendingAgendamentoId) {
             const idAlvo = pendingAgendamentoId;
             pendingAgendamentoId = null;
@@ -2338,7 +2547,6 @@
               <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(ag.servico)} — <b class="text-emerald-500">${Number(ag.valor||0) === 0 ? 'Orçamento/Grátis' : formatarMoeda(ag.valor)}</b></p>
             </div>
 
-            <!-- Botão direto para conversar no WhatsApp com o solicitante -->
             <div>${waButton}</div>
 
             <div class="pt-2 border-t border-wa-borderLight dark:border-wa-borderDark flex justify-between items-center" onclick="event.stopPropagation()">
@@ -2407,7 +2615,7 @@
         forma_pagamento: document.getElementById('conc-ag-pagamento').value
       });
       document.getElementById('modal-concluir-agendamento').classList.add('hidden');
-      alert("✅ Atendimento concluído e lançado no Caixa!");
+      mostrarToast("✅ Atendimento concluído e lançado no Caixa!");
       carregarAgenda();
     }
 
@@ -2576,7 +2784,8 @@
         if (data.status === "success" && data.user) {
           usuarioLogado = data.user;
           localStorage.setItem('testazap_user', JSON.stringify(data.user));
-          if (!silencioso) alert("✅ Configurações atualizadas na IA!");
+          atualizarTextosContaUI(data.user);
+          if (!silencioso) mostrarToast("✅ Configurações atualizadas na IA!");
         }
       } catch (err) {
         if (!silencioso) alert("Erro ao salvar.");
@@ -2642,7 +2851,7 @@
     function copiarPix() {
       const inp = document.getElementById('pix-copia-cola-input');
       inp.select(); navigator.clipboard.writeText(inp.value);
-      alert("✅ PIX copiado!");
+      mostrarToast("✅ PIX copiado!");
     }
 
     async function gerarQrCode() {
