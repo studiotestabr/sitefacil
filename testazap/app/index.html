@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TestaZap Serviços - Agendamento, Orçamentos, Caixa & IA</title>
+  
+  <meta name="description" content="Sistema completo de agendamento por WhatsApp IA, orçamentos, notificações em tempo real e caixa financeiro.">
+  <meta name="theme-color" content="#00a884">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TestaZap">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            wa: {
+              bgDark: '#0c1317',
+              panelDark: '#111b21',
+              sidebarDark: '#202c33',
+              borderDark: '#222d34',
+              hoverDark: '#2a3942',
+              green: '#00a884',
+              greenDark: '#008069',
+              bgLight: '#efeae2',
+              panelLight: '#ffffff',
+              sidebarLight: '#f0f2f5',
+              borderLight: '#e9edef',
+              hoverLight: '#f5f6f6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .wa-bg-pattern-dark {
+      background-color: #0b141a;
+      background-image: radial-gradient(#182229 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .wa-bg-pattern-light {
+      background-color: #efeae2;
+      background-image: radial-gradient(#dfd8cd 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden font-sans antialiased bg-wa-bgLight dark:bg-wa-bgDark text-neutral-800 dark:text-neutral-200">
+
+  <input type="file" id="input-upload-logo" accept="image/*" class="hidden" onchange="processarUploadLogo(event)">
+
+  <!-- ========================================================= -->
+  <!-- TELA 1: LOGIN E CADASTRO -->
+  <!-- ========================================================= -->
+  <div id="tela-auth" class="h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-5 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">TestaZap</h1>
+            <p class="text-xs text-wa-green mt-1 font-semibold" data-i18n="brand_sub">Serviços, Agenda & IA</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden bg-wa-green/15 hover:bg-wa-green/25 text-wa-greenDark dark:text-wa-green text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-wa-green/40 transition flex items-center gap-1" title="Instalar Aplicativo">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_short">Instalar</span>
+          </button>
+          <select id="select-lang-auth" onchange="mudarIdiomaUi(this.value)" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark text-xs font-semibold px-2 py-1.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark focus:outline-none">
+            <option value="pt-BR">🇧🇷 PT</option>
+            <option value="en-US">🇺🇸 EN</option>
+            <option value="es-ES">🇪🇸 ES</option>
+          </select>
+          <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Tema">
+            <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
+            <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-1">
+        <h2 id="auth-titulo" class="text-lg font-bold" data-i18n="auth_title">Acesse sua Conta</h2>
+        <p class="text-xs text-neutral-500" data-i18n="auth_sub">Agendamentos, Orçamentos, WhatsApp IA e Caixa</p>
+      </div>
+
+      <div class="flex flex-col items-center space-y-3">
+        <div id="google-btn-container" class="w-full flex justify-center min-h-[44px]"></div>
+      </div>
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-wa-borderLight dark:border-wa-borderDark"></div>
+        <span class="flex-shrink mx-3 text-[11px] text-neutral-400 uppercase" data-i18n="or_email">ou use seu e-mail</span>
+        <div class="flex-grow border-t border-wa-borderLight dark:border-wa-borderDark"></div>
+      </div>
+
+      <div class="flex rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark p-1 text-xs font-semibold">
+        <button onclick="alternarModoAuth('login')" id="btn-modo-login" class="flex-1 py-2 rounded-lg bg-wa-green text-white transition" data-i18n="btn_login">Entrar</button>
+        <button onclick="alternarModoAuth('cadastro')" id="btn-modo-cadastro" class="flex-1 py-2 rounded-lg text-neutral-500 transition" data-i18n="btn_register">Criar Conta</button>
+      </div>
+
+      <form onsubmit="enviarAuthEmail(event)" class="space-y-3">
+        <div id="campo-nome-cadastro" class="hidden">
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_name">Seu Nome:</label>
+          <input type="text" id="auth-nome" placeholder="Carlos Silva" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_email">E-mail:</label>
+          <input type="email" id="auth-email" required placeholder="seu@email.com" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_pass">Senha:</label>
+          <input type="password" id="auth-senha" required placeholder="••••••••" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+        </div>
+        <button type="submit" id="btn-submit-auth" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl text-sm font-semibold shadow-md transition" data-i18n="btn_enter_panel">Entrar no Painel</button>
+      </form>
+      <p class="text-[11px] text-center text-neutral-500">Plataforma <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-semibold hover:underline">STUDIOTESTA</a></p>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- TELA 2: COMPLEMENTO DE CADASTRO -->
+  <!-- ========================================================= -->
+  <div id="tela-complemento" class="hidden h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
+    <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6 my-auto">
+      <div class="text-center space-y-2">
+        <div class="h-14 w-14 mx-auto rounded-full bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="briefcase" class="w-7 h-7"></i></div>
+        <h2 class="text-xl font-bold" data-i18n="comp_title">Ative seus 3 Dias Grátis!</h2>
+        <p class="text-xs text-neutral-500" data-i18n="comp_sub">Escolha sua área de atuação e nós já configuramos o roteiro da IA e a tabela inicial de serviços/orçamentos.</p>
+      </div>
+      <form onsubmit="salvarComplemento(event)" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_company">Nome do seu Negócio / Profissional:</label>
+          <input type="text" id="comp-empresa" oninput="atualizarPreviewSlug()" required placeholder="Ex: Barbearia do Zé / Silva Advocacia / João Elétrica" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+          <p class="text-[11px] text-neutral-400 mt-1">ID da Instância: <span id="preview-slug" class="text-wa-green font-mono font-semibold">---</span></p>
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_whatsapp">Seu WhatsApp / Telefone com DDD:</label>
+          <input type="tel" id="comp-whatsapp" required placeholder="Ex: 13999999999" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_niche">Qual é o seu Ramo / Serviço?</label>
+          <select id="comp-nicho" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+          </select>
+        </div>
+        <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition" data-i18n="comp_btn">Começar 3 Dias Grátis Agora →</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- TELA 3: PAINEL PRINCIPAL TESTAZAP SERVIÇOS (PWA) -->
+  <!-- ========================================================= -->
+  <div id="tela-painel" class="hidden h-full w-full flex overflow-hidden select-none">
+    
+    <!-- COLUNA ESQUERDA (SIDEBAR) -->
+    <aside id="painel-sidebar" class="w-full md:w-[360px] lg:w-[400px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20">
+      
+      <header class="h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
+        <div class="flex items-center space-x-3.5 min-w-0">
+          <button onclick="document.getElementById('input-upload-logo').click()" class="relative group h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0 overflow-hidden border border-black/10 dark:border-white/10" title="Alterar logotipo">
+            <img id="sidebar-logo-img" src="" alt="Logo" class="hidden h-full w-full object-cover">
+            <span id="sidebar-logo-fallback">⚡</span>
+            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+              <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+            </div>
+          </button>
+          <div class="min-w-0">
+            <h1 id="sidebar-empresa-nome" class="font-bold text-[17px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaZap</h1>
+            <p id="badge-top-status" class="text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-amber-500"></span> Desconectado
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-1 text-neutral-600 dark:text-neutral-400">
+          <select id="select-lang-painel" onchange="mudarIdiomaUi(this.value)" class="bg-transparent text-xs font-bold px-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 focus:outline-none cursor-pointer">
+            <option value="pt-BR">🇧🇷</option>
+            <option value="en-US">🇺🇸</option>
+            <option value="es-ES">🇪🇸</option>
+          </select>
+          <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition" title="Alternar Tema">
+            <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
+            <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+          </button>
+          <button onclick="fazerLogout()" class="p-2 rounded-full hover:bg-red-500/10 hover:text-red-500 transition" title="Sair">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner Status do Plano -->
+      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
+        <div class="flex items-center gap-2 text-xs font-semibold text-wa-greenDark dark:text-wa-green">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span id="texto-validade-plano">...</span>
+        </div>
+        <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green" data-i18n="btn_subscribe">Assinar</span>
+      </div>
+
+      <!-- Barra PWA: Botão Instalar App + Ativar Notificações (Celular & PC) -->
+      <div id="barra-pwa-acoes" class="px-3 py-2 bg-wa-sidebarLight/70 dark:bg-wa-sidebarDark/70 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap gap-2 items-center justify-between">
+        <button onclick="instalarPWA()" id="btn-instalar-pwa-sidebar" class="btn-instalar-pwa hidden flex-1 bg-wa-green hover:bg-wa-greenDark text-white text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_app">Instalar App (PC/Celular)</span>
+        </button>
+        <button onclick="solicitarPermissaoNotificacoes(true)" id="btn-notificacoes-sidebar" class="flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> <span id="txt-btn-notif">Ativar Notificações</span>
+        </button>
+      </div>
+
+      <!-- Filtros Rápidos -->
+      <div class="p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap" data-i18n="tab_agenda">Agenda</button>
+        <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_finance">Caixa</button>
+        <button onclick="mudarAba('servicos')" id="pill-servicos" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_services">Serviços</button>
+        <button onclick="mudarAba('conexao')" id="pill-conexao" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">WhatsApp</button>
+      </div>
+
+      <!-- Lista de Módulos Laterais -->
+      <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight dark:divide-wa-borderDark">
+        
+        <!-- Módulo 1: Agenda -->
+        <div onclick="mudarAba('agenda')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 relative">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            <span id="agenda-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-wa-green animate-ping"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_agenda">Agenda & Orçamentos</h2>
+              <span id="badge-agenda-hoje" class="text-[10px] bg-wa-green/15 text-wa-greenDark dark:text-wa-green px-2 py-0.5 rounded-full font-bold">0</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_agenda_sub">Consultas, visitas técnicas e horários</p>
+          </div>
+        </div>
+
+        <!-- Módulo 2: Financeiro -->
+        <div onclick="mudarAba('financeiro')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_finance">Painel Financeiro & Caixa</h2>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Gráficos</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_finance_sub">Receitas, despesas e extrato</p>
+          </div>
+        </div>
+
+        <!-- Módulo 3: Serviços & Preços -->
+        <div onclick="mudarAba('servicos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_services">Serviços, Duração & PIX</h2>
+              <span class="text-[10px] text-purple-500 font-semibold">Catálogo</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_services_sub">Valores, tempo de execução e avisos</p>
+          </div>
+        </div>
+
+        <!-- Módulo 4: WhatsApp Conexão -->
+        <div onclick="mudarAba('conexao')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_wa">Conectar WhatsApp</h2>
+              <span id="badge-status-conexao" class="text-[10px] text-amber-600 dark:text-amber-500 font-semibold">Pendente</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_wa_sub">Pareamento via QR Code seguro</p>
+          </div>
+        </div>
+
+        <!-- Módulo 5: IA Persona -->
+        <div onclick="mudarAba('agente')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_ai">Personalidade, Nicho & Voz</h2>
+              <span class="text-[10px] text-neutral-400">30 Modelos</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_ai_sub">Instruções, voz, horários e idioma</p>
+          </div>
+        </div>
+
+        <!-- Módulo 6: Simulador -->
+        <div onclick="mudarAba('simulador')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_sim">Simulador ao Vivo</h2>
+              <span class="text-[10px] text-wa-green font-semibold">IA Real</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_sim_sub">Teste a agenda da IA antes dos clientes</p>
+          </div>
+        </div>
+
+        <!-- Módulo 7: Assinatura -->
+        <div onclick="mudarAba('assinatura')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
+          <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline mb-0.5">
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_sub">Assinatura & PIX</h2>
+              <span id="badge-preco-menu" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">R$ 39,90</span>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_sub_sub">Renove o seu plano mensal</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="p-3 bg-wa-sidebarLight dark:bg-wa-sidebarDark border-t border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between text-[11px] text-neutral-500 px-4">
+        <span id="usuario-email-rodape" class="truncate max-w-[160px]">---</span>
+        <span>Por <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-semibold hover:underline">STUDIOTESTA</a></span>
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL -->
+    <main id="painel-main" class="hidden md:flex flex-1 flex-col bg-wa-bgLight dark:bg-wa-bgDark relative overflow-hidden wa-bg-pattern-light dark:wa-bg-pattern-dark">
+      
+      <header class="h-[68px] px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
+        <div class="flex items-center space-x-3">
+          <button onclick="voltarMenuMobile()" class="md:hidden p-2 -ml-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" title="Voltar">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div id="header-avatar" class="h-10 w-10 rounded-full bg-white dark:bg-neutral-700 shadow-sm flex items-center justify-center text-wa-green">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="header-title" class="font-bold text-sm text-neutral-900 dark:text-white">Agenda de Atendimentos & Orçamentos</h2>
+            <p id="header-subtitle" class="text-xs text-neutral-500 hidden sm:block">Horários marcados pela IA no WhatsApp e lançamentos manuais</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden bg-wa-green hover:bg-wa-greenDark text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline" data-i18n="btn_install_short">Instalar App</span>
+          </button>
+          <button onclick="testarNotificacaoPWA()" id="btn-testar-notif-header" class="hidden sm:flex bg-wa-panelLight dark:bg-wa-panelDark hover:bg-black/5 dark:hover:bg-white/5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark transition items-center gap-1.5" title="Testar Notificação no Celular/PC">
+            <i data-lucide="bell" class="w-3.5 h-3.5 text-wa-green"></i> <span>Testar Alerta</span>
+          </button>
+          <button id="btn-desconectar-header" onclick="desconectarInstancia()" class="hidden bg-red-500/10 hover:bg-red-500/20 text-red-500 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-500/30 transition flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Desconectar</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto p-4 md:p-6">
+        <div class="w-full max-w-5xl mx-auto">
+
+          <!-- ========================================== -->
+          <!-- ABA 1: CENTRAL DE AGENDAMENTOS & ORÇAMENTOS -->
+          <!-- ========================================== -->
+          <section id="aba-agenda" class="space-y-5">
+            <!-- Resumo Rápido do Dia -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Confirmados Hoje</p>
+                  <h4 id="ag-kpi-confirmados" class="text-2xl font-extrabold text-wa-green mt-0.5">0</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Concluídos Hoje</p>
+                  <h4 id="ag-kpi-concluidos" class="text-2xl font-extrabold text-blue-500 mt-0.5">0</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Previsão Hoje</p>
+                  <h4 id="ag-kpi-previsao" class="text-2xl font-extrabold text-emerald-500 mt-0.5">R$ 0,00</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+              </div>
+            </div>
+
+            <!-- Barra de Filtros e Ação -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="filtrarAgenda('hoje')" id="ag-btn-hoje" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition">Hoje</button>
+                <button onclick="filtrarAgenda('proximos')" id="ag-btn-proximos" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Próximos</button>
+                <button onclick="filtrarAgenda('todos')" id="ag-btn-todos" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Todos</button>
+                <input type="date" id="ag-filtro-data" onchange="filtrarAgenda('data')" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-1.5 rounded-xl text-xs border border-wa-borderLight dark:border-wa-borderDark focus:outline-none focus:border-wa-green">
+              </div>
+              <div class="flex gap-2">
+                <button onclick="carregarAgenda()" class="p-2.5 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition" title="Atualizar"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                <button onclick="abrirModalNovoAgendamento()" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento / Visita
+                </button>
+              </div>
+            </div>
+
+            <div id="lista-agendamentos" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 2: PAINEL FINANCEIRO + GRÁFICOS -->
+          <!-- ========================================== -->
+          <section id="aba-financeiro" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="mudarPeriodoFinanceiro('dia')" id="fin-btn-dia" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Hoje</button>
+                <button onclick="mudarPeriodoFinanceiro('semana')" id="fin-btn-semana" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">7 Dias</button>
+                <button onclick="mudarPeriodoFinanceiro('mes')" id="fin-btn-mes" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition">Este Mês</button>
+                <button onclick="mudarPeriodoFinanceiro('ano')" id="fin-btn-ano" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Este Ano</button>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="carregarFinanceiro()" class="p-2.5 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark transition"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                <button onclick="document.getElementById('modal-novo-financeiro').classList.remove('hidden')" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Lançar Movimentação
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <p class="text-xs text-neutral-500 font-semibold uppercase">Entradas (Receitas)</p>
+                <h3 id="fin-total-entradas" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">R$ 0,00</h3>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <p class="text-xs text-neutral-500 font-semibold uppercase">Saídas (Despesas)</p>
+                <h3 id="fin-total-saidas" class="text-2xl font-extrabold text-red-500 mt-1">R$ 0,00</h3>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <p class="text-xs text-neutral-500 font-semibold uppercase">Saldo Líquido</p>
+                <h3 id="fin-saldo-liquido" class="text-2xl font-extrabold text-wa-green mt-1">R$ 0,00</h3>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <h4 class="text-xs font-bold uppercase text-neutral-500 mb-3">Evolução Financeira (Entradas vs Saídas)</h4>
+                <div class="h-64"><canvas id="grafico-barras"></canvas></div>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <h4 class="text-xs font-bold uppercase text-neutral-500 mb-3">Entradas por Pagamento</h4>
+                <div class="h-64 flex items-center justify-center"><canvas id="grafico-pagamentos"></canvas></div>
+              </div>
+            </div>
+
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark space-y-3">
+              <h4 class="text-sm font-bold">Histórico de Movimentações</h4>
+              <div id="lista-financeiro" class="divide-y divide-wa-borderLight dark:divide-wa-borderDark text-xs"></div>
+            </div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 3: SERVIÇOS, DURAÇÃO, AVISOS & PIX -->
+          <!-- ========================================== -->
+          <section id="aba-servicos" class="hidden w-full max-w-4xl mx-auto space-y-6">
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-4">
+              <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <label class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase flex items-center gap-1.5">
+                  <i data-lucide="alert-triangle" class="w-4 h-4"></i> Avisos Urgentes de Hoje / Agenda Bloqueada
+                </label>
+                <textarea id="obs-dia" rows="2" placeholder="Ex: Hoje não atendemos à tarde (somente manhã). Orçamentos gratuitos apenas dentro da cidade." class="w-full bg-white dark:bg-wa-sidebarDark p-3 rounded-lg border border-amber-500/30 text-xs focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 items-end">
+                <div class="flex-1 w-full">
+                  <label class="text-xs font-semibold text-neutral-500 uppercase">Sua Chave PIX (para enviar aos clientes):</label>
+                  <input type="text" id="pix-chave" placeholder="Ex: 13999999999 ou seu@email.com" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+                </div>
+                <button onclick="salvarTudoNoBanco('btn-salvar-precos')" id="btn-salvar-precos" class="w-full sm:w-auto bg-wa-green hover:bg-wa-greenDark text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i> Salvar Tudo na IA
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold">Serviços, Visitas de Orçamento & Preços</h3>
+                  <p class="text-xs text-neutral-500">Defina preço e duração (em minutos) para a IA nunca encavalar horários.</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="carregarItensModelo()" class="px-3.5 py-2 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark text-xs font-semibold transition">
+                    ✨ Carregar do Nicho
+                  </button>
+                  <button onclick="abrirModalItemCatalogo()" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Adicionar Serviço
+                  </button>
+                </div>
+              </div>
+              <div id="catalogo-categorias" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+              <div id="lista-catalogo" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 4: CONEXÃO WHATSAPP -->
+          <!-- ========================================== -->
+          <section id="aba-conexao" class="hidden w-full flex flex-col items-center justify-center space-y-6">
+            <div id="painel-qrcode-geral" class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-6 text-center">
+              <div class="space-y-2">
+                <h3 class="text-xl font-bold">Escaneie o QR Code no seu WhatsApp</h3>
+                <p class="text-xs text-neutral-500 max-w-md mx-auto">Abra o WhatsApp > Aparelhos Conectados > Conectar Aparelho:</p>
+              </div>
+              <div class="text-left space-y-1">
+                <label class="text-xs font-semibold uppercase tracking-wider text-neutral-500">Instância:</label>
+                <div class="flex gap-2">
+                  <input type="text" id="instanceName" readonly class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm opacity-80 cursor-not-allowed">
+                  <button onclick="gerarQrCode()" id="btn-gerar-qr" class="bg-wa-green hover:bg-wa-greenDark text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition shadow-md">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Gerar QR Code
+                  </button>
+                </div>
+              </div>
+              <div id="qr-box-container" class="flex flex-col items-center justify-center p-6 bg-wa-sidebarLight dark:bg-wa-sidebarDark rounded-xl border border-dashed border-wa-borderLight dark:border-wa-borderDark min-h-[300px]">
+                <div id="qr-loading" class="hidden flex flex-col items-center space-y-3">
+                  <div class="w-9 h-9 border-4 border-wa-green border-t-transparent rounded-full animate-spin"></div>
+                  <span class="text-xs text-neutral-400">Conectando...</span>
+                </div>
+                <img id="qr-image" src="" alt="QR Code" class="hidden w-64 h-64 rounded-xl shadow-md bg-white p-2.5">
+                <div id="qr-placeholder" class="text-center space-y-2 text-neutral-400">
+                  <i data-lucide="smartphone" class="w-14 h-14 mx-auto stroke-1"></i>
+                  <p class="text-xs">Clique em "Gerar QR Code" para parear o seu número.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="painel-conectado" class="hidden w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-5">
+              <div class="h-20 w-20 bg-wa-green/10 text-wa-green rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">✓</div>
+              <div>
+                <h3 id="nome-instancia-conectada" class="text-2xl font-bold">Empresa Conectada</h3>
+                <p class="text-sm text-wa-green font-semibold mt-1">● WhatsApp Ativo e Integrado à IA</p>
+              </div>
+              <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="mudarAba('agenda')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Ver Agenda ao Vivo →</button>
+                <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">Desconectar & Excluir</button>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 5: PERSONALIDADE, 30 NICHOS & LOGO -->
+          <!-- ========================================== -->
+          <section id="aba-agente" class="hidden w-full max-w-3xl mx-auto space-y-6">
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5">
+              <div>
+                <h3 class="text-xl font-bold">Personalidade, Nicho de Serviço e Regras</h3>
+                <p class="text-xs text-neutral-500">Carregue um dos 30 roteiros prontos e personalize seus horários e região de atendimento.</p>
+              </div>
+
+              <!-- Upload Logo -->
+              <div class="p-4 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="h-14 w-14 rounded-full bg-wa-green flex items-center justify-center text-white text-xl font-bold overflow-hidden flex-shrink-0 shadow-sm">
+                    <img id="agente-logo-preview" src="" alt="Logo" class="hidden h-full w-full object-cover">
+                    <span id="agente-logo-fallback">⚡</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold">Logotipo da Empresa</h4>
+                    <p class="text-[11px] text-neutral-500">Ícone leve otimizado automaticamente (máx. 150x150px)</p>
+                  </div>
+                </div>
+                <button onclick="document.getElementById('input-upload-logo').click()" id="btn-upload-logo-agente" class="px-4 py-2 rounded-lg bg-wa-green hover:bg-wa-greenDark text-white text-xs font-semibold transition shadow-sm whitespace-nowrap">
+                  Alterar Logo
+                </button>
+              </div>
+
+              <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 space-y-2">
+                <label class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Ramo / Profissão (30 Modelos com Prompt + Serviços):</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <select id="ai-nicho" class="flex-1 bg-white dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+                  </select>
+                  <button onclick="aplicarModeloNicho(true)" type="button" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition whitespace-nowrap shadow-sm">
+                    ✨ Aplicar Modelo Pronto
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="text-xs font-semibold text-neutral-500 uppercase">Nome do Atendente:</label>
+                  <input type="text" id="ai-nome" placeholder="Ex: Bia, Carlos" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-neutral-500 uppercase">Idioma do Robô:</label>
+                  <select id="ai-idioma" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+                    <option value="pt-BR">🇧🇷 Português (Brasil)</option>
+                    <option value="en-US">🇺🇸 English (USA)</option>
+                    <option value="es-ES">🇪🇸 Español</option>
+                    <option value="auto">🌎 Automático (Detectar)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-neutral-500 uppercase">Voz do Áudio:</label>
+                  <select id="ai-voice" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+                    <option value="pt-BR-FranciscaNeural">🇧🇷 Francisca (Fem)</option>
+                    <option value="pt-BR-ThalitaMultilingualNeural">🇧🇷 Thalita (Fem Jovem)</option>
+                    <option value="pt-BR-AntonioNeural">🇧🇷 Antonio (Masc)</option>
+                    <option value="en-US-JennyNeural">🇺🇸 Jenny (EN Fem)</option>
+                    <option value="en-US-GuyNeural">🇺🇸 Guy (EN Masc)</option>
+                    <option value="es-ES-ElviraNeural">🇪🇸 Elvira (ES Fem)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-neutral-500 uppercase">Regras de Atendimento, Região, Endereço e Horários:</label>
+                <textarea id="ai-prompt" rows="8" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></textarea>
+              </div>
+              <button onclick="salvarTudoNoBanco('btn-salvar-ia')" id="btn-salvar-ia" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> Salvar Personalidade & Regras
+              </button>
+            </div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 6: SIMULADOR AO VIVO -->
+          <!-- ========================================== -->
+          <section id="aba-simulador" class="hidden w-full max-w-3xl mx-auto flex-1 flex flex-col space-y-4">
+            <div class="flex-1 bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark flex flex-col">
+              <div class="flex items-center justify-between pb-3 border-b border-wa-borderLight dark:border-wa-borderDark">
+                <div>
+                  <h3 class="font-bold text-sm">Simulador com IA Real</h3>
+                  <p id="simulador-status" class="text-[11px] text-wa-green">Online • Conectado à sua Agenda real</p>
+                </div>
+                <button onclick="limparChatSimulador()" class="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition">Limpar chat</button>
+              </div>
+              <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-[350px] max-h-[500px] select-text">
+                <div class="flex items-start gap-2">
+                  <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">
+                    Olá! Sou a sua IA conectada à sua agenda e tabela de serviços. Tente agendar um serviço ou pedir um orçamento para testar!
+                  </div>
+                </div>
+              </div>
+              <form onsubmit="enviarSimulacao(event)" class="pt-3 border-t border-wa-borderLight dark:border-wa-borderDark flex gap-2">
+                <input type="text" id="simulador-input" placeholder="Ex: Quero agendar um horário amanhã às 14h..." class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-xl text-xs border border-wa-borderLight dark:border-wa-borderDark focus:outline-none focus:border-wa-green">
+                <button type="submit" id="btn-enviar-sim" class="bg-wa-green text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-wa-greenDark transition">Enviar</button>
+              </form>
+            </div>
+          </section>
+
+
+          <!-- ========================================== -->
+          <!-- ABA 7: ASSINATURA & PIX (39,90 -> 89,90) -->
+          <!-- ========================================== -->
+          <section id="aba-assinatura" class="hidden w-full max-w-xl mx-auto flex-1 flex flex-col justify-center">
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-6">
+              <div id="alerta-vencido" class="hidden p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 text-xs font-semibold">
+                ⚠️ Seu período gratuito ou mensalidade expirou! Pague via PIX abaixo para liberar o sistema.
+              </div>
+              <div class="space-y-2">
+                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-greenDark dark:text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
+                <div class="flex items-baseline justify-center gap-1 pt-2">
+                  <span class="text-sm text-neutral-500">R$</span>
+                  <span id="assinatura-valor-destaque" class="text-4xl font-extrabold text-neutral-900 dark:text-white">39,90</span>
+                  <span class="text-sm text-neutral-500">/mês</span>
+                </div>
+                <p id="assinatura-subinfo-promo" class="text-xs text-wa-greenDark dark:text-wa-green font-semibold">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
+                <p id="assinatura-vencimento-info" class="text-xs text-neutral-500">---</p>
+              </div>
+              <button onclick="gerarPixMensalidade()" id="btn-gerar-pix" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
+                <i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX Agora
+              </button>
+              <div id="area-pix-gerado" class="hidden space-y-4 pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
+                <p class="text-xs font-semibold text-wa-green animate-pulse">● Aguardando confirmação automática...</p>
+                <img id="pix-qrcode-img" src="" class="hidden w-52 h-52 mx-auto rounded-xl bg-white p-2 shadow-md">
+                <div class="space-y-2 text-left">
+                  <label class="text-[11px] font-semibold uppercase text-neutral-500">PIX Copia e Cola:</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pix-copia-cola-input" readonly class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg text-xs font-mono border border-wa-borderLight dark:border-wa-borderDark">
+                    <button onclick="copiarPix()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">Copiar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- MODAL DETALHES DO AGENDAMENTO (ABERTO AO CLICAR NA NOTIFICAÇÃO) -->
+  <!-- ========================================================= -->
+  <div id="modal-detalhes-agendamento" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border-2 border-wa-green shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-wa-green/15 text-wa-green">Detalhes do Agendamento</span>
+          <h3 id="det-ag-cliente" class="font-extrabold text-lg text-neutral-900 dark:text-white mt-1.5">---</h3>
+        </div>
+        <button onclick="document.getElementById('modal-detalhes-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5 text-xs bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
+        <div class="flex justify-between"><span class="text-neutral-500">Serviço / Orçamento:</span> <strong id="det-ag-servico" class="text-right">---</strong></div>
+        <div class="flex justify-between"><span class="text-neutral-500">Data & Horário:</span> <strong id="det-ag-datahora" class="text-wa-green">---</strong></div>
+        <div class="flex justify-between"><span class="text-neutral-500">Duração Estimada:</span> <strong id="det-ag-duracao">---</strong></div>
+        <div class="flex justify-between"><span class="text-neutral-500">Valor:</span> <strong id="det-ag-valor" class="text-emerald-500 font-mono">---</strong></div>
+        <div class="flex justify-between"><span class="text-neutral-500">WhatsApp:</span> <strong id="det-ag-whats" class="font-mono">---</strong></div>
+        <div class="flex justify-between"><span class="text-neutral-500">Status:</span> <strong id="det-ag-status" class="uppercase">---</strong></div>
+      </div>
+
+      <div id="det-ag-acoes" class="space-y-2 pt-1"></div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- MODAL INSTRUÇÕES DE INSTALAÇÃO MANUAL (iOS / NAVEGADORES) -->
+  <!-- ========================================================= -->
+  <div id="modal-instalar-manual" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 text-center">
+      <div class="h-14 w-14 mx-auto rounded-2xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="smartphone" class="w-7 h-7"></i></div>
+      <h3 class="font-bold text-base">Instalar TestaZap no Aparelho</h3>
+      <div id="instrucoes-instalar-texto" class="text-xs text-neutral-500 dark:text-neutral-300 space-y-2 text-left bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-xl"></div>
+      <button onclick="document.getElementById('modal-instalar-manual').classList.add('hidden')" class="w-full bg-wa-green text-white py-2.5 rounded-xl text-xs font-bold">Entendi</button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- MODAL ITEM DE SERVIÇO / ORÇAMENTO -->
+  <!-- ========================================================= -->
+  <div id="modal-item-catalogo" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Serviço / Visita de Orçamento</h3>
+        <button onclick="document.getElementById('modal-item-catalogo').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="salvarItemCatalogo(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="cat-item-id">
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Categoria:</label>
+          <select id="cat-item-cat" onchange="toggleCatCustom(this.value)" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <option value="Atendimentos & Execução">🛠️ Atendimentos & Execução</option>
+            <option value="Orçamentos & Visitas">📋 Orçamentos & Visitas</option>
+            <option value="Consultas & Avaliações">🩺 Consultas & Avaliações</option>
+            <option value="Pacotes & Mensalidades">🎁 Pacotes & Mensalidades</option>
+            <option value="__custom__">✏️ Outra categoria...</option>
+          </select>
+          <input type="text" id="cat-item-cat-custom" placeholder="Nome da categoria" class="hidden w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Nome do Serviço / Orçamento:</label>
+          <input type="text" id="cat-item-nome" required placeholder="Ex: Visita Técnica para Orçamento / Corte Degradê" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-neutral-500 uppercase">Valor (0 = Grátis/A Combinar):</label>
+            <input type="number" step="0.01" id="cat-item-preco" required placeholder="50.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+          <div>
+            <label class="font-semibold text-neutral-500 uppercase">Duração (Minutos):</label>
+            <input type="number" step="5" min="10" max="480" id="cat-item-duracao" value="30" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">O que está incluso / Detalhes para a IA:</label>
+          <textarea id="cat-item-desc" rows="2" placeholder="Ex: Inclui avaliação completa no local e orçamento por escrito" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark"></textarea>
+        </div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+          <input type="checkbox" id="cat-item-ativo" checked class="w-4 h-4 accent-wa-green">
+          <span class="font-semibold">Disponível para agendamento</span>
+        </label>
+        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Salvar Serviço</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO AGENDAMENTO -->
+  <div id="modal-novo-agendamento" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Novo Agendamento / Visita</h3>
+        <button onclick="document.getElementById('modal-novo-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="salvarNovoAgendamento(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Puxar do Catálogo (opcional):</label>
+          <select id="ag-form-preset" onchange="preencherServicoDoCatalogo(this.value)" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <option value="">-- Digitar manualmente --</option>
+          </select>
+        </div>
+        <input type="text" id="ag-form-nome" required placeholder="Nome do Cliente" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <input type="tel" id="ag-form-whats" placeholder="WhatsApp (com DDD)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <input type="text" id="ag-form-servico" required placeholder="Serviço ou Visita Técnica (Ex: Orçamento Encanamento)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">Valor (R$):</label>
+            <input type="number" step="0.01" id="ag-form-valor" required placeholder="0.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">Duração (min):</label>
+            <input type="number" step="5" min="10" id="ag-form-duracao" value="30" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="ag-form-data" required class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          <input type="time" id="ag-form-hora" required class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        </div>
+        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Salvar na Agenda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONCLUIR AGENDAMENTO -->
+  <div id="modal-concluir-agendamento" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Concluir e Lançar no Caixa</h3>
+        <button onclick="document.getElementById('modal-concluir-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="confirmarConclusaoAgendamento(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="conc-ag-id">
+        <p id="conc-ag-resumo" class="text-neutral-500"></p>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Valor Final Recebido (R$):</label>
+          <input type="number" step="0.01" id="conc-ag-valor" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-bold text-emerald-500">
+        </div>
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Forma de Pagamento:</label>
+          <select id="conc-ag-pagamento" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <option value="PIX">PIX</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Transferência / Boleto">Transferência / Boleto</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Confirmar Recebimento ✓</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO FINANCEIRO -->
+  <div id="modal-novo-financeiro" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Nova Movimentação Financeira</h3>
+        <button onclick="document.getElementById('modal-novo-financeiro').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="salvarMovimentacaoFinanceira(event)" class="space-y-3 text-xs">
+        <select id="fin-form-tipo" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-semibold">
+          <option value="entrada">🟢 Entrada / Receita</option>
+          <option value="saida">🔴 Saída / Despesa (Material, Aluguel, Combustível)</option>
+        </select>
+        <input type="text" id="fin-form-desc" required placeholder="Descrição (Ex: Compra de material / Conta de Luz)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="fin-form-cat" placeholder="Categoria" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          <input type="number" step="0.01" id="fin-form-valor" required placeholder="Valor" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="fin-form-data" required class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          <select id="fin-form-pag" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <option value="PIX">PIX</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Salvar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICAÇÃO INTERNA -->
+  <div id="toast-aviso" class="hidden fixed bottom-5 right-5 z-[90] bg-wa-panelDark text-white border-2 border-wa-green px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 max-w-xs"></div>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPTS -->
+  <!-- ========================================================= -->
+  <script>
+    lucide.createIcons();
+
+    const N8N_WEBHOOK_QR = "https://n8n.studiotesta.com.br/webhook/instancia-qrcode";
+    const N8N_WEBHOOK_SAAS = "https://n8n.studiotesta.com.br/webhook/testazap-saas";
+    const N8N_WEBHOOK_PIX = "https://n8n.studiotesta.com.br/webhook/gerar-pix-testazap";
+    const GOOGLE_CLIENT_ID = "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com";
+
+    let langUi = localStorage.getItem('testazap_lang') || 'pt-BR';
+    let modoAuthAtual = 'login';
+    let usuarioLogado = null;
+    let intervalChecagem = null;
+    let intervalPolling = null;
+    let planoExpirado = false;
+
+    let agendaCache = [];
+    let knownAgendaIds = new Set();
+    let initialAgendaLoaded = false;
+    let filtroAgendaAtual = 'hoje';
+    let pendingAgendamentoId = new URLSearchParams(window.location.search).get('agendamento_id');
+
+    let financeiroCache = [];
+    let periodoFinAtual = 'mes';
+    let chartBarrasInst = null;
+    let chartPagInst = null;
+
+    let catalogoCache = [];
+    let catFiltroAtual = 'Todos';
+
+    // Controle de Instalação PWA (Mobile + Desktop PC)
+    let pwaDeferredPrompt = null;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    // =========================================================
+    // PWA: REGISTRO SERVICE WORKER, INSTALL PROMPT & NOTIFICAÇÕES
+    // =========================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[TestaZap PWA] ServiceWorker ativo:', reg.scope))
+          .catch(err => console.warn('[TestaZap PWA] Erro SW:', err));
+      });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.tipo === 'ABRIR_AGENDAMENTO' && event.data.agendamento_id) {
+          abrirAgendamentoPorId(event.data.agendamento_id);
+        }
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      pwaDeferredPrompt = e;
+      atualizarBotoesInstalarPWA();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      pwaDeferredPrompt = null;
+      document.querySelectorAll('.btn-instalar-pwa').forEach(b => b.classList.add('hidden'));
+      mostrarToast('✅ TestaZap instalado com sucesso!');
+    });
+
+    function atualizarBotoesInstalarPWA() {
+      const botoes = document.querySelectorAll('.btn-instalar-pwa');
+      if (isStandalone) {
+        botoes.forEach(b => b.classList.add('hidden'));
+        return;
+      }
+      if (pwaDeferredPrompt || isIOS || !isStandalone) {
+        botoes.forEach(b => b.classList.remove('hidden'));
+      }
+    }
+
+    async function instalarPWA() {
+      if (pwaDeferredPrompt) {
+        pwaDeferredPrompt.prompt();
+        const choice = await pwaDeferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          pwaDeferredPrompt = null;
+          document.querySelectorAll('.btn-instalar-pwa').forEach(b => b.classList.add('hidden'));
+        }
+        return;
+      }
+
+      const box = document.getElementById('instrucoes-instalar-texto');
+      if (isIOS) {
+        box.innerHTML = `
+          <p><strong>No iPhone / iPad (Safari):</strong></p>
+          <p>1. Toque no ícone <strong>Compartilhar ⎋</strong> na barra inferior.</p>
+          <p>2. Role para baixo e toque em <strong>"Adicionar à Tela de Início" ➕</strong>.</p>
+          <p>3. Depois abra pelo ícone criado para receber alertas!</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <p><strong>No Computador (Chrome / Edge) ou Android:</strong></p>
+          <p>1. Na barra de endereço do navegador (lá em cima à direita), clique no ícone de <strong>Instalar Aplicativo (💻↓)</strong> ou abra o menu <strong>⋮ > Instalar TestaZap</strong>.</p>
+          <p>2. Se já instalou, abra o aplicativo direto pelo ícone na Área de Trabalho / Tela Inicial.</p>
+        `;
+      }
+      document.getElementById('modal-instalar-manual').classList.remove('hidden');
+    }
+
+    function atualizarStatusBotaoNotificacao() {
+      const btn = document.getElementById('btn-notificacoes-sidebar');
+      const txt = document.getElementById('txt-btn-notif');
+      if (!btn || !txt) return;
+
+      if (!('Notification' in window)) {
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.className = "flex-1 bg-wa-green/15 hover:bg-wa-green/25 text-wa-greenDark dark:text-wa-green border border-wa-green/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        txt.innerText = "Notificações Ativas 🔔";
+      } else if (Notification.permission === 'denied') {
+        btn.className = "flex-1 bg-red-500/10 text-red-500 border border-red-500/30 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        txt.innerText = "Notif. Bloqueadas";
+      } else {
+        btn.className = "flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        txt.innerText = "Ativar Notificações";
+      }
+    }
+
+    async function solicitarPermissaoNotificacoes(exibirTeste = false) {
+      if (!('Notification' in window)) {
+        alert("Seu navegador atual não suporta notificações. No iPhone, instale o app na Tela de Início primeiro.");
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        alert("As notificações foram bloqueadas no navegador. Clique no cadeado 🔒 ao lado do endereço do site e permita 'Notificações'.");
+        return;
+      }
+      if (Notification.permission === 'default') {
+        const perm = await Notification.requestPermission();
+        atualizarStatusBotaoNotificacao();
+        if (perm === 'granted' && exibirTeste) {
+          testarNotificacaoPWA();
+        }
+      } else if (Notification.permission === 'granted' && exibirTeste) {
+        testarNotificacaoPWA();
+      }
+    }
+
+    async function testarNotificacaoPWA() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') {
+        await solicitarPermissaoNotificacoes(true);
+        return;
+      }
+      const exemplo = agendaCache[0] || {
+        id: 'teste',
+        cliente_nome: 'Cliente Exemplo',
+        servico: 'Agendamento de Teste',
+        data_agendamento: getHojeIsoLocal(),
+        hora_inicio: '14:00',
+        hora_fim: '14:30',
+        valor: 50
+      };
+      await dispararNotificacaoAgendamento(exemplo, true);
+      mostrarToast("🔔 Notificação enviada! Confira no topo da tela.");
+    }
+
+    function tocarSomNotificacao() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    async function dispararNotificacaoAgendamento(ag, ehTeste = false) {
+      tocarSomNotificacao();
+      const dBr = String(ag.data_agendamento || '').slice(0, 10).split('-').reverse().join('/');
+      const horario = ag.hora_fim ? `${ag.hora_inicio} - ${ag.hora_fim}` : (ag.hora_inicio || '--');
+      const valorTxt = Number(ag.valor || 0) === 0 ? 'Orçamento / Grátis' : formatarMoeda(ag.valor);
+
+      const titulo = ehTeste ? `🔔 Teste: ${ag.cliente_nome}` : `📅 Novo Agendamento: ${ag.cliente_nome}`;
+      const corpo = `${ag.servico}\n🗓️ ${dBr} às ${horario} • ${valorTxt}`;
+
+      mostrarToast(`📅 Novo agendamento: ${ag.cliente_nome} (${horario})`);
+
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const opcoes = {
+        body: corpo,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        vibrate: [200, 100, 200],
+        requireInteraction: true,
+        tag: `agendamento-${ag.id}`,
+        data: { agendamento_id: ag.id === 'teste' ? null : ag.id }
+      };
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(titulo, opcoes);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const n = new Notification(titulo, opcoes);
+        n.onclick = () => {
+          window.focus();
+          if (ag.id && ag.id !== 'teste') abrirAgendamentoPorId(ag.id);
+          n.close();
+        };
+      } catch (e) {}
+    }
+
+    function abrirAgendamentoPorId(agendamentoId) {
+      if (!agendamentoId) return;
+      const ag = agendaCache.find(a => String(a.id) === String(agendamentoId));
+      if (!ag) {
+        pendingAgendamentoId = agendamentoId;
+        carregarAgenda();
+        return;
+      }
+
+      pendingAgendamentoId = null;
+      if (window.location.search.includes('agendamento_id')) {
+        try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+      }
+
+      mudarAba('agenda');
+      filtrarAgenda('todos');
+
+      setTimeout(() => {
+        const card = document.getElementById(`ag-card-${ag.id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-4', 'ring-wa-green');
+          setTimeout(() => card.classList.remove('ring-4', 'ring-wa-green'), 5000);
+        }
+        abrirModalDetalhesAgendamento(ag.id);
+      }, 200);
+    }
+
+    function abrirModalDetalhesAgendamento(agId) {
+      const ag = agendaCache.find(a => String(a.id) === String(agId));
+      if (!ag) return;
+
+      const dBr = String(ag.data_agendamento || '').slice(0, 10).split('-').reverse().join('/');
+      const horario = ag.hora_fim ? `${ag.hora_inicio} - ${ag.hora_fim}` : (ag.hora_inicio || '--');
+      const waNum = normalizarWhatsApp(ag.cliente_whatsapp);
+
+      document.getElementById('det-ag-cliente').innerText = ag.cliente_nome || 'Cliente';
+      document.getElementById('det-ag-servico').innerText = ag.servico || '-';
+      document.getElementById('det-ag-datahora').innerText = `${dBr} às ${horario}`;
+      document.getElementById('det-ag-duracao').innerText = `${ag.duracao_minutos || 30} minutos`;
+      document.getElementById('det-ag-valor').innerText = Number(ag.valor || 0) === 0 ? 'Orçamento / Grátis' : formatarMoeda(ag.valor);
+      document.getElementById('det-ag-whats').innerText = waNum ? `+${waNum}` : (ag.cliente_whatsapp || 'Não informado');
+      document.getElementById('det-ag-status').innerText = ag.status || 'confirmado';
+
+      let botoesHtml = '';
+      if (waNum) {
+        botoesHtml += `
+          <a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#25D366] hover:bg-[#1ebc59] text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-md transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Conversar no WhatsApp com Solicitante
+          </a>
+        `;
+      }
+      if (ag.status === 'confirmado') {
+        botoesHtml += `
+          <div class="flex gap-2">
+            <button onclick="document.getElementById('modal-detalhes-agendamento').classList.add('hidden'); abrirModalConcluir(${ag.id}, '${escapeQuotes(ag.cliente_nome)}', '${escapeQuotes(ag.servico)}', ${Number(ag.valor||0)})" class="flex-1 bg-wa-green hover:bg-wa-greenDark text-white py-2.5 rounded-xl text-xs font-bold transition">✓ Concluir & Caixa</button>
+            <button onclick="document.getElementById('modal-detalhes-agendamento').classList.add('hidden'); cancelarAgendamento(${ag.id})" class="bg-red-500/15 hover:bg-red-500/25 text-red-500 px-4 py-2.5 rounded-xl text-xs font-bold transition">Cancelar</button>
+          </div>
+        `;
+      }
+      document.getElementById('det-ag-acoes').innerHTML = botoesHtml;
+      document.getElementById('modal-detalhes-agendamento').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function normalizarWhatsApp(num) {
+      const d = String(num || '').replace(/\D/g, '');
+      if (d.length < 10) return '';
+      if (d.length === 10 || d.length === 11) return '55' + d;
+      return d;
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById('toast-aviso');
+      if (!el) return;
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    // =========================================================
+    // DICIONÁRIO MULTI-IDIOMAS (PT / EN / ES)
+    // =========================================================
+    const I18N = {
+      'pt-BR': {
+        brand_sub: 'Serviços, Agenda & IA', auth_title: 'Acesse sua Conta', auth_sub: 'Agendamentos, Orçamentos, WhatsApp IA e Caixa',
+        or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta',
+        lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel',
+        comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha sua área de atuação e nós já configuramos o roteiro da IA e a tabela inicial de serviços/orçamentos.',
+        comp_company: 'Nome do seu Negócio / Profissional:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:',
+        comp_niche: 'Qual é o seu Ramo / Serviço?', comp_btn: 'Começar 3 Dias Grátis Agora →',
+        btn_subscribe: 'Assinar', btn_install_short: 'Instalar', btn_install_app: 'Instalar App (PC/Celular)',
+        tab_agenda: 'Agenda', tab_finance: 'Caixa', tab_services: 'Serviços',
+        menu_agenda: 'Agenda & Orçamentos', menu_agenda_sub: 'Consultas, visitas técnicas e horários',
+        menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Receitas, despesas e extrato',
+        menu_services: 'Serviços, Duração & PIX', menu_services_sub: 'Valores, tempo de execução e avisos',
+        menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Pareamento via QR Code seguro',
+        menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma',
+        menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Teste a agenda da IA antes dos clientes',
+        menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal'
+      },
+      'en-US': {
+        brand_sub: 'Services, Booking & AI', auth_title: 'Sign In to Your Account', auth_sub: 'Bookings, Quotes, WhatsApp AI & Cashflow',
+        or_email: 'or use your email', btn_login: 'Sign In', btn_register: 'Create Account',
+        lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Dashboard',
+        comp_title: 'Start Your 3-Day Free Trial!', comp_sub: 'Select your service industry and we will configure your AI scripts and service catalog automatically.',
+        comp_company: 'Business / Professional Name:', comp_whatsapp: 'Your WhatsApp / Phone Number:',
+        comp_niche: 'What is your Industry / Service?', comp_btn: 'Start 3-Day Free Trial Now →',
+        btn_subscribe: 'Upgrade', btn_install_short: 'Install', btn_install_app: 'Install App (PC/Mobile)',
+        tab_agenda: 'Schedule', tab_finance: 'Cashflow', tab_services: 'Services',
+        menu_agenda: 'Bookings & Quotes', menu_agenda_sub: 'Appointments, visits and time slots',
+        menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Income, expenses and statements',
+        menu_services: 'Services, Duration & PIX', menu_services_sub: 'Pricing, durations and daily alerts',
+        menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Secure QR Code pairing',
+        menu_ai: 'AI Persona, Niche & Voice', menu_ai_sub: 'Instructions, voice, hours and language',
+        menu_sim: 'Live AI Simulator', menu_sim_sub: 'Test booking AI before going live',
+        menu_sub: 'Subscription & Billing', menu_sub_sub: 'Renew your monthly plan'
+      },
+      'es-ES': {
+        brand_sub: 'Servicios, Citas e IA', auth_title: 'Accede a tu Cuenta', auth_sub: 'Citas, Presupuestos, WhatsApp IA y Caja',
+        or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta',
+        lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel',
+        comp_title: '¡Activa tus 3 Días Gratis!', comp_sub: 'Elige tu rubro y configuramos el guion de la IA y tu catálogo inicial de servicios/presupuestos.',
+        comp_company: 'Nombre de tu Negocio / Profesional:', comp_whatsapp: 'Tu WhatsApp / Teléfono:',
+        comp_niche: '¿Cuál es tu Rubro / Servicio?', comp_btn: 'Empezar 3 Días Gratis Ahora →',
+        btn_subscribe: 'Suscribir', btn_install_short: 'Instalar', btn_install_app: 'Instalar App (PC/Móvil)',
+        tab_agenda: 'Agenda', tab_finance: 'Caja', tab_services: 'Servicios',
+        menu_agenda: 'Agenda y Presupuestos', menu_agenda_sub: 'Citas, visitas técnicas y horarios',
+        menu_finance: 'Panel Financiero y Caja', menu_finance_sub: 'Ingresos, gastos y extracto',
+        menu_services: 'Servicios, Duración y Pago', menu_services_sub: 'Precios, tiempos y avisos del día',
+        menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Vinculación segura por QR',
+        menu_ai: 'Personalidad, Rubro y Voz', menu_ai_sub: 'Instrucciones, voz, horarios e idioma',
+        menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba la IA antes que tus clientes',
+        menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual'
+      }
+    };
+
+    function mudarIdiomaUi(novoIdioma) {
+      langUi = novoIdioma || 'pt-BR';
+      localStorage.setItem('testazap_lang', langUi);
+      const selAuth = document.getElementById('select-lang-auth');
+      const selPainel = document.getElementById('select-lang-painel');
+      if (selAuth) selAuth.value = langUi;
+      if (selPainel) selPainel.value = langUi;
+
+      const dict = I18N[langUi] || I18N['pt-BR'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.innerText = dict[k];
+      });
+    }
+
+    // =========================================================
+    // BIBLIOTECA COMPLETA: 30 NICHOS DE PRESTAÇÃO DE SERVIÇOS
+    // =========================================================
+    const NICHOS_BIBLIOTECA = [
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Barbearia / Salão Masculino",
+        label: "💈 Barbearia / Salão Masculino",
+        ai_nome: "Carlos",
+        regras: "Atendemos de Terça a Sábado das 09h às 20h (almoço das 12h às 13h).\nSempre confirme o serviço desejado, consulte a agenda antes de fechar o horário e peça o nome completo do cliente.\nCancelamentos devem ser avisados com pelo menos 2h de antecedência.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Corte Degradê / Social", preco: 40.00, duracao: 30, desc: "Corte na máquina/tesoura + finalização", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Barba na Toalha Quente", preco: 35.00, duracao: 30, desc: "Alinhamento com navalha e pós-barba", ativo: true },
+          { id: 3, cat: "Pacotes & Mensalidades", nome: "Combo Corte + Barba", preco: 65.00, duracao: 60, desc: "Sobrancelha de brinde", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Salão de Beleza / Cabeleireiro",
+        label: "💇‍♀️ Salão de Beleza / Cabeleireiro",
+        ai_nome: "Bia",
+        regras: "Atendemos de Terça a Sábado das 09h às 19h.\nPara químicas (luzes, progressiva, coloração), recomende primeiro uma Avaliação de Mechas gratuita antes de agendar o procedimento longo.\nConsulte a agenda e informe o tempo estimado de cadeira.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Corte Feminino + Escova", preco: 90.00, duracao: 60, desc: "Lavagem, corte e escova modelada", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Hidratação Profunda + Escova", preco: 80.00, duracao: 45, desc: "Reconstrução capilar", ativo: true },
+          { id: 3, cat: "Consultas & Avaliações", nome: "Teste de Mecha / Avaliação Química", preco: 0.00, duracao: 20, desc: "Avaliação presencial antes de luzes/progressiva", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Manicure / Nail Designer / Sobrancelhas",
+        label: "💅 Manicure / Nail Designer / Cílios & Sobrancelhas",
+        ai_nome: "Júlia",
+        regras: "Atendemos de Terça a Sábado das 09h às 19h.\nPergunte se o cliente precisa de remoção de alongamento antigo (isso adiciona tempo ao atendimento).\nTolerância de atraso: 15 minutos.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Pé e Mão Tradicional", preco: 60.00, duracao: 60, desc: "Cutilagem e esmaltação comum", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Alongamento em Gel / Fibra", preco: 160.00, duracao: 120, desc: "Aplicação completa com esmaltação em gel", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Design de Sobrancelhas com Henna", preco: 45.00, duracao: 30, desc: "Mapeamento facial + henna", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Clínica de Estética / Spa",
+        label: "✨ Clínica de Estética / Spa / Depilação",
+        ai_nome: "Clara",
+        regras: "Atendemos de Segunda a Sábado das 09h às 19h.\nSempre ofereça primeiro uma Avaliação Estética Personalizada para protocolos faciais/corporais, ou agende diretamente os serviços avulsos.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Avaliação Estética Facial/Corporal", preco: 0.00, duracao: 30, desc: "Montagem de protocolo personalizado", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza de Pele Profunda", preco: 140.00, duracao: 60, desc: "Extração, peeling ultrassônico e máscara", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Drenagem Linfática (Sessão)", preco: 110.00, duracao: 50, desc: "Corporal relaxante e redutora", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Estúdio de Tatuagem & Piercing",
+        label: "🐉 Estúdio de Tatuagem & Piercing",
+        ai_nome: "Léo",
+        regras: "Atendemos com hora marcada de Terça a Sábado das 11h às 20h.\nPara tatuagens novas, pergunte ideia, tamanho aproximado em cm e parte do corpo, e agende uma Sessão de Orçamento/Desenho ou a Sessão de Tatuagem se já tiver valor fechado.\nProibido atender menores de 18 anos sem autorização.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Orçamento e Projeto", preco: 0.00, duracao: 30, desc: "Medição, escolha de estilo e orçamento exato", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Tatuagem Fine Line / Minimalista", preco: 250.00, duracao: 60, desc: "Até 7cm em 1 cor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Aplicação de Piercing (c/ joia titânio)", preco: 120.00, duracao: 30, desc: "Perfuração estéril + joia básica", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Odontológica / Dentista",
+        label: "🦷 Clínica Odontológica / Dentista",
+        ai_nome: "Dra. Sofia (Recepção)",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 18h30 e Sábado das 08h às 12h.\nPara dor aguda ou dente quebrado, busque o primeiro horário de Urgência.\nPara tratamentos (aparelho, implante, clareamento), agende a Consulta de Avaliação.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta de Avaliação Odontológica", preco: 100.00, duracao: 30, desc: "Exame clínico completo e plano de tratamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza Completa (Profilaxia)", preco: 180.00, duracao: 45, desc: "Remoção de tártaro e aplicação de flúor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Atendimento de Urgência / Dor", preco: 150.00, duracao: 40, desc: "Alívio imediato e curativo", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Médica / Consultório",
+        label: "🩺 Clínica Médica / Consultório / Especialidades",
+        ai_nome: "Helena",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h.\nPergunte se é Primeira Consulta ou Retorno (retorno em até 30 dias é sem custo).\nSempre peça nome completo do paciente e confirme data/horário na agenda.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Particular", preco: 250.00, duracao: 40, desc: "Atendimento completo + pedido de exames", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Retorno de Consulta (até 30 dias)", preco: 0.00, duracao: 20, desc: "Apresentação de resultados de exames", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Psicologia / Terapia / Nutrição",
+        label: "🧠 Psicologia / Terapia / Nutrição",
+        ai_nome: "Camila",
+        regras: "Atendimento Presencial e Online de Segunda a Sexta das 08h às 20h.\nPergunte a preferência do paciente (Online via vídeo ou Presencial no consultório) antes de confirmar na agenda.\nMantenha tom acolhedor, ético e sigiloso.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Sessão Individual (50 min)", preco: 160.00, duracao: 50, desc: "Presencial ou Online", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Primeira Sessão / Anamnese", preco: 160.00, duracao: 60, desc: "Avaliação inicial e plano terapêutico", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Fisioterapia / Quiropraxia / Pilates",
+        label: "🦴 Fisioterapia / Quiropraxia / Pilates",
+        ai_nome: "Rafael",
+        regras: "Atendemos de Segunda a Sexta das 07h às 20h.\nAntes de fechar pacotes, agende a Sessão de Avaliação Física/Postural ou Sessão Avulsa.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Avaliação Fisioterapêutica", preco: 120.00, duracao: 45, desc: "Diagnóstico funcional e plano de reabilitação", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Sessão de Quiropraxia / Ajuste", preco: 150.00, duracao: 40, desc: "Alinhamento de coluna e alívio de dores", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Personal Trainer / Consultoria Fitness",
+        label: "🏋️ Personal Trainer / Aulas Particulares",
+        ai_nome: "Bruno",
+        regras: "Horários disponíveis das 06h às 21h.\nOfereça uma Aula Experimental + Avaliação Física para novos alunos antes de montar a ficha mensal.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Aula Experimental + Avaliação", preco: 0.00, duracao: 60, desc: "Treino diagnóstico e metas", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Treino Personalizado (Hora/Aula)", preco: 90.00, duracao: 60, desc: "Acompanhamento presencial", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Pet Shop / Banho & Tosa",
+        label: "🐾 Pet Shop / Banho & Tosa",
+        ai_nome: "Lívia",
+        regras: "Atendemos de Terça a Sábado das 08h30 às 17h30.\nSempre pergunte o nome do pet, raça/porte (P, M, G) e se precisa de Táxi Dog.\nBanho em porte G dura em média 90 minutos.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Banho Porte Pequeno", preco: 55.00, duracao: 60, desc: "Banho, secagem, corte de unhas e limpeza de ouvido", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Banho + Tosa Higiênica (Médio)", preco: 85.00, duracao: 90, desc: "Tosa higiênica + hidratação", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Tosa Completa na Tesoura/Máquina", preco: 110.00, duracao: 120, desc: "Banho completo + tosa da raça", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Veterinária",
+        label: "🐶 Clínica Veterinária",
+        ai_nome: "Dra. Paula (Recepção)",
+        regras: "Consultas agendadas de Segunda a Sábado das 09h às 18h.\nEm caso de emergência grave (envenenamento, atropelamento, convulsão), peça para o tutor vir imediatamente à clínica e avise a equipe.\nPara vacinas e rotinas, agende normalmente.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Veterinária Clínica", preco: 140.00, duracao: 30, desc: "Exame físico completo do pet", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Aplicação de Vacina V10 / Antirrábica", preco: 95.00, duracao: 20, desc: "Inclui carteirinha e avaliação pré-vacinal", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Advocacia / Escritório Jurídico",
+        label: "⚖️ Advocacia / Escritório Jurídico",
+        ai_nome: "Dra. Beatriz (Triagem)",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h (Presencial no escritório ou Reunião Online via Google Meet).\nFaça uma triagem cordial: pergunte a área do caso (Trabalhista, Família, Cível, Previdenciário, Criminal ou Empresarial) e um breve resumo sem dar parecer jurídico definitivo.\nAgende uma Consulta / Reunião de Análise de Caso na agenda.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Jurídica Inicial (Online/Presencial)", preco: 200.00, duracao: 45, desc: "Análise de documentos e estratégia processual", ativo: true },
+          { id: 2, cat: "Orçamentos & Visitas", nome: "Triagem / Reunião de Orçamento de Honorários", preco: 0.00, duracao: 30, desc: "Alinhamento inicial do caso e proposta", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Agência de Marketing Digital / Tráfego",
+        label: "🚀 Agência de Marketing Digital / Tráfego Pago",
+        ai_nome: "Lucas",
+        regras: "Atendemos empresas de Segunda a Sexta das 09h às 18h.\nQualifique o cliente perguntando: 1) Qual o segmento da empresa? 2) Já investe em anúncios hoje ou quer começar? 3) Prefere reunião online ou presencial?\nEm seguida, consulte a agenda e marque uma Reunião de Diagnóstico e Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Diagnóstico & Orçamento", preco: 0.00, duracao: 45, desc: "Análise de funil, redes sociais e proposta comercial", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Consultoria Avulsa de Tráfego Pago", preco: 350.00, duracao: 60, desc: "Auditoria de contas Meta Ads / Google Ads", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Agência de Publicidade / Design / Social Media",
+        label: "🎨 Agência de Publicidade / Design / Social Media",
+        ai_nome: "Marina",
+        regras: "Horário comercial de Segunda a Sexta das 09h às 18h.\nPara criação de identidade visual, gestão de redes, sites ou campanhas, pergunte qual é o objetivo do projeto e agende uma Reunião de Briefing e Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Briefing & Orçamento", preco: 0.00, duracao: 40, desc: "Levantamento de escopo para marca, site ou social media", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Sessão de Alinhamento / Aprovação", preco: 0.00, duracao: 30, desc: "Para clientes ativos da agência", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Contabilidade / Assessoria Empresarial",
+        label: "📊 Contabilidade / MEI / Imposto de Renda",
+        ai_nome: "Fernanda",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 17h30.\nPergunte se a demanda é Abertura de Empresa/MEI, Troca de Contador, Imposto de Renda ou Consultoria Fiscal, e agende um horário para atendimento e orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Abertura de Empresa / Orçamento", preco: 0.00, duracao: 30, desc: "Análise do melhor regime tributário", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Atendimento Declaração IRPF / MEI", preco: 150.00, duracao: 45, desc: "Conferência de documentos e envio", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Corretor de Imóveis / Imobiliária",
+        label: "🏠 Corretor de Imóveis / Imobiliária",
+        ai_nome: "Eduardo",
+        regras: "Atendemos de Segunda a Sábado das 09h às 18h.\nPergunte se o cliente procura imóvel para Compra ou Locação, bairro desejado e faixa de valor, e agende uma Visita Presencial ao imóvel ou Reunião de Captação/Avaliação.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Agendada a Imóvel", preco: 0.00, duracao: 45, desc: "Acompanhamento presencial com corretor", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Avaliação de Imóvel para Venda/Locação", preco: 0.00, duracao: 60, desc: "Vistoria e parecer de mercado", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Fotografia / Filmagem / Eventos",
+        label: "📸 Fotografia / Filmagem / Estúdio",
+        ai_nome: "Gabi",
+        regras: "Atendemos ensaios de Segunda a Sábado das 09h às 18h.\nPara eventos (casamento, aniversário, corporativo), pegue a data do evento e agende uma Reunião de Orçamento. Para ensaios em estúdio, consulte a agenda e reserve o horário.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Orçamento p/ Eventos", preco: 0.00, duracao: 30, desc: "Apresentação de pacotes de foto e vídeo", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Ensaio Fotográfico Profissional (1h)", preco: 350.00, duracao: 60, desc: "Em estúdio ou externa, com 20 fotos tratadas", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Pedreiro / Construção & Reformas",
+        label: "🧱 Pedreiro / Construção & Reformas",
+        ai_nome: "Mestre João (Atendimento)",
+        regras: "Atendemos visitas e obras de Segunda a Sexta das 08h às 17h e Sábado até 12h.\nComo valores de reforma/construção dependem de metragem e local, peça o bairro/endereço e uma descrição do serviço (pisos, reboco, parede, telhado, reforma completa) e agende uma Visita Técnica para Orçamento na agenda!",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica p/ Orçamento de Obra", preco: 0.00, duracao: 60, desc: "Medição no local e lista de materiais (grátis na região)", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Diária de Reparo Rápido / Pequena Reforma", preco: 280.00, duracao: 240, desc: "Meio período ou diária fechada conforme visita", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Encanador / Hidráulica & Caça-Vazamentos",
+        label: "🔧 Encanador / Hidráulica & Desentupimento",
+        ai_nome: "Marcos",
+        regras: "Atendemos emergências e agendamentos todos os dias das 08h às 20h.\nPergunte qual o problema (vazamento, troca de torneira/registro, caixa d'água, entupimento) e o bairro.\nPara serviços padrão, agende o Atendimento; para obras/vazamentos ocultos, agende Visita Técnica de Diagnóstico/Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica / Orçamento Hidráulico", preco: 60.00, duracao: 45, desc: "Descontado do valor final se fechar o serviço", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Troca de Registro / Torneira / Sifão", preco: 120.00, duracao: 60, desc: "Mão de obra (peças à parte)", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Caça-Vazamento / Desentupimento", preco: 220.00, duracao: 90, desc: "Atendimento técnico especializado", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Eletricista / Instalações Elétricas",
+        label: "⚡ Eletricista Residencial & Comercial",
+        ai_nome: "Tiago",
+        regras: "Atendemos de Segunda a Sábado das 08h às 19h.\nPergunte qual é a necessidade (chuveiro, tomada, quadro de disjuntores, padrão de entrada, curto-circuito) e o endereço.\nAgende o serviço direto ou uma Visita para Orçamento de projeto elétrico.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento Elétrico / Padrão", preco: 50.00, duracao: 45, desc: "Avaliação de carga e lista de materiais (abatido no serviço)", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Instalação de Chuveiro / Ventilador de Teto", preco: 130.00, duracao: 60, desc: "Instalação segura com teste", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Troca de Disjuntor / Reparo de Curto", preco: 150.00, duracao: 60, desc: "Diagnóstico e troca no quadro", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Marceneiro / Móveis Planejados",
+        label: "🪚 Marceneiro / Móveis Planejados & Montagem",
+        ai_nome: "Roberto",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 18h.\nPara móveis planejados (cozinha, guarda-roupa, banheiro, escritório), explique que fazemos projeto sob medida e agende uma Visita de Medição e Orçamento no local.\nPara reparos ou montagem, peça foto/descrição e agende.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita de Medição & Orçamento Sob Medida", preco: 0.00, duracao: 60, desc: "Medição a laser e escolha de cores de MDF", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Manutenção de Dobradiças / Corrediças / Portas", preco: 140.00, duracao: 60, desc: "Regulagem e troca de ferragens", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Refrigeração / Ar-Condicionado",
+        label: "❄️ Ar-Condicionado / Refrigeração (Instalação e Limpeza)",
+        ai_nome: "André",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte quantos BTUs tem o aparelho e se é Split ou Janela.\nPara higienização ou carga de gás, agende direto na agenda; para instalação em ponto novo, agende Visita de Orçamento ou Instalação.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica p/ Orçamento de Instalação", preco: 0.00, duracao: 30, desc: "Verificação de ponto elétrico e tubulação", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização Completa Ar Split", preco: 180.00, duracao: 90, desc: "Limpeza com bolsa coletora e bactericida", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Instalação Split até 12.000 BTUs", preco: 550.00, duracao: 180, desc: "Até 3m de tubulação de cobre inclusos", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Pintor / Gesseiro / Drywall",
+        label: "🖌️ Pintor / Gesseiro / Drywall",
+        ai_nome: "Fábio",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPeça a metragem aproximada (ou quantidade de cômodos), tipo de imóvel (casa/apto) e bairro, e agende uma Visita para Orçamento sem compromisso.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento de Pintura / Gesso", preco: 0.00, duracao: 45, desc: "Avaliação das paredes e cálculo de tintas", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Serralheiro / Vidraceiro",
+        label: "🪟 Serralheiro / Vidraceiro / Portões & Box",
+        ai_nome: "Vitor",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h.\nPara portões, grades, box de banheiro, espelhos ou janelas sob medida, agende uma Visita de Medição Técnica e Orçamento no endereço do cliente.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita de Medição (Box / Portão / Vidros)", preco: 0.00, duracao: 45, desc: "Medição exata no local e orçamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Manutenção / Solda / Roldana de Portão", preco: 160.00, duracao: 60, desc: "Ajuste e lubrificação no local", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Jardineiro / Paisagismo / Piscineiro",
+        label: "🌿 Jardineiro / Paisagismo / Piscineiro",
+        ai_nome: "Igor",
+        regras: "Atendemos de Segunda a Sábado das 07h30 às 17h.\nPergunte o tamanho aproximado do jardim/piscina e se busca manutenção mensal ou serviço avulso. Agende a Visita de Orçamento ou Manutenção.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento (Jardim ou Piscina)", preco: 0.00, duracao: 30, desc: "Avaliação presencial", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza Avulsa de Piscina / Corte de Grama", preco: 150.00, duracao: 90, desc: "Execução padrão em residência", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Dedetização / Limpeza & Higienização",
+        label: "🧼 Dedetização / Higienização de Sofás / Limpeza",
+        ai_nome: "Renata",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte se o serviço é Dedetização (residencial/comercial com certificado), Limpeza de Sofá/Colchão (quantos lugares) ou Limpeza Pós-Obra, e agende o horário.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita / Orçamento Pós-Obra ou Empresa", preco: 0.00, duracao: 30, desc: "Avaliação para emissão de laudo/orçamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização de Sofá (até 3 lugares)", preco: 190.00, duracao: 90, desc: "Extração profunda e secagem rápida", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Dedetização Residencial Completa", preco: 220.00, duracao: 60, desc: "Com garantia e certificado", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Assistência Técnica (Celulares / PCs / Eletro)",
+        label: "💻 Assistência Técnica (Celular, Notebook, Eletro)",
+        ai_nome: "Daniel",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h e Sábado das 09h às 13h.\nPergunte a marca/modelo do aparelho e o defeito apresentado.\nAgende um horário para o cliente trazer o aparelho para Bancada/Orçamento (ou Visita Técnica para máquina de lavar/geladeira).",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Avaliação de Bancada / Orçamento", preco: 0.00, duracao: 20, desc: "Diagnóstico técnico na loja", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Formatação + Backup + Otimização PC/Notebook", preco: 120.00, duracao: 90, desc: "Sistema limpo e drivers atualizados", ativo: true },
+          { id: 3, cat: "Orçamentos & Visitas", nome: "Visita Técnica Eletrodoméstico (Linha Branca)", preco: 70.00, duracao: 45, desc: "Diagnóstico em domicílio (abatido no conserto)", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Oficina Mecânica / Auto Elétrica",
+        label: "🔧 Oficina Mecânica / Auto Elétrica / Revisão",
+        ai_nome: "Rodrigo",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h e Sábado até 12h.\nSempre pergunte o modelo/ano do veículo e o sintoma ou revisão desejada.\nAgende a entrada do carro no box para Diagnóstico/Orçamento ou Troca de Óleo/Revisão.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Check-up / Diagnóstico com Scanner + Orçamento", preco: 80.00, duracao: 45, desc: "Leitura eletrônica e orçamento detalhado", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Troca de Óleo + Filtros (Mão de obra)", preco: 60.00, duracao: 40, desc: "Peças/óleo conforme especificação do motor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Alinhamento e Balanceamento", preco: 110.00, duracao: 60, desc: "Para veículos de passeio", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Estética Automotiva / Lava-Rápido",
+        label: "🚗 Estética Automotiva / Polimento / Lava-Rápido",
+        ai_nome: "Caio",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte o modelo do carro (Hatch, Sedan, SUV/Caminhonete) antes de passar o horário.\nAgende na hora exata para o cliente não pegar fila.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Lavagem Completa + Cera", preco: 70.00, duracao: 60, desc: "Interna, externa, pretinho e cera líquida", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização Interna Completa", preco: 280.00, duracao: 180, desc: "Bancos, teto, carpete e oxi-sanitização", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Polimento Técnico + Vitrificação", preco: 650.00, duracao: 360, desc: "Proteção de pintura até 3 anos", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Outros Serviços / Prestação Geral",
+        label: "💼 Outros Serviços / Consultoria / Orçamentos",
+        ai_nome: "Atendente Virtual",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h.\nIdentifique a necessidade do cliente e ofereça o agendamento de atendimento ou reunião de orçamento conforme a disponibilidade da agenda.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Atendimento / Orçamento Personalizado", preco: 0.00, duracao: 30, desc: "Conversa inicial para levantamento do serviço", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Execução de Serviço Padrão", preco: 100.00, duracao: 60, desc: "Serviço agendado", ativo: true }
+        ]
+      }
+    ];
+
+    function popularSelectsNichos() {
+      const ids = ['comp-nicho', 'ai-nicho'];
+      const grupos = {};
+      NICHOS_BIBLIOTECA.forEach(n => {
+        if (!grupos[n.grupo]) grupos[n.grupo] = [];
+        grupos[n.grupo].push(n);
+      });
+
+      const html = Object.entries(grupos).map(([grp, lista]) => {
+        const opts = lista.map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`).join('');
+        return `<optgroup label="${escapeHtml(grp)}">${opts}</optgroup>`;
+      }).join('');
+
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    function getPresetNicho(nichoStr) {
+      const exact = NICHOS_BIBLIOTECA.find(n => n.value === nichoStr);
+      if (exact) return exact;
+      const low = (nichoStr || '').toLowerCase();
+      const partial = NICHOS_BIBLIOTECA.find(n => low.includes(n.value.split('/')[0].trim().toLowerCase()));
+      return partial || NICHOS_BIBLIOTECA[NICHOS_BIBLIOTECA.length - 1];
+    }
+
+    // =========================================================
+    // TEMA & UTILITÁRIOS
+    // =========================================================
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f0f2f5');
+      } else {
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+      }
+      if (!document.getElementById('aba-financeiro').classList.contains('hidden')) renderizarFinanceiro();
+    }
+
+    function getHojeIsoLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function chamarApiSaas(action, extra = {}) {
+      const payload = {
+        action,
+        user_id: usuarioLogado?.id || 0,
+        session_token: usuarioLogado?.session_token || "",
+        ...extra
+      };
+      const res = await fetch(N8N_WEBHOOK_SAAS, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.code === 401) {
+        alert("Sua sessão expirou por segurança. Faça login novamente.");
+        localStorage.removeItem('testazap_user');
+        location.reload();
+        throw new Error("401");
+      }
+      return data;
+    }
+
+    function formatarMoeda(valor) {
+      const n = Number(valor || 0);
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function parseJwt(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const binaryString = atob(base64);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+      return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    }
+
+    function inicializarBotaoGoogle() {
+      if (window.google && google.accounts && google.accounts.id) {
+        const isDark = document.documentElement.classList.contains('dark');
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCallback });
+        google.accounts.id.renderButton(
+          document.getElementById("google-btn-container"),
+          { theme: isDark ? "filled_black" : "outline", size: "large", width: 320, text: "continue_with", locale: langUi }
+        );
+      } else {
+        setTimeout(inicializarBotaoGoogle, 300);
+      }
+    }
+
+    async function handleGoogleCallback(response) {
+      const payload = parseJwt(response.credential);
+      try {
+        const res = await fetch(N8N_WEBHOOK_SAAS, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "auth_google", google_id: payload.sub, email: payload.email, nome: payload.name, idioma: langUi })
+        });
+        const data = await res.json();
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert(data.message || "Erro ao entrar com Google.");
+      } catch (e) {
+        alert("Erro de comunicação com o servidor n8n.");
+      }
+    }
+
+    function alternarModoAuth(modo) {
+      modoAuthAtual = modo;
+      const btnLogin = document.getElementById('btn-modo-login');
+      const btnCad = document.getElementById('btn-modo-cadastro');
+      const campoNome = document.getElementById('campo-nome-cadastro');
+      const btnSubmit = document.getElementById('btn-submit-auth');
+      const titulo = document.getElementById('auth-titulo');
+
+      if (modo === 'login') {
+        btnLogin.className = "flex-1 py-2 rounded-lg bg-wa-green text-white transition";
+        btnCad.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
+        campoNome.classList.add('hidden');
+        document.getElementById('auth-nome').required = false;
+        btnSubmit.innerText = "Entrar no Painel";
+        titulo.innerText = "Acesse sua Conta";
+      } else {
+        btnCad.className = "flex-1 py-2 rounded-lg bg-wa-green text-white transition";
+        btnLogin.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
+        campoNome.classList.remove('hidden');
+        document.getElementById('auth-nome').required = true;
+        btnSubmit.innerText = "Criar Conta (3 Dias Grátis)";
+        titulo.innerText = "Crie sua Conta";
+      }
+    }
+
+    async function enviarAuthEmail(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-auth');
+      const textoOriginal = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      try {
+        const res = await fetch(N8N_WEBHOOK_SAAS, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: modoAuthAtual === 'login' ? 'auth_email_login' : 'auth_email_register',
+            email: document.getElementById('auth-email').value.trim(),
+            senha: document.getElementById('auth-senha').value.trim(),
+            nome: document.getElementById('auth-nome').value.trim(),
+            idioma: langUi
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert(data.message || "Não foi possível acessar.");
+      } catch (err) {
+        alert("Erro ao conectar com o servidor n8n.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = textoOriginal;
+      }
+    }
+
+    function processarEntradaUsuario(user) {
+      if (!user || !user.session_token) {
+        localStorage.removeItem('testazap_user');
+        return;
+      }
+      usuarioLogado = user;
+      localStorage.setItem('testazap_user', JSON.stringify(user));
+      document.getElementById('tela-auth').classList.add('hidden');
+
+      if (!user.cadastro_completo) {
+        document.getElementById('tela-complemento').classList.remove('hidden');
+        document.getElementById('tela-painel').classList.add('hidden');
+      } else {
+        document.getElementById('tela-complemento').classList.add('hidden');
+        document.getElementById('tela-painel').classList.remove('hidden');
+        preencherPainelComDados(user);
+        iniciarPollingSeguro();
+      }
+      atualizarBotoesInstalarPWA();
+      atualizarStatusBotaoNotificacao();
+      lucide.createIcons();
+    }
+
+    function atualizarPreviewSlug() {
+      const emp = document.getElementById('comp-empresa').value;
+      const slug = emp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      const id = usuarioLogado ? usuarioLogado.id : '1';
+      document.getElementById('preview-slug').innerText = slug ? `${slug}_${id}` : '---';
+    }
+
+    async function salvarComplemento(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar-comp');
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      const nichoEscolhido = document.getElementById('comp-nicho').value;
+      const preset = getPresetNicho(nichoEscolhido);
+
+      try {
+        const data = await chamarApiSaas("completar_cadastro", {
+          nome_empresa: document.getElementById('comp-empresa').value.trim(),
+          whatsapp_dono: document.getElementById('comp-whatsapp').value.trim(),
+          nicho: nichoEscolhido,
+          ai_nome: preset.ai_nome,
+          regras_atendimento: preset.regras,
+          tabela_precos: JSON.stringify(preset.itens),
+          idioma: langUi,
+          voice_id: langUi === 'en-US' ? 'en-US-JennyNeural' : langUi === 'es-ES' ? 'es-ES-ElviraNeural' : 'pt-BR-FranciscaNeural'
+        });
+        if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
+        else alert(data.message || "Erro ao finalizar cadastro.");
+      } catch (err) {
+        alert("Erro de conexão ao salvar complemento.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Começar 3 Dias Grátis Agora →";
+      }
+    }
+
+    function preencherPainelComDados(user) {
+      document.getElementById('sidebar-empresa-nome').innerText = user.nome_empresa || 'TestaZap';
+      document.getElementById('usuario-email-rodape').innerText = user.email || '';
+      document.getElementById('instanceName').value = user.instance_name || '';
+
+      atualizarLogoNaTela(user.logo_url);
+
+      document.getElementById('ai-nome').value = user.ai_nome || 'Atendente';
+      const selNicho = document.getElementById('ai-nicho');
+      const achouNicho = Array.from(selNicho.options).some(o => o.value === user.nicho);
+      if (achouNicho) selNicho.value = user.nicho;
+
+      document.getElementById('ai-voice').value = user.voice_id || 'pt-BR-FranciscaNeural';
+      document.getElementById('ai-idioma').value = user.idioma || 'pt-BR';
+      document.getElementById('ai-prompt').value = user.regras_atendimento || '';
+      document.getElementById('obs-dia').value = user.observacoes_dia || '';
+      document.getElementById('pix-chave').value = user.chave_pix || '';
+
+      carregarCatalogoDoBanco(user.tabela_precos);
+      renderizarCatalogo();
+
+      const hojeIso = getHojeIsoLocal();
+      document.getElementById('ag-form-data').value = hojeIso;
+      document.getElementById('fin-form-data').value = hojeIso;
+
+      verificarStatusPlano(user);
+
+      if (!planoExpirado) {
+        mudarAba('agenda');
+        verificarStatusInicial(user.instance_name);
+      }
+    }
+
+    function atualizarLogoNaTela(logoUrl) {
+      const sideImg = document.getElementById('sidebar-logo-img');
+      const sideFall = document.getElementById('sidebar-logo-fallback');
+      const agImg = document.getElementById('agente-logo-preview');
+      const agFall = document.getElementById('agente-logo-fallback');
+
+      if (logoUrl && logoUrl.trim() !== '') {
+        sideImg.src = logoUrl; sideImg.classList.remove('hidden'); sideFall.classList.add('hidden');
+        agImg.src = logoUrl; agImg.classList.remove('hidden'); agFall.classList.add('hidden');
+      } else {
+        sideImg.classList.add('hidden'); sideFall.classList.remove('hidden');
+        agImg.classList.add('hidden'); agFall.classList.remove('hidden');
+      }
+    }
+
+    function processarUploadLogo(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = async function () {
+          const size = 150;
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          try {
+            const res = await chamarApiSaas("salvar_logo", { logo_url: dataUrl });
+            if (res.status === "success" && res.user) {
+              usuarioLogado = res.user;
+              localStorage.setItem('testazap_user', JSON.stringify(res.user));
+              atualizarLogoNaTela(dataUrl);
+              alert("✅ Logotipo atualizado!");
+            }
+          } catch (err) {
+            alert("Erro ao salvar logotipo.");
+          } finally {
+            event.target.value = "";
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function verificarStatusPlano(user) {
+      const banner = document.getElementById('banner-plano-sidebar');
+      const txtValidade = document.getElementById('texto-validade-plano');
+      const infoVenc = document.getElementById('assinatura-vencimento-info');
+      const alertaVenc = document.getElementById('alerta-vencido');
+
+      const mesesPagos = parseInt(user.meses_pagos || 0, 10);
+      const ehPromo = mesesPagos < 3;
+      const valorAtualStr = ehPromo ? '39,90' : '89,90';
+
+      document.getElementById('badge-preco-menu').innerText = `R$ ${valorAtualStr}`;
+      document.getElementById('assinatura-badge-plano').innerText = ehPromo ? `Oferta Boas-Vindas (${mesesPagos + 1}º de 3 meses)` : 'Plano Mensal Profissional';
+      document.getElementById('assinatura-valor-destaque').innerText = valorAtualStr;
+      document.getElementById('assinatura-subinfo-promo').innerText = ehPromo ? 'Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.' : 'Renovação mensal padrão sem fidelidade.';
+      document.getElementById('btn-gerar-pix').innerHTML = `<i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX de R$ ${valorAtualStr} Agora`;
+
+      if (!user.data_expiracao) {
+        txtValidade.innerText = "Teste Grátis (3 dias)";
+        infoVenc.innerText = "Conta em período de avaliação";
+        planoExpirado = false;
+        return;
+      }
+
+      const expira = new Date(user.data_expiracao);
+      const agora = new Date();
+      const diffMs = expira - agora;
+      const diasRestantes = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      infoVenc.innerText = `Vencimento: ${expira.toLocaleDateString('pt-BR')}`;
+
+      if (diffMs <= 0) {
+        planoExpirado = true;
+        txtValidade.innerText = "Plano Expirado • Renovar";
+        banner.className = "px-4 py-2 bg-red-500/15 border-b border-red-500/30 flex items-center justify-between cursor-pointer text-red-500";
+        alertaVenc.classList.remove('hidden');
+        mudarAba('assinatura');
+      } else {
+        planoExpirado = false;
+        alertaVenc.classList.add('hidden');
+        const label = user.plano_status === 'ativo' ? 'Plano Ativo' : 'Teste Grátis';
+        txtValidade.innerText = `${label} • ${diasRestantes} dia(s)`;
+      }
+    }
+
+    function fazerLogout() {
+      if (!confirm("Sair da sua conta?")) return;
+      if (intervalChecagem) clearInterval(intervalChecagem);
+      if (intervalPolling) clearInterval(intervalPolling);
+      localStorage.removeItem('testazap_user');
+      location.reload();
+    }
+
+    function voltarMenuMobile() {
+      document.getElementById('painel-sidebar').classList.remove('hidden');
+      document.getElementById('painel-sidebar').classList.add('flex');
+      document.getElementById('painel-main').classList.add('hidden');
+      document.getElementById('painel-main').classList.remove('flex');
+    }
+
+    function mudarAba(aba) {
+      if (planoExpirado && aba !== 'assinatura') {
+        alert("⚠️ Seu período gratuito expirou! Renove via PIX para liberar o sistema.");
+        aba = 'assinatura';
+      }
+      if (window.innerWidth < 768) {
+        document.getElementById('painel-sidebar').classList.add('hidden');
+        document.getElementById('painel-sidebar').classList.remove('flex');
+        document.getElementById('painel-main').classList.remove('hidden');
+        document.getElementById('painel-main').classList.add('flex');
+      }
+      ['agenda', 'financeiro', 'conexao', 'agente', 'servicos', 'simulador', 'assinatura'].forEach(a => {
+        document.getElementById(`aba-${a}`)?.classList.add('hidden');
+      });
+      document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
+
+      ['agenda', 'financeiro', 'servicos', 'conexao'].forEach(p => {
+        const pill = document.getElementById(`pill-${p}`);
+        if (pill) {
+          pill.className = p === aba
+            ? "px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap"
+            : "px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap";
+        }
+      });
+
+      const metas = {
+        agenda: ["Agenda de Atendimentos & Orçamentos", "Horários marcados pela IA no WhatsApp e lançamentos manuais", "calendar-check"],
+        financeiro: ["Painel Financeiro & Caixa", "Gráficos, entradas, despesas e saldo", "bar-chart-3"],
+        conexao: ["Conectar WhatsApp", "Gere e leia o QR Code com a câmera do seu celular", "qr-code"],
+        agente: ["Personalidade, Nicho & Voz", "30 modelos prontos com regras, duração e idioma", "bot"],
+        servicos: ["Serviços, Duração & PIX", "Preços, tempo de atendimento e avisos do dia", "badge-dollar-sign"],
+        simulador: ["Simulador ao Vivo (IA Real)", "Teste agendamentos diretamente com sua IA antes dos clientes", "message-square-dashed"],
+        assinatura: ["Assinatura Mensal TestaZap", "Pagamento automático via PIX (PushinPay)", "credit-card"]
+      };
+      if (metas[aba]) {
+        document.getElementById('header-title').innerText = metas[aba][0];
+        document.getElementById('header-subtitle').innerText = metas[aba][1];
+        document.getElementById('header-avatar').innerHTML = `<i data-lucide="${metas[aba][2]}" class="w-5 h-5"></i>`;
+      }
+      if (aba === 'agenda') {
+        document.getElementById('agenda-ping-dot')?.classList.add('hidden');
+        carregarAgenda();
+      }
+      if (aba === 'financeiro') carregarFinanceiro();
+      lucide.createIcons();
+    }
+
+    function iniciarPollingSeguro() {
+      if (intervalPolling) clearInterval(intervalPolling);
+      intervalPolling = setInterval(() => {
+        if (!usuarioLogado || planoExpirado) return;
+        carregarAgenda(true);
+      }, 15000);
+    }
+
+    // =========================================================
+    // MODELOS & CATÁLOGO DE SERVIÇOS (COM DURAÇÃO)
+    // =========================================================
+    function aplicarModeloNicho(confirmar = false) {
+      const nicho = document.getElementById('ai-nicho').value;
+      if (confirmar && !confirm(`Carregar roteiro e serviços modelo de "${nicho}"?\nIsso preencherá o nome do atendente, regras e lista de serviços.`)) return;
+      const preset = getPresetNicho(nicho);
+      document.getElementById('ai-nome').value = preset.ai_nome;
+      document.getElementById('ai-prompt').value = preset.regras;
+      catalogoCache = JSON.parse(JSON.stringify(preset.itens));
+      renderizarCatalogo();
+      alert('✨ Modelo carregado! Ajuste seus horários/valores e clique em "Salvar Personalidade & Regras".');
+    }
+
+    function carregarItensModelo() {
+      const nicho = document.getElementById('ai-nicho').value || usuarioLogado?.nicho || '';
+      if (!confirm(`Carregar serviços modelo do nicho "${nicho}"?`)) return;
+      const preset = getPresetNicho(nicho);
+      catalogoCache = JSON.parse(JSON.stringify(preset.itens));
+      renderizarCatalogo();
+      salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+
+    function carregarCatalogoDoBanco(raw) {
+      if (!raw) { catalogoCache = []; return; }
+      try {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p)) { catalogoCache = p; return; }
+      } catch (e) {}
+      catalogoCache = [];
+    }
+
+    function renderizarCatalogo() {
+      const catBox = document.getElementById('catalogo-categorias');
+      const list = document.getElementById('lista-catalogo');
+      if (!catBox || !list) return;
+
+      const cats = ['Todos', ...new Set(catalogoCache.map(i => i.cat || 'Geral'))];
+      catBox.innerHTML = cats.map(c => {
+        const act = c === catFiltroAtual;
+        return `<button onclick="filtrarCatCatalogo('${escapeHtml(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${act ? 'bg-wa-green text-white shadow' : 'bg-wa-sidebarLight dark:bg-wa-sidebarDark'}">${escapeHtml(c)}</button>`;
+      }).join('');
+
+      const filtrados = catFiltroAtual === 'Todos' ? catalogoCache : catalogoCache.filter(i => (i.cat || 'Geral') === catFiltroAtual);
+
+      if (filtrados.length === 0) {
+        list.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">Nenhum serviço cadastrado. Clique em "Adicionar Serviço" ou "Carregar do Nicho".</div>`;
+        return;
+      }
+
+      list.innerHTML = filtrados.map(item => {
+        const ativo = item.ativo !== false;
+        const dur = item.duracao || 30;
+        const precoTxt = Number(item.preco || 0) === 0 ? 'Grátis / Orçam.' : formatarMoeda(item.preco);
+        return `
+          <div class="p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${ativo ? 'bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark border-wa-borderLight dark:border-wa-borderDark' : 'bg-red-500/5 border-red-500/30 opacity-75'}">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-500">${escapeHtml(item.cat || 'Geral')}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">⏱️ ${dur} min</span>
+                </div>
+                <h4 class="font-bold text-sm mt-1.5 ${ativo ? '' : 'line-through text-red-500'}">${escapeHtml(item.nome)}</h4>
+                ${item.desc ? `<p class="text-[11px] text-neutral-500">${escapeHtml(item.desc)}</p>` : ''}
+              </div>
+              <span class="font-bold text-xs sm:text-sm text-wa-green font-mono whitespace-nowrap">${precoTxt}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-wa-borderLight dark:border-wa-borderDark text-xs">
+              <button onclick="alternarDisponivelItem(${item.id})" class="px-2.5 py-0.5 rounded text-[11px] font-bold ${ativo ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-500'}">
+                ${ativo ? '● Disponível' : '✕ Indisponível'}
+              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="abrirModalItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-wa-green"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="excluirItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function filtrarCatCatalogo(c) { catFiltroAtual = c; renderizarCatalogo(); }
+    function toggleCatCustom(v) {
+      const inp = document.getElementById('cat-item-cat-custom');
+      inp.className = v === '__custom__' ? "w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs" : "hidden";
+    }
+
+    function abrirModalItemCatalogo(editId = null) {
+      const modal = document.getElementById('modal-item-catalogo');
+      const sel = document.getElementById('cat-item-cat');
+      const inp = document.getElementById('cat-item-cat-custom');
+      inp.classList.add('hidden'); inp.value = '';
+
+      if (editId) {
+        const item = catalogoCache.find(i => i.id === editId);
+        if (!item) return;
+        document.getElementById('cat-item-id').value = item.id;
+        const temOpt = Array.from(sel.options).some(o => o.value === item.cat);
+        if (temOpt) sel.value = item.cat;
+        else { sel.value = '__custom__'; inp.classList.remove('hidden'); inp.value = item.cat; }
+        document.getElementById('cat-item-nome').value = item.nome;
+        document.getElementById('cat-item-preco').value = item.preco;
+        document.getElementById('cat-item-duracao').value = item.duracao || 30;
+        document.getElementById('cat-item-desc').value = item.desc || '';
+        document.getElementById('cat-item-ativo').checked = item.ativo !== false;
+      } else {
+        document.getElementById('cat-item-id').value = '';
+        sel.value = 'Atendimentos & Execução';
+        document.getElementById('cat-item-nome').value = '';
+        document.getElementById('cat-item-preco').value = '';
+        document.getElementById('cat-item-duracao').value = '30';
+        document.getElementById('cat-item-desc').value = '';
+        document.getElementById('cat-item-ativo').checked = true;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function salvarItemCatalogo(e) {
+      e.preventDefault();
+      const idStr = document.getElementById('cat-item-id').value;
+      const selCat = document.getElementById('cat-item-cat').value;
+      const cat = selCat === '__custom__' ? document.getElementById('cat-item-cat-custom').value.trim() : selCat;
+
+      const obj = {
+        id: idStr ? Number(idStr) : Date.now(),
+        cat: cat || 'Geral',
+        nome: document.getElementById('cat-item-nome').value.trim(),
+        preco: parseFloat(document.getElementById('cat-item-preco').value || 0),
+        duracao: parseInt(document.getElementById('cat-item-duracao').value || 30, 10),
+        desc: document.getElementById('cat-item-desc').value.trim(),
+        ativo: document.getElementById('cat-item-ativo').checked
+      };
+
+      if (idStr) {
+        const idx = catalogoCache.findIndex(i => i.id === Number(idStr));
+        if (idx >= 0) catalogoCache[idx] = obj;
+      } else {
+        catalogoCache.push(obj);
+      }
+      document.getElementById('modal-item-catalogo').classList.add('hidden');
+      renderizarCatalogo();
+      salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+
+    function alternarDisponivelItem(id) {
+      const idx = catalogoCache.findIndex(i => i.id === id);
+      if (idx < 0) return;
+      catalogoCache[idx].ativo = !catalogoCache[idx].ativo;
+      renderizarCatalogo();
+      salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+
+    function excluirItemCatalogo(id) {
+      if (!confirm("Excluir serviço?")) return;
+      catalogoCache = catalogoCache.filter(i => i.id !== id);
+      renderizarCatalogo();
+      salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+
+    // =========================================================
+    // AGENDA INTELIGENTE + NOTIFICAÇÕES + BOTÃO DIRETO WHATSAPP
+    // =========================================================
+    async function carregarAgenda(silencioso = false) {
+      try {
+        const res = await chamarApiSaas("get_agenda");
+        if (res.status === "success") {
+          const items = res.items || [];
+          const novosAgendamentos = [];
+
+          items.forEach(a => {
+            if (!knownAgendaIds.has(a.id)) {
+              if (initialAgendaLoaded && a.status === 'confirmado') {
+                novosAgendamentos.push(a);
+              }
+              knownAgendaIds.add(a.id);
+            }
+          });
+          if (!initialAgendaLoaded) initialAgendaLoaded = true;
+
+          agendaCache = items;
+          atualizarKpisAgenda();
+          renderizarAgenda();
+
+          // Dispara notificação nativa (PC e Celular) para cada novo agendamento detectado
+          if (novosAgendamentos.length > 0) {
+            if (document.getElementById('aba-agenda').classList.contains('hidden')) {
+              document.getElementById('agenda-ping-dot')?.classList.remove('hidden');
+            }
+            for (const novo of novosAgendamentos) {
+              await dispararNotificacaoAgendamento(novo, false);
+            }
+          }
+
+          // Se abriu o PWA clicando em uma notificação (?agendamento_id=XXX), navega direto nele
+          if (pendingAgendamentoId) {
+            const idAlvo = pendingAgendamentoId;
+            pendingAgendamentoId = null;
+            abrirAgendamentoPorId(idAlvo);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function atualizarKpisAgenda() {
+      const hojeStr = getHojeIsoLocal();
+      const deHoje = agendaCache.filter(a => String(a.data_agendamento || '').startsWith(hojeStr));
+      const conf = deHoje.filter(a => a.status === 'confirmado');
+      const conc = deHoje.filter(a => a.status === 'concluido');
+      const somaPrev = [...conf, ...conc].reduce((acc, cur) => acc + Number(cur.valor || 0), 0);
+
+      document.getElementById('badge-agenda-hoje').innerText = conf.length;
+      document.getElementById('ag-kpi-confirmados').innerText = conf.length;
+      document.getElementById('ag-kpi-concluidos').innerText = conc.length;
+      document.getElementById('ag-kpi-previsao').innerText = formatarMoeda(somaPrev);
+    }
+
+    function filtrarAgenda(t) {
+      filtroAgendaAtual = t;
+      ['hoje', 'proximos', 'todos'].forEach(x => {
+        const el = document.getElementById(`ag-btn-${x}`);
+        if (el) el.className = x === t ? "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition" : "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition";
+      });
+      renderizarAgenda();
+    }
+
+    function renderizarAgenda() {
+      const cont = document.getElementById('lista-agendamentos');
+      const hojeStr = getHojeIsoLocal();
+      const dFiltro = document.getElementById('ag-filtro-data').value;
+
+      let list = agendaCache.filter(i => {
+        const d = String(i.data_agendamento || '').slice(0, 10);
+        if (filtroAgendaAtual === 'hoje') return d === hojeStr;
+        if (filtroAgendaAtual === 'proximos') return d >= hojeStr && i.status === 'confirmado';
+        if (filtroAgendaAtual === 'data' && dFiltro) return d === dFiltro;
+        return true;
+      });
+
+      if (list.length === 0) {
+        cont.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-neutral-400 bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl border border-dashed border-wa-borderLight dark:border-wa-borderDark">Nenhum agendamento ou visita técnica para este filtro.</div>`;
+        return;
+      }
+
+      cont.innerHTML = list.map(ag => {
+        const dBr = String(ag.data_agendamento).slice(0, 10).split('-').reverse().join('/');
+        const horaStr = ag.hora_fim ? `${ag.hora_inicio} - ${ag.hora_fim}` : (ag.hora_inicio || '--');
+        const durStr = ag.duracao_minutos ? `${ag.duracao_minutos} min` : '30 min';
+        const origemBadge = ag.origem === 'ia_whatsapp'
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold">🤖 IA Zap</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-500 font-bold">✍️ Manual</span>`;
+
+        const waNum = normalizarWhatsApp(ag.cliente_whatsapp);
+        const waButton = waNum
+          ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="w-full bg-[#25D366]/15 hover:bg-[#25D366] text-[#15803d] dark:text-[#4ade80] hover:text-white border border-[#25D366]/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+               <i data-lucide="message-circle" class="w-4 h-4"></i> Conversar no WhatsApp (+${waNum})
+             </a>`
+          : `<div class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark text-neutral-400 px-3 py-1.5 rounded-xl text-[11px] font-medium text-center">
+               💬 ${ag.cliente_whatsapp === 'simulador' ? 'Solicitado via Simulador' : 'WhatsApp não informado'}
+             </div>`;
+
+        return `
+          <div id="ag-card-${ag.id}" onclick="abrirModalDetalhesAgendamento(${ag.id})" class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-md flex flex-col justify-between gap-3 cursor-pointer hover:border-wa-green transition">
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-wa-green">${escapeHtml(horaStr)} • ${dBr}</span>
+                  <span class="text-[10px] font-semibold text-neutral-400">(${durStr})</span>
+                </div>
+                ${origemBadge}
+              </div>
+              <h4 class="font-bold text-base text-neutral-900 dark:text-white mt-1.5 truncate">${escapeHtml(ag.cliente_nome)}</h4>
+              <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(ag.servico)} — <b class="text-emerald-500">${Number(ag.valor||0) === 0 ? 'Orçamento/Grátis' : formatarMoeda(ag.valor)}</b></p>
+            </div>
+
+            <!-- Botão direto para conversar no WhatsApp com o solicitante -->
+            <div>${waButton}</div>
+
+            <div class="pt-2 border-t border-wa-borderLight dark:border-wa-borderDark flex justify-between items-center" onclick="event.stopPropagation()">
+              ${ag.status === 'confirmado' ? `
+                <div class="flex gap-2 w-full">
+                  <button onclick="abrirModalConcluir(${ag.id}, '${escapeQuotes(ag.cliente_nome)}', '${escapeQuotes(ag.servico)}', ${Number(ag.valor||0)})" class="flex-1 bg-wa-green hover:bg-wa-greenDark text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm">✓ Concluir & Lançar Caixa</button>
+                  <button onclick="cancelarAgendamento(${ag.id})" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 px-3 py-2 rounded-xl text-xs font-bold transition" title="Cancelar">✕</button>
+                </div>
+              ` : `<span class="text-[11px] uppercase font-bold ${ag.status === 'concluido' ? 'text-emerald-500' : 'text-red-400'}">${ag.status === 'concluido' ? '✅ Concluído no Caixa' : '✕ Cancelado'}</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function abrirModalNovoAgendamento() {
+      const sel = document.getElementById('ag-form-preset');
+      sel.innerHTML = `<option value="">-- Digitar manualmente --</option>` +
+        catalogoCache.filter(i => i.ativo !== false).map(i => `<option value="${i.id}">${escapeHtml(i.nome)} (${i.duracao || 30} min - ${formatarMoeda(i.preco)})</option>`).join('');
+      document.getElementById('ag-form-nome').value = '';
+      document.getElementById('ag-form-whats').value = '';
+      document.getElementById('ag-form-servico').value = '';
+      document.getElementById('ag-form-valor').value = '';
+      document.getElementById('ag-form-duracao').value = '30';
+      document.getElementById('ag-form-data').value = getHojeIsoLocal();
+      document.getElementById('modal-novo-agendamento').classList.remove('hidden');
+    }
+
+    function preencherServicoDoCatalogo(idStr) {
+      if (!idStr) return;
+      const item = catalogoCache.find(i => String(i.id) === String(idStr));
+      if (!item) return;
+      document.getElementById('ag-form-servico').value = item.nome;
+      document.getElementById('ag-form-valor').value = Number(item.preco || 0).toFixed(2);
+      document.getElementById('ag-form-duracao').value = item.duracao || 30;
+    }
+
+    async function salvarNovoAgendamento(e) {
+      e.preventDefault();
+      await chamarApiSaas("add_agendamento", {
+        cliente_nome: document.getElementById('ag-form-nome').value.trim(),
+        cliente_whatsapp: document.getElementById('ag-form-whats').value.trim(),
+        servico: document.getElementById('ag-form-servico').value.trim(),
+        valor: parseFloat(document.getElementById('ag-form-valor').value || 0),
+        duracao_minutos: parseInt(document.getElementById('ag-form-duracao').value || 30, 10),
+        data_agendamento: document.getElementById('ag-form-data').value,
+        hora_inicio: document.getElementById('ag-form-hora').value
+      });
+      document.getElementById('modal-novo-agendamento').classList.add('hidden');
+      carregarAgenda();
+    }
+
+    function abrirModalConcluir(id, nome, servico, valor) {
+      document.getElementById('conc-ag-id').value = id;
+      document.getElementById('conc-ag-resumo').innerText = `${nome} • ${servico}`;
+      document.getElementById('conc-ag-valor').value = valor.toFixed(2);
+      document.getElementById('modal-concluir-agendamento').classList.remove('hidden');
+    }
+
+    async function confirmarConclusaoAgendamento(e) {
+      e.preventDefault();
+      await chamarApiSaas("concluir_agendamento", {
+        agendamento_id: document.getElementById('conc-ag-id').value,
+        valor_final: parseFloat(document.getElementById('conc-ag-valor').value || 0),
+        forma_pagamento: document.getElementById('conc-ag-pagamento').value
+      });
+      document.getElementById('modal-concluir-agendamento').classList.add('hidden');
+      alert("✅ Atendimento concluído e lançado no Caixa!");
+      carregarAgenda();
+    }
+
+    async function cancelarAgendamento(id) {
+      if (!confirm("Cancelar este agendamento?")) return;
+      await chamarApiSaas("cancelar_agendamento", { agendamento_id: id });
+      carregarAgenda();
+    }
+
+    // =========================================================
+    // FINANCEIRO & GRÁFICOS
+    // =========================================================
+    async function carregarFinanceiro() {
+      try {
+        const res = await chamarApiSaas("get_financeiro");
+        if (res.status === "success") {
+          financeiroCache = res.items || [];
+          renderizarFinanceiro();
+        }
+      } catch (e) {}
+    }
+
+    function mudarPeriodoFinanceiro(p) {
+      periodoFinAtual = p;
+      ['dia', 'semana', 'mes', 'ano'].forEach(x => {
+        document.getElementById(`fin-btn-${x}`).className = x === p ? "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition" : "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition";
+      });
+      renderizarFinanceiro();
+    }
+
+    function renderizarFinanceiro() {
+      const agora = new Date();
+      const hojeStr = getHojeIsoLocal();
+      const dSem = new Date(agora);
+      dSem.setDate(dSem.getDate() - 6);
+      const semanaIniStr = `${dSem.getFullYear()}-${String(dSem.getMonth() + 1).padStart(2, '0')}-${String(dSem.getDate()).padStart(2, '0')}`;
+      const anoAtual = agora.getFullYear();
+      const mesAtual = agora.getMonth();
+
+      const filtrados = financeiroCache.filter(item => {
+        const dStr = String(item.data_movimento || '').slice(0, 10);
+        if (!dStr) return false;
+        const [y, m] = dStr.split('-').map(Number);
+        if (periodoFinAtual === 'dia') return dStr === hojeStr;
+        if (periodoFinAtual === 'semana') return dStr >= semanaIniStr && dStr <= hojeStr;
+        if (periodoFinAtual === 'mes') return y === anoAtual && (m - 1) === mesAtual;
+        if (periodoFinAtual === 'ano') return y === anoAtual;
+        return true;
+      });
+
+      let inTotal = 0, outTotal = 0;
+      const mapaDatas = {}, mapaPag = {};
+      filtrados.forEach(f => {
+        const v = Number(f.valor || 0);
+        const dLabel = String(f.data_movimento).slice(5, 10).split('-').reverse().join('/');
+        if (!mapaDatas[dLabel]) mapaDatas[dLabel] = { in: 0, out: 0 };
+
+        if (f.tipo === 'entrada') {
+          inTotal += v; mapaDatas[dLabel].in += v;
+          const p = f.forma_pagamento || 'Outros';
+          mapaPag[p] = (mapaPag[p] || 0) + v;
+        } else {
+          outTotal += v; mapaDatas[dLabel].out += v;
+        }
+      });
+
+      document.getElementById('fin-total-entradas').innerText = formatarMoeda(inTotal);
+      document.getElementById('fin-total-saidas').innerText = formatarMoeda(outTotal);
+      const saldoEl = document.getElementById('fin-saldo-liquido');
+      saldoEl.innerText = formatarMoeda(inTotal - outTotal);
+      saldoEl.className = `text-2xl font-extrabold mt-1 ${inTotal >= outTotal ? 'text-wa-green' : 'text-red-500'}`;
+
+      const listEl = document.getElementById('lista-financeiro');
+      if (filtrados.length === 0) {
+        listEl.innerHTML = `<p class="py-6 text-center text-neutral-400">Nenhuma movimentação no período selecionado.</p>`;
+      } else {
+        listEl.innerHTML = filtrados.map(f => {
+          const dBr = String(f.data_movimento || '').slice(0, 10).split('-').reverse().join('/');
+          return `
+            <div class="py-2.5 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold truncate">${f.tipo === 'entrada' ? '🟢' : '🔴'} ${escapeHtml(f.descricao)}</p>
+                <p class="text-[10px] text-neutral-400">${dBr} • ${escapeHtml(f.categoria || 'Geral')} • ${escapeHtml(f.forma_pagamento||'-')}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold font-mono ${f.tipo === 'entrada' ? 'text-emerald-500' : 'text-red-500'}">${formatarMoeda(f.valor)}</span>
+                <button onclick="deletarFinanceiro(${f.id})" class="p-1 text-neutral-400 hover:text-red-500 transition" title="Excluir lançamento"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      const labels = Object.keys(mapaDatas).reverse();
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#9ca3af' : '#4b5563';
+
+      if (chartBarrasInst) chartBarrasInst.destroy();
+      chartBarrasInst = new Chart(document.getElementById('grafico-barras'), {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['-'],
+          datasets: [
+            { label: 'Entradas', data: labels.map(l => mapaDatas[l].in), backgroundColor: '#00a884', borderRadius: 4 },
+            { label: 'Saídas', data: labels.map(l => mapaDatas[l].out), backgroundColor: '#ef4444', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } } } }
+      });
+
+      const pagLabels = Object.keys(mapaPag);
+      if (chartPagInst) chartPagInst.destroy();
+      chartPagInst = new Chart(document.getElementById('grafico-pagamentos'), {
+        type: 'doughnut',
+        data: {
+          labels: pagLabels.length ? pagLabels : ['-'],
+          datasets: [{ data: pagLabels.length ? Object.values(mapaPag) : [1], backgroundColor: ['#00a884', '#3b82f6', '#a855f7', '#f59e0b', '#6b7280'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor } } } }
+      });
+    }
+
+    async function salvarMovimentacaoFinanceira(e) {
+      e.preventDefault();
+      await chamarApiSaas("add_financeiro", {
+        tipo: document.getElementById('fin-form-tipo').value,
+        descricao: document.getElementById('fin-form-desc').value.trim(),
+        categoria: document.getElementById('fin-form-cat').value.trim() || 'Geral',
+        valor: parseFloat(document.getElementById('fin-form-valor').value || 0),
+        data_movimento: document.getElementById('fin-form-data').value,
+        forma_pagamento: document.getElementById('fin-form-pag').value
+      });
+      document.getElementById('modal-novo-financeiro').classList.add('hidden');
+      document.getElementById('fin-form-desc').value = '';
+      document.getElementById('fin-form-valor').value = '';
+      carregarFinanceiro();
+    }
+
+    async function deletarFinanceiro(id) {
+      if (!confirm("Excluir esta movimentação do caixa?")) return;
+      await chamarApiSaas("delete_financeiro", { financeiro_id: id });
+      carregarFinanceiro();
+    }
+
+    // =========================================================
+    // SALVAR CONFIGURAÇÕES, SIMULADOR, PIX & EVOLUTION QR
+    // =========================================================
+    async function salvarTudoNoBanco(idBotao, silencioso = false) {
+      if (!usuarioLogado) return;
+      const btn = document.getElementById(idBotao);
+      const original = btn?.innerHTML;
+      if (btn && !silencioso) { btn.disabled = true; btn.innerText = "..."; }
+
+      try {
+        const data = await chamarApiSaas("salvar_configuracoes", {
+          ai_nome: document.getElementById('ai-nome').value.trim(),
+          voice_id: document.getElementById('ai-voice').value,
+          idioma: document.getElementById('ai-idioma').value,
+          nicho: document.getElementById('ai-nicho').value,
+          regras_atendimento: document.getElementById('ai-prompt').value.trim(),
+          observacoes_dia: document.getElementById('obs-dia').value.trim(),
+          chave_pix: document.getElementById('pix-chave').value.trim(),
+          tabela_precos: JSON.stringify(catalogoCache)
+        });
+        if (data.status === "success" && data.user) {
+          usuarioLogado = data.user;
+          localStorage.setItem('testazap_user', JSON.stringify(data.user));
+          if (!silencioso) alert("✅ Configurações atualizadas na IA!");
+        }
+      } catch (err) {
+        if (!silencioso) alert("Erro ao salvar.");
+      } finally {
+        if (btn && !silencioso) { btn.disabled = false; btn.innerHTML = original; lucide.createIcons(); }
+      }
+    }
+
+    async function enviarSimulacao(e) {
+      e.preventDefault();
+      const input = document.getElementById('simulador-input');
+      const msg = input.value.trim();
+      if (!msg || !usuarioLogado) return;
+
+      const chat = document.getElementById('chat-messages');
+      chat.innerHTML += `<div class="flex justify-end"><div class="bg-wa-green text-white p-3 rounded-2xl rounded-tr-none max-w-[80%]">${escapeHtml(msg)}</div></div>`;
+      input.value = ""; input.disabled = true;
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const data = await chamarApiSaas("simular_chat", { message: msg });
+        chat.innerHTML += `<div class="flex items-start gap-2"><div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] whitespace-pre-wrap">${escapeHtml(data.reply || "...")}</div></div>`;
+      } catch (err) {
+        chat.innerHTML += `<div class="p-3 text-red-500">Erro na IA.</div>`;
+      } finally {
+        input.disabled = false; input.focus();
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    function limparChatSimulador() {
+      document.getElementById('chat-messages').innerHTML = `<div class="p-3 text-neutral-400">Chat limpo. Envie uma nova mensagem para testar sua agenda!</div>`;
+    }
+
+    async function gerarPixMensalidade() {
+      if (!usuarioLogado) return;
+      const btn = document.getElementById('btn-gerar-pix');
+      const valorStr = parseInt(usuarioLogado.meses_pagos || 0, 10) < 3 ? '39,90' : '89,90';
+      btn.disabled = true; btn.innerHTML = "...";
+      try {
+        const res = await fetch(N8N_WEBHOOK_PIX, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: usuarioLogado.id, email: usuarioLogado.email })
+        });
+        const data = await res.json();
+        if (data.pix_copia_cola) {
+          document.getElementById('area-pix-gerado').classList.remove('hidden');
+          document.getElementById('pix-copia-cola-input').value = data.pix_copia_cola;
+          if (data.qr_code_base64) {
+            const img = document.getElementById('pix-qrcode-img');
+            img.src = data.qr_code_base64.startsWith('data:') ? data.qr_code_base64 : `data:image/png;base64,${data.qr_code_base64}`;
+            img.classList.remove('hidden');
+          }
+          btn.innerHTML = `PIX R$ ${data.valor_reais || valorStr} Gerado!`;
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = `Gerar PIX de R$ ${valorStr}`;
+      }
+      lucide.createIcons();
+    }
+
+    function copiarPix() {
+      const inp = document.getElementById('pix-copia-cola-input');
+      inp.select(); navigator.clipboard.writeText(inp.value);
+      alert("✅ PIX copiado!");
+    }
+
+    async function gerarQrCode() {
+      const inst = document.getElementById('instanceName').value.trim().toLowerCase();
+      if (!inst) return;
+      const qrImg = document.getElementById('qr-image');
+      const qrLoad = document.getElementById('qr-loading');
+      const qrPlace = document.getElementById('qr-placeholder');
+
+      qrPlace.classList.add('hidden'); qrImg.classList.add('hidden'); qrLoad.classList.remove('hidden');
+      try {
+        const res = await fetch(N8N_WEBHOOK_QR, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "create_and_connect_instance", instanceName: inst, whatsappNumber: "" })
+        });
+        const data = await res.json();
+        qrLoad.classList.add('hidden');
+        if (data.qrcode) {
+          qrImg.src = data.qrcode; qrImg.classList.remove('hidden');
+          iniciarVerificacaoStatus(inst);
+        } else if (data.status === 'open' || data.status === 'connected') {
+          exibirTelaConectado(inst);
+        }
+      } catch (err) {
+        qrLoad.classList.add('hidden'); qrPlace.classList.remove('hidden');
+      }
+    }
+
+    function iniciarVerificacaoStatus(inst) {
+      if (intervalChecagem) clearInterval(intervalChecagem);
+      intervalChecagem = setInterval(async () => {
+        try {
+          const res = await fetch(N8N_WEBHOOK_QR, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "get_instance_status", instanceName: inst })
+          });
+          const d = await res.json();
+          if ((d.status || '').toLowerCase() === 'open') {
+            clearInterval(intervalChecagem);
+            exibirTelaConectado(inst);
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    async function verificarStatusInicial(inst) {
+      try {
+        const res = await fetch(N8N_WEBHOOK_QR, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "get_instance_status", instanceName: inst })
+        });
+        const d = await res.json();
+        if ((d.status || '').toLowerCase() === 'open') exibirTelaConectado(inst);
+      } catch (e) {}
+    }
+
+    function exibirTelaConectado(inst) {
+      document.getElementById('painel-qrcode-geral').classList.add('hidden');
+      document.getElementById('painel-conectado').classList.remove('hidden');
+      document.getElementById('nome-instancia-conectada').innerText = usuarioLogado?.nome_empresa || inst;
+      document.getElementById('btn-desconectar-header').classList.remove('hidden');
+      document.getElementById('badge-status-conexao').innerText = "Conectado";
+      document.getElementById('badge-status-conexao').className = "text-[10px] text-wa-green font-semibold";
+      document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-wa-green animate-pulse"></span> Conectado`;
+      document.getElementById('badge-top-status').className = "text-[11px] text-wa-green font-semibold flex items-center gap-1.5";
+      lucide.createIcons();
+    }
+
+    async function desconectarInstancia() {
+      const inst = usuarioLogado?.instance_name;
+      if (!inst || !confirm(`Desconectar e excluir "${inst}"?`)) return;
+      try {
+        await fetch(N8N_WEBHOOK_QR, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout_instance", instanceName: inst })
+        });
+        alert("Desconectado com sucesso!");
+        location.reload();
+      } catch (e) {}
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+    function escapeQuotes(str) { return str ? str.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ') : ''; }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      popularSelectsNichos();
+      mudarIdiomaUi(langUi);
+      atualizarBotoesInstalarPWA();
+      atualizarStatusBotaoNotificacao();
+      inicializarBotaoGoogle();
+      const userSalvo = localStorage.getItem('testazap_user');
+      if (userSalvo) {
+        try {
+          processarEntradaUsuario(JSON.parse(userSalvo));
+        } catch (e) {
+          localStorage.removeItem('testazap_user');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
