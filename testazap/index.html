@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TestaZap - Sistema Completo Delivery, Agenda & IA</title>
+  <title>TestaZap Serviços - Agendamento, Orçamentos, Caixa & IA</title>
   
   <meta name="theme-color" content="#f0f2f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="https://studiotesta.com.br/favicon.ico">
   
-  <!-- Fonte Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -63,18 +62,6 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .kanban-col { min-width: 290px; max-width: 320px; }
-    
-    @media print {
-      body > *:not(#print-receipt-section) { display: none !important; }
-      #print-receipt-section {
-        display: block !important; visibility: visible !important;
-        position: absolute !important; left: 0 !important; top: 0 !important;
-        width: 100% !important; color: #000 !important; background: #fff !important;
-        padding: 8px !important; margin: 0 !important; font-family: monospace !important;
-      }
-      #print-receipt-section * { visibility: visible !important; color: #000 !important; }
-    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden font-sans antialiased bg-wa-bgLight dark:bg-wa-bgDark text-neutral-800 dark:text-neutral-200">
@@ -91,7 +78,7 @@
           <div class="h-11 w-11 rounded-full bg-wa-green flex items-center justify-center text-white text-xl shadow-md">⚡</div>
           <div>
             <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">TestaZap</h1>
-            <p class="text-xs text-wa-green mt-1 font-semibold">Delivery, Agenda & IA</p>
+            <p class="text-xs text-wa-green mt-1 font-semibold" data-i18n="brand_sub">Serviços, Agenda & IA</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -108,8 +95,8 @@
       </div>
 
       <div class="text-center space-y-1">
-        <h2 id="auth-titulo" class="text-lg font-bold">Acesse sua Conta</h2>
-        <p class="text-xs text-neutral-500">Gestão de Delivery, Citas, Cardápio e Caixa</p>
+        <h2 id="auth-titulo" class="text-lg font-bold" data-i18n="auth_title">Acesse sua Conta</h2>
+        <p class="text-xs text-neutral-500" data-i18n="auth_sub">Agendamentos, Orçamentos, WhatsApp IA e Caixa</p>
       </div>
 
       <div class="flex flex-col items-center space-y-3">
@@ -118,29 +105,29 @@
 
       <div class="relative flex items-center py-1">
         <div class="flex-grow border-t border-wa-borderLight dark:border-wa-borderDark"></div>
-        <span class="flex-shrink mx-3 text-[11px] text-neutral-400 uppercase">ou use seu e-mail</span>
+        <span class="flex-shrink mx-3 text-[11px] text-neutral-400 uppercase" data-i18n="or_email">ou use seu e-mail</span>
         <div class="flex-grow border-t border-wa-borderLight dark:border-wa-borderDark"></div>
       </div>
 
       <div class="flex rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark p-1 text-xs font-semibold">
-        <button onclick="alternarModoAuth('login')" id="btn-modo-login" class="flex-1 py-2 rounded-lg bg-wa-green text-white transition">Entrar</button>
-        <button onclick="alternarModoAuth('cadastro')" id="btn-modo-cadastro" class="flex-1 py-2 rounded-lg text-neutral-500 transition">Criar Conta</button>
+        <button onclick="alternarModoAuth('login')" id="btn-modo-login" class="flex-1 py-2 rounded-lg bg-wa-green text-white transition" data-i18n="btn_login">Entrar</button>
+        <button onclick="alternarModoAuth('cadastro')" id="btn-modo-cadastro" class="flex-1 py-2 rounded-lg text-neutral-500 transition" data-i18n="btn_register">Criar Conta</button>
       </div>
 
       <form onsubmit="enviarAuthEmail(event)" class="space-y-3">
         <div id="campo-nome-cadastro" class="hidden">
-          <label class="text-[11px] font-semibold uppercase text-neutral-500">Seu Nome:</label>
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_name">Seu Nome:</label>
           <input type="text" id="auth-nome" placeholder="Carlos Silva" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
         </div>
         <div>
-          <label class="text-[11px] font-semibold uppercase text-neutral-500">E-mail:</label>
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_email">E-mail:</label>
           <input type="email" id="auth-email" required placeholder="seu@email.com" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
         </div>
         <div>
-          <label class="text-[11px] font-semibold uppercase text-neutral-500">Senha:</label>
+          <label class="text-[11px] font-semibold uppercase text-neutral-500" data-i18n="lbl_pass">Senha:</label>
           <input type="password" id="auth-senha" required placeholder="••••••••" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
         </div>
-        <button type="submit" id="btn-submit-auth" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl text-sm font-semibold shadow-md transition">Entrar no Painel</button>
+        <button type="submit" id="btn-submit-auth" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl text-sm font-semibold shadow-md transition" data-i18n="btn_enter_panel">Entrar no Painel</button>
       </form>
       <p class="text-[11px] text-center text-neutral-500">Plataforma <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-semibold hover:underline">STUDIOTESTA</a></p>
     </div>
@@ -151,48 +138,40 @@
   <!-- TELA 2: COMPLEMENTO DE CADASTRO -->
   <!-- ========================================================= -->
   <div id="tela-complemento" class="hidden h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
-    <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6">
+    <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-6 my-auto">
       <div class="text-center space-y-2">
-        <div class="h-14 w-14 mx-auto rounded-full bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="store" class="w-7 h-7"></i></div>
-        <h2 class="text-xl font-bold">Ative seus 3 Dias Grátis!</h2>
-        <p class="text-xs text-neutral-500">Selecione seu ramo e nós configuramos as telas e a IA sob medida.</p>
+        <div class="h-14 w-14 mx-auto rounded-full bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="briefcase" class="w-7 h-7"></i></div>
+        <h2 class="text-xl font-bold" data-i18n="comp_title">Ative seus 3 Dias Grátis!</h2>
+        <p class="text-xs text-neutral-500" data-i18n="comp_sub">Escolha sua área de atuação e nós já configuramos o roteiro da IA e a tabela inicial de serviços/orçamentos.</p>
       </div>
       <form onsubmit="salvarComplemento(event)" class="space-y-4">
         <div>
-          <label class="text-xs font-semibold uppercase text-neutral-500">Nome da sua Empresa / Loja:</label>
-          <input type="text" id="comp-empresa" oninput="atualizarPreviewSlug()" required placeholder="Ex: Pizzaria Bella / Hamburgueria Top" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_company">Nome do seu Negócio / Profissional:</label>
+          <input type="text" id="comp-empresa" oninput="atualizarPreviewSlug()" required placeholder="Ex: Barbearia do Zé / Silva Advocacia / João Elétrica" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
           <p class="text-[11px] text-neutral-400 mt-1">ID da Instância: <span id="preview-slug" class="text-wa-green font-mono font-semibold">---</span></p>
         </div>
         <div>
-          <label class="text-xs font-semibold uppercase text-neutral-500">Seu WhatsApp / Telefone com DDD:</label>
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_whatsapp">Seu WhatsApp / Telefone com DDD:</label>
           <input type="tel" id="comp-whatsapp" required placeholder="Ex: 13999999999" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
         </div>
         <div>
-          <label class="text-xs font-semibold uppercase text-neutral-500">Qual o Ramo / Nicho?</label>
+          <label class="text-xs font-semibold uppercase text-neutral-500" data-i18n="comp_niche">Qual é o seu Ramo / Serviço?</label>
           <select id="comp-nicho" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
-            <option value="Pizzaria / Hamburgueria / Delivery">🍕 Pizzaria / Hamburgueria / Delivery</option>
-            <option value="Adega / Bebidas / Conveniência">🍺 Adega / Bebidas / Conveniência</option>
-            <option value="Barbearia / Salão Masculino">💈 Barbearia / Salão Masculino</option>
-            <option value="Salão de Beleza / Manicure / Estética">💅 Salão de Beleza / Manicure / Estética</option>
-            <option value="Clínica / Dentista / Saúde">🩺 Clínica / Dentista / Saúde</option>
-            <option value="Pet Shop / Banho & Tosa">🐾 Pet Shop / Banho & Tosa</option>
-            <option value="Oficina / Estética Automotiva">🚗 Oficina / Estética Automotiva</option>
-            <option value="Advocacia / Serviços">💼 Advocacia / Prestação de Serviços</option>
-            <option value="Loja de Roupas / Comércio">🛍️ Loja de Roupas / Comércio / Varejo</option>
+            <!-- Populado automaticamente via JS com todos os 30 nichos -->
           </select>
         </div>
-        <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition">Começar 3 Dias Grátis Agora →</button>
+        <button type="submit" id="btn-salvar-comp" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold shadow-md transition" data-i18n="comp_btn">Começar 3 Dias Grátis Agora →</button>
       </form>
     </div>
   </div>
 
 
   <!-- ========================================================= -->
-  <!-- TELA 3: PAINEL PRINCIPAL WHATSAPP WEB -->
+  <!-- TELA 3: PAINEL PRINCIPAL TESTAZAP SERVIÇOS -->
   <!-- ========================================================= -->
   <div id="tela-painel" class="hidden h-full w-full flex overflow-hidden select-none">
     
-    <!-- COLUNA ESQUERDA -->
+    <!-- COLUNA ESQUERDA (SIDEBAR) -->
     <aside id="painel-sidebar" class="w-full md:w-[360px] lg:w-[400px] flex-shrink-0 flex flex-col bg-wa-panelLight dark:bg-wa-panelDark border-r border-wa-borderLight dark:border-wa-borderDark z-20">
       
       <header class="h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
@@ -233,116 +212,104 @@
           <i data-lucide="crown" class="w-4 h-4"></i>
           <span id="texto-validade-plano">...</span>
         </div>
-        <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green">Assinar</span>
+        <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green" data-i18n="btn_subscribe">Assinar</span>
       </div>
 
       <!-- Filtros Rápidos -->
       <div class="p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="mudarAba('pedidos')" id="pill-pedidos" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap">Pedidos</button>
-        <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">Agenda</button>
-        <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">Caixa</button>
-        <button onclick="mudarAba('servicos')" id="pill-servicos" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">Cardápio</button>
+        <button onclick="mudarAba('agenda')" id="pill-agenda" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-green text-white transition whitespace-nowrap" data-i18n="tab_agenda">Agenda</button>
+        <button onclick="mudarAba('financeiro')" id="pill-financeiro" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_finance">Caixa</button>
+        <button onclick="mudarAba('servicos')" id="pill-servicos" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap" data-i18n="tab_services">Serviços</button>
+        <button onclick="mudarAba('conexao')" id="pill-conexao" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition whitespace-nowrap">WhatsApp</button>
       </div>
 
       <!-- Lista de Módulos Laterais -->
       <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight dark:divide-wa-borderDark">
         
-        <!-- Módulo 1: Kanban Delivery -->
-        <div onclick="mudarAba('pedidos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 relative">
-            <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
-            <span id="alarm-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Central de Pedidos (Kanban)</h2>
-              <span id="badge-pedidos-count" class="text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold">0</span>
-            </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Delivery, Cozinha, Impressão e Rotas</p>
-          </div>
-        </div>
-
-        <!-- Módulo 2: Agenda -->
+        <!-- Módulo 1: Agenda -->
         <div onclick="mudarAba('agenda')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+          <div class="h-11 w-11 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 relative">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            <span id="agenda-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-wa-green animate-ping"></span>
+          </div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Agendamentos & Citas</h2>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_agenda">Agenda & Orçamentos</h2>
               <span id="badge-agenda-hoje" class="text-[10px] bg-wa-green/15 text-wa-greenDark dark:text-wa-green px-2 py-0.5 rounded-full font-bold">0</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Serviços com hora marcada</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_agenda_sub">Consultas, visitas técnicas e horários</p>
           </div>
         </div>
 
-        <!-- Módulo 3: Financeiro -->
+        <!-- Módulo 2: Financeiro -->
         <div onclick="mudarAba('financeiro')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Painel Financeiro & Caixa</h2>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_finance">Painel Financeiro & Caixa</h2>
               <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Gráficos</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Receitas, despesas e extrato</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_finance_sub">Receitas, despesas e extrato</p>
           </div>
         </div>
 
-        <!-- Módulo 4: Cardápio / Preços -->
+        <!-- Módulo 3: Serviços & Preços -->
         <div onclick="mudarAba('servicos')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Cardápio, Preços & Faltas</h2>
-              <span class="text-[10px] text-purple-500 font-semibold">Itens</span>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_services">Serviços, Duração & PIX</h2>
+              <span class="text-[10px] text-purple-500 font-semibold">Catálogo</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Pratos, bebidas, esgotados e PIX</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_services_sub">Valores, tempo de execução e avisos</p>
           </div>
         </div>
 
-        <!-- Módulo 5: WhatsApp Conexão -->
+        <!-- Módulo 4: WhatsApp Conexão -->
         <div onclick="mudarAba('conexao')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Conectar WhatsApp</h2>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_wa">Conectar WhatsApp</h2>
               <span id="badge-status-conexao" class="text-[10px] text-amber-600 dark:text-amber-500 font-semibold">Pendente</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Pareamento via QR Code seguro</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_wa_sub">Pareamento via QR Code seguro</p>
           </div>
         </div>
 
-        <!-- Módulo 6: IA Persona -->
+        <!-- Módulo 5: IA Persona -->
         <div onclick="mudarAba('agente')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Personalidade, Nicho & Logo</h2>
-              <span class="text-[10px] text-neutral-400">IA & Voz</span>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_ai">Personalidade, Nicho & Voz</h2>
+              <span class="text-[10px] text-neutral-400">30 Modelos</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Instruções, voz, horários e idioma</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_ai_sub">Instruções, voz, horários e idioma</p>
           </div>
         </div>
 
-        <!-- Módulo 7: Simulador -->
+        <!-- Módulo 6: Simulador -->
         <div onclick="mudarAba('simulador')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Simulador ao Vivo</h2>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_sim">Simulador ao Vivo</h2>
               <span class="text-[10px] text-wa-green font-semibold">IA Real</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Teste o robô antes dos clientes</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_sim_sub">Teste a agenda da IA antes dos clientes</p>
           </div>
         </div>
 
-        <!-- Módulo 8: Assinatura -->
+        <!-- Módulo 7: Assinatura -->
         <div onclick="mudarAba('assinatura')" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-11 w-11 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
-              <h2 class="font-semibold text-sm truncate">Assinatura & PIX</h2>
+              <h2 class="font-semibold text-sm truncate" data-i18n="menu_sub">Assinatura & PIX</h2>
               <span id="badge-preco-menu" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">R$ 39,90</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">Renove o seu plano mensal</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_sub_sub">Renove o seu plano mensal</p>
           </div>
         </div>
 
@@ -354,7 +321,7 @@
       </div>
     </aside>
 
-    <!-- ÁREA CENTRAL FULLSCREEN -->
+    <!-- ÁREA CENTRAL -->
     <main id="painel-main" class="hidden md:flex flex-1 flex-col bg-wa-bgLight dark:bg-wa-bgDark relative overflow-hidden wa-bg-pattern-light dark:wa-bg-pattern-dark">
       
       <header class="h-[68px] px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
@@ -363,11 +330,11 @@
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
           <div id="header-avatar" class="h-10 w-10 rounded-full bg-white dark:bg-neutral-700 shadow-sm flex items-center justify-center text-wa-green">
-            <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
           </div>
           <div>
-            <h2 id="header-title" class="font-bold text-sm text-neutral-900 dark:text-white">Central de Pedidos (Kanban)</h2>
-            <p id="header-subtitle" class="text-xs text-neutral-500 hidden sm:block">Acompanhe as etapas de preparo, entrega e impressão</p>
+            <h2 id="header-title" class="font-bold text-sm text-neutral-900 dark:text-white">Agenda de Atendimentos & Orçamentos</h2>
+            <p id="header-subtitle" class="text-xs text-neutral-500 hidden sm:block">Horários marcados pela IA no WhatsApp e lançamentos manuais</p>
           </div>
         </div>
         <div class="flex items-center space-x-2">
@@ -375,107 +342,45 @@
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Desconectar</span>
           </button>
           <span class="hidden sm:flex text-[11px] px-2.5 py-1 rounded-full bg-wa-green/10 text-wa-greenDark dark:text-wa-green font-semibold items-center gap-1">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Isolamento Seguro
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Multi-Tenant Isolado
           </span>
         </div>
       </header>
 
       <div class="flex-1 overflow-y-auto p-4 md:p-6">
-        <div class="w-full">
+        <div class="w-full max-w-5xl mx-auto">
 
           <!-- ========================================== -->
-          <!-- ABA 1: KANBAN DELIVERY & COZINHA -->
+          <!-- ABA 1: CENTRAL DE AGENDAMENTOS & ORÇAMENTOS -->
           <!-- ========================================== -->
-          <section id="aba-pedidos" class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow-md border border-wa-borderLight dark:border-wa-borderDark">
-              <div class="flex items-center gap-3">
-                <button onclick="carregarPedidosKanban()" class="p-2 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition" title="Atualizar Pedidos">
-                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                </button>
-                <p class="text-xs text-neutral-500">Arraste os cards entre as colunas para atualizar as etapas.</p>
+          <section id="aba-agenda" class="space-y-5">
+            <!-- Resumo Rápido do Dia -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Confirmados Hoje</p>
+                  <h4 id="ag-kpi-confirmados" class="text-2xl font-extrabold text-wa-green mt-0.5">0</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-wa-green/10 text-wa-green flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="abrirModalSimuladorFrete()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                  <i data-lucide="map-pin" class="w-4 h-4"></i> Simular Frete / Rota
-                </button>
-                <button onclick="abrirModalPedidoManual()" class="px-4 py-2 rounded-xl bg-wa-green hover:bg-wa-greenDark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Novo Pedido Manual
-                </button>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Concluídos Hoje</p>
+                  <h4 id="ag-kpi-concluidos" class="text-2xl font-extrabold text-blue-500 mt-0.5">0</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+              </div>
+              <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase text-neutral-500">Previsão Hoje</p>
+                  <h4 id="ag-kpi-previsao" class="text-2xl font-extrabold text-emerald-500 mt-0.5">R$ 0,00</h4>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
               </div>
             </div>
 
-            <!-- Kanban Board -->
-            <div class="flex gap-4 overflow-x-auto pb-4 min-h-[calc(100vh-230px)] select-none">
-              
-              <!-- Coluna 1 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-amber-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
-                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'aguardando_precificacao')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-amber-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="calculator" class="w-4 h-4"></i> 1. Precificação
-                  </span>
-                  <span id="badge-count-precificacao" class="bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-aguardando_precificacao" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
-              </div>
-
-              <!-- Coluna 2 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-blue-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
-                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'aguardando_pagamento')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-blue-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="qr-code" class="w-4 h-4"></i> 2. Aguardando PIX
-                  </span>
-                  <span id="badge-count-pagamento" class="bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-aguardando_pagamento" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
-              </div>
-
-              <!-- Coluna 3 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-purple-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
-                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'em_separacao')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-purple-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="flame" class="w-4 h-4"></i> 3. Na Cozinha / Separação
-                  </span>
-                  <span id="badge-count-separacao" class="bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-em_separacao" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
-              </div>
-
-              <!-- Coluna 4 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-cyan-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
-                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'saiu_entrega')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-cyan-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-cyan-600 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="bike" class="w-4 h-4"></i> 4. Saiu para Entrega
-                  </span>
-                  <span id="badge-count-entrega" class="bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-saiu_entrega" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
-              </div>
-
-              <!-- Coluna 5 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-emerald-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
-                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'concluido')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-emerald-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="check-check" class="w-4 h-4"></i> 5. Concluídos
-                  </span>
-                  <span id="badge-count-concluido" class="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-concluido" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
-              </div>
-
-            </div>
-          </section>
-
-
-          <!-- ========================================== -->
-          <!-- ABA 2: CENTRAL DE AGENDAMENTOS -->
-          <!-- ========================================== -->
-          <section id="aba-agenda" class="hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <!-- Barra de Filtros e Ação -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
               <div class="flex flex-wrap gap-2">
                 <button onclick="filtrarAgenda('hoje')" id="ag-btn-hoje" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition">Hoje</button>
                 <button onclick="filtrarAgenda('proximos')" id="ag-btn-proximos" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Próximos</button>
@@ -484,8 +389,8 @@
               </div>
               <div class="flex gap-2">
                 <button onclick="carregarAgenda()" class="p-2.5 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition" title="Atualizar"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
-                <button onclick="document.getElementById('modal-novo-agendamento').classList.remove('hidden')" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
-                  <i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento
+                <button onclick="abrirModalNovoAgendamento()" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento / Visita
                 </button>
               </div>
             </div>
@@ -495,13 +400,13 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 3: PAINEL FINANCEIRO + GRÁFICOS -->
+          <!-- ABA 2: PAINEL FINANCEIRO + GRÁFICOS -->
           <!-- ========================================== -->
           <section id="aba-financeiro" class="hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
               <div class="flex flex-wrap gap-2">
                 <button onclick="mudarPeriodoFinanceiro('dia')" id="fin-btn-dia" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Hoje</button>
-                <button onclick="mudarPeriodoFinanceiro('semana')" id="fin-btn-semana" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Semana</button>
+                <button onclick="mudarPeriodoFinanceiro('semana')" id="fin-btn-semana" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">7 Dias</button>
                 <button onclick="mudarPeriodoFinanceiro('mes')" id="fin-btn-mes" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition">Este Mês</button>
                 <button onclick="mudarPeriodoFinanceiro('ano')" id="fin-btn-ano" class="px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition">Este Ano</button>
               </div>
@@ -547,24 +452,24 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 4: CARDÁPIO, PREÇOS & FALTAS -->
+          <!-- ABA 3: SERVIÇOS, DURAÇÃO, AVISOS & PIX -->
           <!-- ========================================== -->
           <section id="aba-servicos" class="hidden w-full max-w-4xl mx-auto space-y-6">
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-4">
               <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
                 <label class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase flex items-center gap-1.5">
-                  <i data-lucide="alert-triangle" class="w-4 h-4"></i> Avisos de Hoje / Ingredientes em Falta
+                  <i data-lucide="alert-triangle" class="w-4 h-4"></i> Avisos Urgentes de Hoje / Agenda Bloqueada
                 </label>
-                <textarea id="obs-dia" rows="2" placeholder="Ex: Hoje estamos sem catupiry e sem Coca 2L." class="w-full bg-white dark:bg-wa-sidebarDark p-3 rounded-lg border border-amber-500/30 text-xs focus:outline-none focus:border-amber-500"></textarea>
+                <textarea id="obs-dia" rows="2" placeholder="Ex: Hoje não atendemos à tarde (somente manhã). Orçamentos gratuitos apenas dentro da cidade." class="w-full bg-white dark:bg-wa-sidebarDark p-3 rounded-lg border border-amber-500/30 text-xs focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
               <div class="flex flex-col sm:flex-row gap-3 items-end">
                 <div class="flex-1 w-full">
-                  <label class="text-xs font-semibold text-neutral-500 uppercase">Chave PIX / Pagamento:</label>
+                  <label class="text-xs font-semibold text-neutral-500 uppercase">Sua Chave PIX (para enviar aos clientes):</label>
                   <input type="text" id="pix-chave" placeholder="Ex: 13999999999 ou seu@email.com" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
                 </div>
                 <button onclick="salvarTudoNoBanco('btn-salvar-precos')" id="btn-salvar-precos" class="w-full sm:w-auto bg-wa-green hover:bg-wa-greenDark text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
-                  <i data-lucide="save" class="w-4 h-4"></i> Salvar Tudo
+                  <i data-lucide="save" class="w-4 h-4"></i> Salvar Tudo na IA
                 </button>
               </div>
             </div>
@@ -572,15 +477,15 @@
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 class="text-lg font-bold">Itens do Cardápio & Preços</h3>
-                  <p class="text-xs text-neutral-500">Ligue e desligue o que está disponível em tempo real.</p>
+                  <h3 class="text-lg font-bold">Serviços, Visitas de Orçamento & Preços</h3>
+                  <p class="text-xs text-neutral-500">Defina preço e duração (em minutos) para a IA nunca encavalar horários.</p>
                 </div>
                 <div class="flex gap-2">
                   <button onclick="carregarItensModelo()" class="px-3.5 py-2 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark text-xs font-semibold transition">
-                    ✨ Exemplo do Nicho
+                    ✨ Carregar do Nicho
                   </button>
                   <button onclick="abrirModalItemCatalogo()" class="bg-wa-green hover:bg-wa-greenDark text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Adicionar Item
+                    <i data-lucide="plus" class="w-4 h-4"></i> Adicionar Serviço
                   </button>
                 </div>
               </div>
@@ -591,7 +496,7 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 5: CONEXÃO WHATSAPP -->
+          <!-- ABA 4: CONEXÃO WHATSAPP -->
           <!-- ========================================== -->
           <section id="aba-conexao" class="hidden w-full flex flex-col items-center justify-center space-y-6">
             <div id="painel-qrcode-geral" class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-6 text-center">
@@ -628,7 +533,7 @@
                 <p class="text-sm text-wa-green font-semibold mt-1">● WhatsApp Ativo e Integrado à IA</p>
               </div>
               <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
-                <button onclick="mudarAba('pedidos')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Ver Pedidos Kanban →</button>
+                <button onclick="mudarAba('agenda')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Ver Agenda ao Vivo →</button>
                 <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">Desconectar & Excluir</button>
               </div>
             </div>
@@ -636,13 +541,13 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 6: PERSONALIDADE, NICHO & LOGO -->
+          <!-- ABA 5: PERSONALIDADE, 30 NICHOS & LOGO -->
           <!-- ========================================== -->
           <section id="aba-agente" class="hidden w-full max-w-3xl mx-auto space-y-6">
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5">
               <div>
-                <h3 class="text-xl font-bold">Personalidade, Logotipo e Regras</h3>
-                <p class="text-xs text-neutral-500">Defina o tom de voz e comportamento do robô.</p>
+                <h3 class="text-xl font-bold">Personalidade, Nicho de Serviço e Regras</h3>
+                <p class="text-xs text-neutral-500">Carregue um dos 30 roteiros prontos e personalize seus horários e região de atendimento.</p>
               </div>
 
               <!-- Upload Logo -->
@@ -663,21 +568,13 @@
               </div>
 
               <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 space-y-2">
-                <label class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Ramo / Nicho do Negócio:</label>
+                <label class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Ramo / Profissão (30 Modelos com Prompt + Serviços):</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <select id="ai-nicho" class="flex-1 bg-white dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green">
-                    <option value="Pizzaria / Hamburgueria / Delivery">🍕 Pizzaria / Hamburgueria / Delivery</option>
-                    <option value="Adega / Bebidas / Conveniência">🍺 Adega / Bebidas / Conveniência</option>
-                    <option value="Barbearia / Salão Masculino">💈 Barbearia / Salão Masculino</option>
-                    <option value="Salão de Beleza / Manicure / Estética">💅 Salão de Beleza / Manicure / Estética</option>
-                    <option value="Clínica / Dentista / Saúde">🩺 Clínica / Dentista / Saúde</option>
-                    <option value="Pet Shop / Banho & Tosa">🐾 Pet Shop / Banho & Tosa</option>
-                    <option value="Oficina / Estética Automotiva">🚗 Oficina / Estética Automotiva</option>
-                    <option value="Advocacia / Serviços">💼 Advocacia / Prestação de Serviços</option>
-                    <option value="Loja de Roupas / Comércio">🛍️ Loja de Roupas / Comércio / Varejo</option>
+                    <!-- Populado via JS -->
                   </select>
                   <button onclick="aplicarModeloNicho(true)" type="button" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition whitespace-nowrap shadow-sm">
-                    ✨ Carregar Modelo Pronto
+                    ✨ Aplicar Modelo Pronto
                   </button>
                 </div>
               </div>
@@ -704,13 +601,14 @@
                     <option value="pt-BR-AntonioNeural">🇧🇷 Antonio (Masc)</option>
                     <option value="en-US-JennyNeural">🇺🇸 Jenny (EN Fem)</option>
                     <option value="en-US-GuyNeural">🇺🇸 Guy (EN Masc)</option>
+                    <option value="es-ES-ElviraNeural">🇪🇸 Elvira (ES Fem)</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label class="text-xs font-semibold text-neutral-500 uppercase">Regras de Atendimento, Endereço e Horários:</label>
-                <textarea id="ai-prompt" rows="7" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></textarea>
+                <label class="text-xs font-semibold text-neutral-500 uppercase">Regras de Atendimento, Região, Endereço e Horários:</label>
+                <textarea id="ai-prompt" rows="8" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></textarea>
               </div>
               <button onclick="salvarTudoNoBanco('btn-salvar-ia')" id="btn-salvar-ia" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-semibold transition shadow-md flex items-center justify-center gap-2">
                 <i data-lucide="save" class="w-4 h-4"></i> Salvar Personalidade & Regras
@@ -720,26 +618,26 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 7: SIMULADOR AO VIVO -->
+          <!-- ABA 6: SIMULADOR AO VIVO -->
           <!-- ========================================== -->
           <section id="aba-simulador" class="hidden w-full max-w-3xl mx-auto flex-1 flex flex-col space-y-4">
             <div class="flex-1 bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark flex flex-col">
               <div class="flex items-center justify-between pb-3 border-b border-wa-borderLight dark:border-wa-borderDark">
                 <div>
                   <h3 class="font-bold text-sm">Simulador com IA Real</h3>
-                  <p id="simulador-status" class="text-[11px] text-wa-green">Online • Lendo suas configurações</p>
+                  <p id="simulador-status" class="text-[11px] text-wa-green">Online • Conectado à sua Agenda real</p>
                 </div>
                 <button onclick="limparChatSimulador()" class="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition">Limpar chat</button>
               </div>
               <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-[350px] max-h-[500px] select-text">
                 <div class="flex items-start gap-2">
                   <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] shadow-sm">
-                    Olá! Sou a sua IA conectada ao banco de dados. Faça um pedido ou pergunte horários para testar!
+                    Olá! Sou a sua IA conectada à sua agenda e tabela de serviços. Tente agendar um serviço ou pedir um orçamento para testar!
                   </div>
                 </div>
               </div>
               <form onsubmit="enviarSimulacao(event)" class="pt-3 border-t border-wa-borderLight dark:border-wa-borderDark flex gap-2">
-                <input type="text" id="simulador-input" placeholder="Digite como se fosse um cliente..." class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-xl text-xs border border-wa-borderLight dark:border-wa-borderDark focus:outline-none focus:border-wa-green">
+                <input type="text" id="simulador-input" placeholder="Ex: Quero agendar um horário amanhã às 14h..." class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-xl text-xs border border-wa-borderLight dark:border-wa-borderDark focus:outline-none focus:border-wa-green">
                 <button type="submit" id="btn-enviar-sim" class="bg-wa-green text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-wa-greenDark transition">Enviar</button>
               </form>
             </div>
@@ -747,7 +645,7 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 8: ASSINATURA & PIX (39,90 -> 89,90) -->
+          <!-- ABA 7: ASSINATURA & PIX (39,90 -> 89,90) -->
           <!-- ========================================== -->
           <section id="aba-assinatura" class="hidden w-full max-w-xl mx-auto flex-1 flex flex-col justify-center">
             <div class="bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-6">
@@ -788,157 +686,12 @@
 
 
   <!-- ========================================================= -->
-  <!-- MODAL: ALERTA NOVO PEDIDO (ALARME SONORO) -->
+  <!-- MODAL ITEM DE SERVIÇO / ORÇAMENTO -->
   <!-- ========================================================= -->
-  <div id="modal-novo-pedido-alert" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 w-full max-w-md rounded-2xl shadow-2xl p-6 text-center space-y-4">
-      <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center mx-auto border border-red-500/40">
-        <i data-lucide="bell-ring" class="w-8 h-8 animate-bounce"></i>
-      </div>
-      <div>
-        <h3 class="font-extrabold text-xl text-neutral-900 dark:text-white">🚨 NOVO PEDIDO RECEBIDO!</h3>
-        <p class="text-xs text-neutral-500 mt-1" id="new-order-alert-client">O cliente acabou de enviar um pedido no WhatsApp!</p>
-      </div>
-      <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark text-left text-xs font-mono text-amber-600 dark:text-amber-400 max-h-36 overflow-y-auto whitespace-pre-line shadow-inner" id="new-order-alert-items"></div>
-      <div class="flex gap-3 pt-2">
-        <button onclick="stopIncomingOrderAlarm()" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark text-neutral-600 dark:text-neutral-300 font-bold py-2.5 rounded-xl text-xs transition">
-          Silenciar
-        </button>
-        <button onclick="stopIncomingOrderAlarm(); mudarAba('pedidos');" class="flex-1 bg-wa-green hover:bg-wa-greenDark text-white font-bold py-2.5 rounded-xl text-xs transition shadow-md flex items-center justify-center gap-1.5">
-          <i data-lucide="calculator" class="w-4 h-4"></i> Ver & Precificar
-        </button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- MODAL: PRECIFICAÇÃO & FRETE DO PEDIDO -->
-  <!-- ========================================================= -->
-  <div id="modal-precificar-pedido" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
-        <h3 class="font-bold text-base">Definir Orçamento & Gerar Pagamento</h3>
-        <button onclick="fecharModalPrecificar()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      
-      <input type="hidden" id="precificar-order-id">
-      
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-neutral-500 uppercase mb-1">Cliente / Solicitado:</label>
-          <input type="text" id="precificar-cliente-nome" readonly class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
-        </div>
-        <div>
-          <label class="block font-semibold text-neutral-500 uppercase mb-1">Itens do Pedido (IA WhatsApp):</label>
-          <textarea id="precificar-itens-raw" rows="3" readonly class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono text-amber-600 dark:text-amber-400"></textarea>
-        </div>
-        
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-neutral-500 uppercase mb-1">Subtotal Itens (R$):</label>
-            <input type="number" step="0.01" id="precificar-subtotal" onkeyup="atualizarTotalPrecificar()" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
-          </div>
-          <div>
-            <label class="block font-semibold text-neutral-500 uppercase mb-1">Taxa de Entrega / Frete (R$):</label>
-            <input type="number" step="0.01" id="precificar-frete" onkeyup="atualizarTotalPrecificar()" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
-          </div>
-        </div>
-
-        <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-xl border border-wa-borderLight dark:border-wa-borderDark text-center">
-          <span class="text-neutral-500 block">Total Geral:</span>
-          <span id="precificar-total-geral" class="text-2xl font-black text-emerald-500 font-mono">R$ 0,00</span>
-        </div>
-      </div>
-
-      <div class="flex gap-2 justify-end pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
-        <button onclick="fecharModalPrecificar()" class="px-4 py-2 rounded-xl text-neutral-500 text-xs font-semibold">Cancelar</button>
-        <button onclick="salvarPrecificacaoPedido()" id="btn-confirmar-precificacao" class="bg-wa-green hover:bg-wa-greenDark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5">
-          <i data-lucide="check" class="w-4 h-4"></i> Salvar e Cobrar Cliente
-        </button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- MODAL: NOVO PEDIDO MANUAL DELIVERY -->
-  <!-- ========================================================= -->
-  <div id="modal-pedido-manual" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
-        <h3 class="font-bold text-base">Novo Pedido Manual Delivery / Balcão</h3>
-        <button onclick="document.getElementById('modal-pedido-manual').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="salvarPedidoManual(event)" class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="pman-nome" required placeholder="Nome do Cliente" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-          <input type="tel" id="pman-whats" required placeholder="WhatsApp (com DDD)" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-        </div>
-        <input type="text" id="pman-endereco" placeholder="Endereço de Entrega (ou 'Balcão')" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-        <textarea id="pman-itens" rows="3" required placeholder="Itens do Pedido (Ex: 1x Pizza Calabresa G, 1x Coca-Cola 2L)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono"></textarea>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-semibold text-neutral-500">Subtotal Itens (R$):</label>
-            <input type="number" step="0.01" id="pman-subtotal" required placeholder="0.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
-          </div>
-          <div>
-            <label class="font-semibold text-neutral-500">Taxa Entrega (R$):</label>
-            <input type="number" step="0.01" id="pman-frete" value="0.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
-          </div>
-        </div>
-        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Criar Pedido no Kanban</button>
-      </form>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- MODAL: SIMULADOR DE FRETE E ROTA (OSRM / NOMINATIM) -->
-  <!-- ========================================================= -->
-  <div id="modal-simulador-frete" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
-        <h3 class="font-bold text-base flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-blue-500"></i> Rota & Frete Inteligente</h3>
-        <button onclick="document.getElementById('modal-simulador-frete').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="font-semibold text-neutral-500">Origem (Sua Loja):</label>
-          <input type="text" id="rota-origem" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark" placeholder="Av. Monteiro Lobato, 1000 - Centro">
-        </div>
-        <div>
-          <label class="font-semibold text-neutral-500">Destino (Cliente):</label>
-          <input type="text" id="rota-destino" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark" placeholder="Rua das Flores, 250">
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-semibold text-neutral-500">Taxa Saída Fixa (R$):</label>
-            <input type="number" id="rota-taxa-fixa" value="5.00" step="0.50" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-          </div>
-          <div>
-            <label class="font-semibold text-neutral-500">Custo por KM (R$):</label>
-            <input type="number" id="rota-custo-km" value="2.50" step="0.10" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-          </div>
-        </div>
-        <button onclick="calcularRotaOsrm()" id="btn-calcular-rota" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5">
-          <i data-lucide="navigation" class="w-4 h-4"></i> Calcular Distância & Frete
-        </button>
-
-        <div id="resultado-rota" class="hidden p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1 text-center">
-          <p class="text-neutral-400">Distância: <b id="res-distancia" class="text-neutral-200">0 KM</b> • Tempo: <b id="res-tempo" class="text-neutral-200">0 min</b></p>
-          <h4 id="res-valor-frete" class="text-2xl font-extrabold text-emerald-500">R$ 0,00</h4>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- MODAL ITEM DO CARDÁPIO -->
   <div id="modal-item-catalogo" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Item do Cardápio / Preço</h3>
+        <h3 class="font-bold text-base">Serviço / Visita de Orçamento</h3>
         <button onclick="document.getElementById('modal-item-catalogo').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="salvarItemCatalogo(event)" class="space-y-3 text-xs">
@@ -946,32 +699,37 @@
         <div>
           <label class="font-semibold text-neutral-500 uppercase">Categoria:</label>
           <select id="cat-item-cat" onchange="toggleCatCustom(this.value)" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-            <option value="Pratos / Salgados">🍕 Pratos / Salgados</option>
-            <option value="Doces / Sobremesas">🍰 Doces / Sobremesas</option>
-            <option value="Bebidas">🥤 Bebidas</option>
-            <option value="Combos / Adicionais">🎁 Combos / Adicionais</option>
-            <option value="Serviços">✂️ Serviços</option>
+            <option value="Atendimentos & Execução">🛠️ Atendimentos & Execução</option>
+            <option value="Orçamentos & Visitas">📋 Orçamentos & Visitas</option>
+            <option value="Consultas & Avaliações">🩺 Consultas & Avaliações</option>
+            <option value="Pacotes & Mensalidades">🎁 Pacotes & Mensalidades</option>
             <option value="__custom__">✏️ Outra categoria...</option>
           </select>
           <input type="text" id="cat-item-cat-custom" placeholder="Nome da categoria" class="hidden w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         </div>
         <div>
-          <label class="font-semibold text-neutral-500 uppercase">Nome do Item / Serviço:</label>
-          <input type="text" id="cat-item-nome" required placeholder="Pizza Calabresa G" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          <label class="font-semibold text-neutral-500 uppercase">Nome do Serviço / Orçamento:</label>
+          <input type="text" id="cat-item-nome" required placeholder="Ex: Visita Técnica para Orçamento / Corte Degradê" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-neutral-500 uppercase">Valor (0 = Grátis/A Combinar):</label>
+            <input type="number" step="0.01" id="cat-item-preco" required placeholder="50.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+          <div>
+            <label class="font-semibold text-neutral-500 uppercase">Duração (Minutos):</label>
+            <input type="number" step="5" min="10" max="480" id="cat-item-duracao" value="30" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
         </div>
         <div>
-          <label class="font-semibold text-neutral-500 uppercase">Preço:</label>
-          <input type="number" step="0.01" id="cat-item-preco" required placeholder="45.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-        </div>
-        <div>
-          <label class="font-semibold text-neutral-500 uppercase">Ingredientes / Descrição:</label>
-          <textarea id="cat-item-desc" rows="2" placeholder="Mussarela, calabresa e cebola" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark"></textarea>
+          <label class="font-semibold text-neutral-500 uppercase">O que está incluso / Detalhes para a IA:</label>
+          <textarea id="cat-item-desc" rows="2" placeholder="Ex: Inclui avaliação completa no local e orçamento por escrito" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark"></textarea>
         </div>
         <label class="flex items-center gap-2 pt-1 cursor-pointer">
           <input type="checkbox" id="cat-item-ativo" checked class="w-4 h-4 accent-wa-green">
-          <span class="font-semibold">Disponível para venda hoje</span>
+          <span class="font-semibold">Disponível para agendamento</span>
         </label>
-        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Salvar Item</button>
+        <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Salvar Serviço</button>
       </form>
     </div>
   </div>
@@ -980,14 +738,29 @@
   <div id="modal-novo-agendamento" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Novo Agendamento Manual</h3>
+        <h3 class="font-bold text-base">Novo Agendamento / Visita</h3>
         <button onclick="document.getElementById('modal-novo-agendamento').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="salvarNovoAgendamento(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-neutral-500 uppercase">Puxar do Catálogo (opcional):</label>
+          <select id="ag-form-preset" onchange="preencherServicoDoCatalogo(this.value)" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+            <option value="">-- Digitar manualmente --</option>
+          </select>
+        </div>
         <input type="text" id="ag-form-nome" required placeholder="Nome do Cliente" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         <input type="tel" id="ag-form-whats" placeholder="WhatsApp (com DDD)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-        <input type="text" id="ag-form-servico" required placeholder="Serviço" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-        <input type="number" step="0.01" id="ag-form-valor" required placeholder="Valor (Ex: 50.00)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <input type="text" id="ag-form-servico" required placeholder="Serviço ou Visita Técnica (Ex: Orçamento Encanamento)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">Valor (R$):</label>
+            <input type="number" step="0.01" id="ag-form-valor" required placeholder="0.00" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold text-neutral-500 uppercase">Duração (min):</label>
+            <input type="number" step="5" min="10" id="ag-form-duracao" value="30" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <input type="date" id="ag-form-data" required class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
           <input type="time" id="ag-form-hora" required class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
@@ -1008,16 +781,17 @@
         <input type="hidden" id="conc-ag-id">
         <p id="conc-ag-resumo" class="text-neutral-500"></p>
         <div>
-          <label class="font-semibold text-neutral-500 uppercase">Valor Cobrado:</label>
+          <label class="font-semibold text-neutral-500 uppercase">Valor Final Recebido (R$):</label>
           <input type="number" step="0.01" id="conc-ag-valor" required class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm font-bold text-emerald-500">
         </div>
         <div>
-          <label class="font-semibold text-neutral-500 uppercase">Pagamento:</label>
+          <label class="font-semibold text-neutral-500 uppercase">Forma de Pagamento:</label>
           <select id="conc-ag-pagamento" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
             <option value="PIX">PIX</option>
             <option value="Dinheiro">Dinheiro</option>
             <option value="Cartão Débito">Cartão Débito</option>
             <option value="Cartão Crédito">Cartão Crédito</option>
+            <option value="Transferência / Boleto">Transferência / Boleto</option>
           </select>
         </div>
         <button type="submit" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3 rounded-xl font-bold transition">Confirmar Recebimento ✓</button>
@@ -1035,9 +809,9 @@
       <form onsubmit="salvarMovimentacaoFinanceira(event)" class="space-y-3 text-xs">
         <select id="fin-form-tipo" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-semibold">
           <option value="entrada">🟢 Entrada / Receita</option>
-          <option value="saida">🔴 Saída / Despesa</option>
+          <option value="saida">🔴 Saída / Despesa (Material, Aluguel, Combustível)</option>
         </select>
-        <input type="text" id="fin-form-desc" required placeholder="Descrição (Ex: Conta de Luz)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+        <input type="text" id="fin-form-desc" required placeholder="Descrição (Ex: Compra de material / Conta de Luz)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="fin-form-cat" placeholder="Categoria" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
           <input type="number" step="0.01" id="fin-form-valor" required placeholder="Valor" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
@@ -1056,8 +830,6 @@
     </div>
   </div>
 
-  <div id="print-receipt-section" class="hidden"></div>
-
   <!-- ========================================================= -->
   <!-- SCRIPTS -->
   <!-- ========================================================= -->
@@ -1069,10 +841,6 @@
     const N8N_WEBHOOK_PIX = "https://n8n.studiotesta.com.br/webhook/gerar-pix-testazap";
     const GOOGLE_CLIENT_ID = "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com";
 
-    const ORDER_ALARM_URL = "https://raw.githubusercontent.com/studiotestabr/sitefacil/refs/heads/main/batatabeach/freesound_community-simple-ringtone-84595.mp3";
-    let orderAlarmAudio = new Audio(ORDER_ALARM_URL);
-    orderAlarmAudio.loop = true;
-
     let langUi = localStorage.getItem('testazap_lang') || 'pt-BR';
     let modoAuthAtual = 'login';
     let usuarioLogado = null;
@@ -1080,11 +848,9 @@
     let intervalPolling = null;
     let planoExpirado = false;
 
-    let pedidosCache = [];
-    let knownOrderIds = new Set();
-    let initialOrdersLoaded = false;
-
     let agendaCache = [];
+    let knownAgendaIds = new Set();
+    let initialAgendaLoaded = false;
     let filtroAgendaAtual = 'hoje';
 
     let financeiroCache = [];
@@ -1095,6 +861,472 @@
     let catalogoCache = [];
     let catFiltroAtual = 'Todos';
 
+    // =========================================================
+    // DICIONÁRIO MULTI-IDIOMAS (PT / EN / ES)
+    // =========================================================
+    const I18N = {
+      'pt-BR': {
+        brand_sub: 'Serviços, Agenda & IA', auth_title: 'Acesse sua Conta', auth_sub: 'Agendamentos, Orçamentos, WhatsApp IA e Caixa',
+        or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta',
+        lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel',
+        comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha sua área de atuação e nós já configuramos o roteiro da IA e a tabela inicial de serviços/orçamentos.',
+        comp_company: 'Nome do seu Negócio / Profissional:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:',
+        comp_niche: 'Qual é o seu Ramo / Serviço?', comp_btn: 'Começar 3 Dias Grátis Agora →',
+        btn_subscribe: 'Assinar', tab_agenda: 'Agenda', tab_finance: 'Caixa', tab_services: 'Serviços',
+        menu_agenda: 'Agenda & Orçamentos', menu_agenda_sub: 'Consultas, visitas técnicas e horários',
+        menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Receitas, despesas e extrato',
+        menu_services: 'Serviços, Duração & PIX', menu_services_sub: 'Valores, tempo de execução e avisos',
+        menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Pareamento via QR Code seguro',
+        menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma',
+        menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Teste a agenda da IA antes dos clientes',
+        menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal'
+      },
+      'en-US': {
+        brand_sub: 'Services, Booking & AI', auth_title: 'Sign In to Your Account', auth_sub: 'Bookings, Quotes, WhatsApp AI & Cashflow',
+        or_email: 'or use your email', btn_login: 'Sign In', btn_register: 'Create Account',
+        lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Dashboard',
+        comp_title: 'Start Your 3-Day Free Trial!', comp_sub: 'Select your service industry and we will configure your AI scripts and service catalog automatically.',
+        comp_company: 'Business / Professional Name:', comp_whatsapp: 'Your WhatsApp / Phone Number:',
+        comp_niche: 'What is your Industry / Service?', comp_btn: 'Start 3-Day Free Trial Now →',
+        btn_subscribe: 'Upgrade', tab_agenda: 'Schedule', tab_finance: 'Cashflow', tab_services: 'Services',
+        menu_agenda: 'Bookings & Quotes', menu_agenda_sub: 'Appointments, visits and time slots',
+        menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Income, expenses and statements',
+        menu_services: 'Services, Duration & PIX', menu_services_sub: 'Pricing, durations and daily alerts',
+        menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Secure QR Code pairing',
+        menu_ai: 'AI Persona, Niche & Voice', menu_ai_sub: 'Instructions, voice, hours and language',
+        menu_sim: 'Live AI Simulator', menu_sim_sub: 'Test booking AI before going live',
+        menu_sub: 'Subscription & Billing', menu_sub_sub: 'Renew your monthly plan'
+      },
+      'es-ES': {
+        brand_sub: 'Servicios, Citas e IA', auth_title: 'Accede a tu Cuenta', auth_sub: 'Citas, Presupuestos, WhatsApp IA y Caja',
+        or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta',
+        lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel',
+        comp_title: '¡Activa tus 3 Días Gratis!', comp_sub: 'Elige tu rubro y configuramos el guion de la IA y tu catálogo inicial de servicios/presupuestos.',
+        comp_company: 'Nombre de tu Negocio / Profesional:', comp_whatsapp: 'Tu WhatsApp / Teléfono:',
+        comp_niche: '¿Cuál es tu Rubro / Servicio?', comp_btn: 'Empezar 3 Días Gratis Ahora →',
+        btn_subscribe: 'Suscribir', tab_agenda: 'Agenda', tab_finance: 'Caja', tab_services: 'Servicios',
+        menu_agenda: 'Agenda y Presupuestos', menu_agenda_sub: 'Citas, visitas técnicas y horarios',
+        menu_finance: 'Panel Financiero y Caja', menu_finance_sub: 'Ingresos, gastos y extracto',
+        menu_services: 'Servicios, Duración y Pago', menu_services_sub: 'Precios, tiempos y avisos del día',
+        menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Vinculación segura por QR',
+        menu_ai: 'Personalidad, Rubro y Voz', menu_ai_sub: 'Instrucciones, voz, horarios e idioma',
+        menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba la IA antes que tus clientes',
+        menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual'
+      }
+    };
+
+    function mudarIdiomaUi(novoIdioma) {
+      langUi = novoIdioma || 'pt-BR';
+      localStorage.setItem('testazap_lang', langUi);
+      const selAuth = document.getElementById('select-lang-auth');
+      const selPainel = document.getElementById('select-lang-painel');
+      if (selAuth) selAuth.value = langUi;
+      if (selPainel) selPainel.value = langUi;
+
+      const dict = I18N[langUi] || I18N['pt-BR'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.innerText = dict[k];
+      });
+    }
+
+    // =========================================================
+    // BIBLIOTECA COMPLETA: 30 NICHOS DE PRESTAÇÃO DE SERVIÇOS
+    // =========================================================
+    const NICHOS_BIBLIOTECA = [
+      // GRUPO 1: BELEZA & CUIDADOS PESSOAIS
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Barbearia / Salão Masculino",
+        label: "💈 Barbearia / Salão Masculino",
+        ai_nome: "Carlos",
+        regras: "Atendemos de Terça a Sábado das 09h às 20h (almoço das 12h às 13h).\nSempre confirme o serviço desejado, consulte a agenda antes de fechar o horário e peça o nome completo do cliente.\nCancelamentos devem ser avisados com pelo menos 2h de antecedência.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Corte Degradê / Social", preco: 40.00, duracao: 30, desc: "Corte na máquina/tesoura + finalização", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Barba na Toalha Quente", preco: 35.00, duracao: 30, desc: "Alinhamento com navalha e pós-barba", ativo: true },
+          { id: 3, cat: "Pacotes & Mensalidades", nome: "Combo Corte + Barba", preco: 65.00, duracao: 60, desc: "Sobrancelha de brinde", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Salão de Beleza / Cabeleireiro",
+        label: "💇‍♀️ Salão de Beleza / Cabeleireiro",
+        ai_nome: "Bia",
+        regras: "Atendemos de Terça a Sábado das 09h às 19h.\nPara químicas (luzes, progressiva, coloração), recomende primeiro uma Avaliação de Mechas gratuita antes de agendar o procedimento longo.\nConsulte a agenda e informe o tempo estimado de cadeira.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Corte Feminino + Escova", preco: 90.00, duracao: 60, desc: "Lavagem, corte e escova modelada", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Hidratação Profunda + Escova", preco: 80.00, duracao: 45, desc: "Reconstrução capilar", ativo: true },
+          { id: 3, cat: "Consultas & Avaliações", nome: "Teste de Mecha / Avaliação Química", preco: 0.00, duracao: 20, desc: "Avaliação presencial antes de luzes/progressiva", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Manicure / Nail Designer / Sobrancelhas",
+        label: "💅 Manicure / Nail Designer / Cílios & Sobrancelhas",
+        ai_nome: "Júlia",
+        regras: "Atendemos de Terça a Sábado das 09h às 19h.\nPergunte se o cliente precisa de remoção de alongamento antigo (isso adiciona tempo ao atendimento).\nTolerância de atraso: 15 minutos.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Pé e Mão Tradicional", preco: 60.00, duracao: 60, desc: "Cutilagem e esmaltação comum", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Alongamento em Gel / Fibra", preco: 160.00, duracao: 120, desc: "Aplicação completa com esmaltação em gel", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Design de Sobrancelhas com Henna", preco: 45.00, duracao: 30, desc: "Mapeamento facial + henna", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Clínica de Estética / Spa",
+        label: "✨ Clínica de Estética / Spa / Depilação",
+        ai_nome: "Clara",
+        regras: "Atendemos de Segunda a Sábado das 09h às 19h.\nSempre ofereça primeiro uma Avaliação Estética Personalizada para protocolos faciais/corporais, ou agende diretamente os serviços avulsos.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Avaliação Estética Facial/Corporal", preco: 0.00, duracao: 30, desc: "Montagem de protocolo personalizado", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza de Pele Profunda", preco: 140.00, duracao: 60, desc: "Extração, peeling ultrassônico e máscara", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Drenagem Linfática (Sessão)", preco: 110.00, duracao: 50, desc: "Corporal relaxante e redutora", ativo: true }
+        ]
+      },
+      {
+        grupo: "✂️ Beleza, Estética & Cuidados Pessoais",
+        value: "Estúdio de Tatuagem & Piercing",
+        label: "🐉 Estúdio de Tatuagem & Piercing",
+        ai_nome: "Léo",
+        regras: "Atendemos com hora marcada de Terça a Sábado das 11h às 20h.\nPara tatuagens novas, pergunte ideia, tamanho aproximado em cm e parte do corpo, e agende uma Sessão de Orçamento/Desenho ou a Sessão de Tatuagem se já tiver valor fechado.\nProibido atender menores de 18 anos sem autorização.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Orçamento e Projeto", preco: 0.00, duracao: 30, desc: "Medição, escolha de estilo e orçamento exato", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Tatuagem Fine Line / Minimalista", preco: 250.00, duracao: 60, desc: "Até 7cm em 1 cor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Aplicação de Piercing (c/ joia titânio)", preco: 120.00, duracao: 30, desc: "Perfuração estéril + joia básica", ativo: true }
+        ]
+      },
+
+      // GRUPO 2: SAÚDE, BEM-ESTAR & PET
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Odontológica / Dentista",
+        label: "🦷 Clínica Odontológica / Dentista",
+        ai_nome: "Dra. Sofia (Recepção)",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 18h30 e Sábado das 08h às 12h.\nPara dor aguda ou dente quebrado, busque o primeiro horário de Urgência.\nPara tratamentos (aparelho, implante, clareamento), agende a Consulta de Avaliação.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta de Avaliação Odontológica", preco: 100.00, duracao: 30, desc: "Exame clínico completo e plano de tratamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza Completa (Profilaxia)", preco: 180.00, duracao: 45, desc: "Remoção de tártaro e aplicação de flúor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Atendimento de Urgência / Dor", preco: 150.00, duracao: 40, desc: "Alívio imediato e curativo", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Médica / Consultório",
+        label: "🩺 Clínica Médica / Consultório / Especialidades",
+        ai_nome: "Helena",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h.\nPergunte se é Primeira Consulta ou Retorno (retorno em até 30 dias é sem custo).\nSempre peça nome completo do paciente e confirme data/horário na agenda.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Particular", preco: 250.00, duracao: 40, desc: "Atendimento completo + pedido de exames", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Retorno de Consulta (até 30 dias)", preco: 0.00, duracao: 20, desc: "Apresentação de resultados de exames", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Psicologia / Terapia / Nutrição",
+        label: "🧠 Psicologia / Terapia / Nutrição",
+        ai_nome: "Camila",
+        regras: "Atendimento Presencial e Online de Segunda a Sexta das 08h às 20h.\nPergunte a preferência do paciente (Online via vídeo ou Presencial no consultório) antes de confirmar na agenda.\nMantenha tom acolhedor, ético e sigiloso.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Sessão Individual (50 min)", preco: 160.00, duracao: 50, desc: "Presencial ou Online", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Primeira Sessão / Anamnese", preco: 160.00, duracao: 60, desc: "Avaliação inicial e plano terapêutico", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Fisioterapia / Quiropraxia / Pilates",
+        label: "🦴 Fisioterapia / Quiropraxia / Pilates",
+        ai_nome: "Rafael",
+        regras: "Atendemos de Segunda a Sexta das 07h às 20h.\nAntes de fechar pacotes, agende a Sessão de Avaliação Física/Postural ou Sessão Avulsa.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Avaliação Fisioterapêutica", preco: 120.00, duracao: 45, desc: "Diagnóstico funcional e plano de reabilitação", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Sessão de Quiropraxia / Ajuste", preco: 150.00, duracao: 40, desc: "Alinhamento de coluna e alívio de dores", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Personal Trainer / Consultoria Fitness",
+        label: "🏋️ Personal Trainer / Aulas Particulares",
+        ai_nome: "Bruno",
+        regras: "Horários disponíveis das 06h às 21h.\nOfereça uma Aula Experimental + Avaliação Física para novos alunos antes de montar a ficha mensal.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Aula Experimental + Avaliação", preco: 0.00, duracao: 60, desc: "Treino diagnóstico e metas", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Treino Personalizado (Hora/Aula)", preco: 90.00, duracao: 60, desc: "Acompanhamento presencial", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Pet Shop / Banho & Tosa",
+        label: "🐾 Pet Shop / Banho & Tosa",
+        ai_nome: "Lívia",
+        regras: "Atendemos de Terça a Sábado das 08h30 às 17h30.\nSempre pergunte o nome do pet, raça/porte (P, M, G) e se precisa de Táxi Dog.\nBanho em porte G dura em média 90 minutos.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Banho Porte Pequeno", preco: 55.00, duracao: 60, desc: "Banho, secagem, corte de unhas e limpeza de ouvido", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Banho + Tosa Higiênica (Médio)", preco: 85.00, duracao: 90, desc: "Tosa higiênica + hidratação", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Tosa Completa na Tesoura/Máquina", preco: 110.00, duracao: 120, desc: "Banho completo + tosa da raça", ativo: true }
+        ]
+      },
+      {
+        grupo: "🩺 Saúde, Bem-Estar & Pet",
+        value: "Clínica Veterinária",
+        label: "🐶 Clínica Veterinária",
+        ai_nome: "Dra. Paula (Recepção)",
+        regras: "Consultas agendadas de Segunda a Sábado das 09h às 18h.\nEm caso de emergência grave (envenenamento, atropelamento, convulsão), peça para o tutor vir imediatamente à clínica e avise a equipe.\nPara vacinas e rotinas, agende normalmente.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Veterinária Clínica", preco: 140.00, duracao: 30, desc: "Exame físico completo do pet", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Aplicação de Vacina V10 / Antirrábica", preco: 95.00, duracao: 20, desc: "Inclui carteirinha e avaliação pré-vacinal", ativo: true }
+        ]
+      },
+
+      // GRUPO 3: CORPORATIVO, JURÍDICO, AGÊNCIAS & EVENTOS
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Advocacia / Escritório Jurídico",
+        label: "⚖️ Advocacia / Escritório Jurídico",
+        ai_nome: "Dra. Beatriz (Triagem)",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h (Presencial no escritório ou Reunião Online via Google Meet).\nFaça uma triagem cordial: pergunte a área do caso (Trabalhista, Família, Cível, Previdenciário, Criminal ou Empresarial) e um breve resumo sem dar parecer jurídico definitivo.\nAgende uma Consulta / Reunião de Análise de Caso na agenda.",
+        itens: [
+          { id: 1, cat: "Consultas & Avaliações", nome: "Consulta Jurídica Inicial (Online/Presencial)", preco: 200.00, duracao: 45, desc: "Análise de documentos e estratégia processual", ativo: true },
+          { id: 2, cat: "Orçamentos & Visitas", nome: "Triagem / Reunião de Orçamento de Honorários", preco: 0.00, duracao: 30, desc: "Alinhamento inicial do caso e proposta", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Agência de Marketing Digital / Tráfego",
+        label: "🚀 Agência de Marketing Digital / Tráfego Pago",
+        ai_nome: "Lucas",
+        regras: "Atendemos empresas de Segunda a Sexta das 09h às 18h.\nQualifique o cliente perguntando: 1) Qual o segmento da empresa? 2) Já investe em anúncios hoje ou quer começar? 3) Prefere reunião online ou presencial?\nEm seguida, consulte a agenda e marque uma Reunião de Diagnóstico e Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Diagnóstico & Orçamento", preco: 0.00, duracao: 45, desc: "Análise de funil, redes sociais e proposta comercial", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Consultoria Avulsa de Tráfego Pago", preco: 350.00, duracao: 60, desc: "Auditoria de contas Meta Ads / Google Ads", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Agência de Publicidade / Design / Social Media",
+        label: "🎨 Agência de Publicidade / Design / Social Media",
+        ai_nome: "Marina",
+        regras: "Horário comercial de Segunda a Sexta das 09h às 18h.\nPara criação de identidade visual, gestão de redes, sites ou campanhas, pergunte qual é o objetivo do projeto e agende uma Reunião de Briefing e Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Briefing & Orçamento", preco: 0.00, duracao: 40, desc: "Levantamento de escopo para marca, site ou social media", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Sessão de Alinhamento / Aprovação", preco: 0.00, duracao: 30, desc: "Para clientes ativos da agência", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Contabilidade / Assessoria Empresarial",
+        label: "📊 Contabilidade / MEI / Imposto de Renda",
+        ai_nome: "Fernanda",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 17h30.\nPergunte se a demanda é Abertura de Empresa/MEI, Troca de Contador, Imposto de Renda ou Consultoria Fiscal, e agende um horário para atendimento e orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Abertura de Empresa / Orçamento", preco: 0.00, duracao: 30, desc: "Análise do melhor regime tributário", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Atendimento Declaração IRPF / MEI", preco: 150.00, duracao: 45, desc: "Conferência de documentos e envio", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Corretor de Imóveis / Imobiliária",
+        label: "🏠 Corretor de Imóveis / Imobiliária",
+        ai_nome: "Eduardo",
+        regras: "Atendemos de Segunda a Sábado das 09h às 18h.\nPergunte se o cliente procura imóvel para Compra ou Locação, bairro desejado e faixa de valor, e agende uma Visita Presencial ao imóvel ou Reunião de Captação/Avaliação.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Agendada a Imóvel", preco: 0.00, duracao: 45, desc: "Acompanhamento presencial com corretor", ativo: true },
+          { id: 2, cat: "Consultas & Avaliações", nome: "Avaliação de Imóvel para Venda/Locação", preco: 0.00, duracao: 60, desc: "Vistoria e parecer de mercado", ativo: true }
+        ]
+      },
+      {
+        grupo: "💼 Jurídico, Agências, Consultoria & Eventos",
+        value: "Fotografia / Filmagem / Eventos",
+        label: "📸 Fotografia / Filmagem / Estúdio",
+        ai_nome: "Gabi",
+        regras: "Atendemos ensaios de Segunda a Sábado das 09h às 18h.\nPara eventos (casamento, aniversário, corporativo), pegue a data do evento e agende uma Reunião de Orçamento. Para ensaios em estúdio, consulte a agenda e reserve o horário.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Reunião de Orçamento p/ Eventos", preco: 0.00, duracao: 30, desc: "Apresentação de pacotes de foto e vídeo", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Ensaio Fotográfico Profissional (1h)", preco: 350.00, duracao: 60, desc: "Em estúdio ou externa, com 20 fotos tratadas", ativo: true }
+        ]
+      },
+
+      // GRUPO 4: REFORMAS, OBRAS, MANUTENÇÃO & ASSISTÊNCIA (EXECUÇÃO + ORÇAMENTO)
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Pedreiro / Construção & Reformas",
+        label: "🧱 Pedreiro / Construção & Reformas",
+        ai_nome: "Mestre João (Atendimento)",
+        regras: "Atendemos visitas e obras de Segunda a Sexta das 08h às 17h e Sábado até 12h.\nComo valores de reforma/construção dependem de metragem e local, peça o bairro/endereço e uma descrição do serviço (pisos, reboco, parede, telhado, reforma completa) e agende uma Visita Técnica para Orçamento na agenda!",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica p/ Orçamento de Obra", preco: 0.00, duracao: 60, desc: "Medição no local e lista de materiais (grátis na região)", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Diária de Reparo Rápido / Pequena Reforma", preco: 280.00, duracao: 240, desc: "Meio período ou diária fechada conforme visita", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Encanador / Hidráulica & Caça-Vazamentos",
+        label: "🔧 Encanador / Hidráulica & Desentupimento",
+        ai_nome: "Marcos",
+        regras: "Atendemos emergências e agendamentos todos os dias das 08h às 20h.\nPergunte qual o problema (vazamento, troca de torneira/registro, caixa d'água, entupimento) e o bairro.\nPara serviços padrão, agende o Atendimento; para obras/vazamentos ocultos, agende Visita Técnica de Diagnóstico/Orçamento.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica / Orçamento Hidráulico", preco: 60.00, duracao: 45, desc: "Descontado do valor final se fechar o serviço", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Troca de Registro / Torneira / Sifão", preco: 120.00, duracao: 60, desc: "Mão de obra (peças à parte)", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Caça-Vazamento / Desentupimento", preco: 220.00, duracao: 90, desc: "Atendimento técnico especializado", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Eletricista / Instalações Elétricas",
+        label: "⚡ Eletricista Residencial & Comercial",
+        ai_nome: "Tiago",
+        regras: "Atendemos de Segunda a Sábado das 08h às 19h.\nPergunte qual é a necessidade (chuveiro, tomada, quadro de disjuntores, padrão de entrada, curto-circuito) e o endereço.\nAgende o serviço direto ou uma Visita para Orçamento de projeto elétrico.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento Elétrico / Padrão", preco: 50.00, duracao: 45, desc: "Avaliação de carga e lista de materiais (abatido no serviço)", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Instalação de Chuveiro / Ventilador de Teto", preco: 130.00, duracao: 60, desc: "Instalação segura com teste", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Troca de Disjuntor / Reparo de Curto", preco: 150.00, duracao: 60, desc: "Diagnóstico e troca no quadro", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Marceneiro / Móveis Planejados",
+        label: "🪚 Marceneiro / Móveis Planejados & Montagem",
+        ai_nome: "Roberto",
+        regras: "Atendemos de Segunda a Sexta das 08h30 às 18h.\nPara móveis planejados (cozinha, guarda-roupa, banheiro, escritório), explique que fazemos projeto sob medida e agende uma Visita de Medição e Orçamento no local.\nPara reparos ou montagem, peça foto/descrição e agende.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita de Medição & Orçamento Sob Medida", preco: 0.00, duracao: 60, desc: "Medição a laser e escolha de cores de MDF", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Manutenção de Dobradiças / Corrediças / Portas", preco: 140.00, duracao: 60, desc: "Regulagem e troca de ferragens", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Refrigeração / Ar-Condicionado",
+        label: "❄️ Ar-Condicionado / Refrigeração (Instalação e Limpeza)",
+        ai_nome: "André",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte quantos BTUs tem o aparelho e se é Split ou Janela.\nPara higienização ou carga de gás, agende direto na agenda; para instalação em ponto novo, agende Visita de Orçamento ou Instalação.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita Técnica p/ Orçamento de Instalação", preco: 0.00, duracao: 30, desc: "Verificação de ponto elétrico e tubulação", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização Completa Ar Split", preco: 180.00, duracao: 90, desc: "Limpeza com bolsa coletora e bactericida", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Instalação Split até 12.000 BTUs", preco: 550.00, duracao: 180, desc: "Até 3m de tubulação de cobre inclusos", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Pintor / Gesseiro / Drywall",
+        label: "🖌️ Pintor / Gesseiro / Drywall",
+        ai_nome: "Fábio",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPeça a metragem aproximada (ou quantidade de cômodos), tipo de imóvel (casa/apto) e bairro, e agende uma Visita para Orçamento sem compromisso.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento de Pintura / Gesso", preco: 0.00, duracao: 45, desc: "Avaliação das paredes e cálculo de tintas", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Serralheiro / Vidraceiro",
+        label: "🪟 Serralheiro / Vidraceiro / Portões & Box",
+        ai_nome: "Vitor",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h.\nPara portões, grades, box de banheiro, espelhos ou janelas sob medida, agende uma Visita de Medição Técnica e Orçamento no endereço do cliente.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita de Medição (Box / Portão / Vidros)", preco: 0.00, duracao: 45, desc: "Medição exata no local e orçamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Manutenção / Solda / Roldana de Portão", preco: 160.00, duracao: 60, desc: "Ajuste e lubrificação no local", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Jardineiro / Paisagismo / Piscineiro",
+        label: "🌿 Jardineiro / Paisagismo / Piscineiro",
+        ai_nome: "Igor",
+        regras: "Atendemos de Segunda a Sábado das 07h30 às 17h.\nPergunte o tamanho aproximado do jardim/piscina e se busca manutenção mensal ou serviço avulso. Agende a Visita de Orçamento ou Manutenção.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita p/ Orçamento (Jardim ou Piscina)", preco: 0.00, duracao: 30, desc: "Avaliação presencial", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Limpeza Avulsa de Piscina / Corte de Grama", preco: 150.00, duracao: 90, desc: "Execução padrão em residência", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Dedetização / Limpeza & Higienização",
+        label: "🧼 Dedetização / Higienização de Sofás / Limpeza",
+        ai_nome: "Renata",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte se o serviço é Dedetização (residencial/comercial com certificado), Limpeza de Sofá/Colchão (quantos lugares) ou Limpeza Pós-Obra, e agende o horário.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Visita / Orçamento Pós-Obra ou Empresa", preco: 0.00, duracao: 30, desc: "Avaliação para emissão de laudo/orçamento", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização de Sofá (até 3 lugares)", preco: 190.00, duracao: 90, desc: "Extração profunda e secagem rápida", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Dedetização Residencial Completa", preco: 220.00, duracao: 60, desc: "Com garantia e certificado", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Assistência Técnica (Celulares / PCs / Eletro)",
+        label: "💻 Assistência Técnica (Celular, Notebook, Eletro)",
+        ai_nome: "Daniel",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h e Sábado das 09h às 13h.\nPergunte a marca/modelo do aparelho e o defeito apresentado.\nAgende um horário para o cliente trazer o aparelho para Bancada/Orçamento (ou Visita Técnica para máquina de lavar/geladeira).",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Avaliação de Bancada / Orçamento", preco: 0.00, duracao: 20, desc: "Diagnóstico técnico na loja", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Formatação + Backup + Otimização PC/Notebook", preco: 120.00, duracao: 90, desc: "Sistema limpo e drivers atualizados", ativo: true },
+          { id: 3, cat: "Orçamentos & Visitas", nome: "Visita Técnica Eletrodoméstico (Linha Branca)", preco: 70.00, duracao: 45, desc: "Diagnóstico em domicílio (abatido no conserto)", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Oficina Mecânica / Auto Elétrica",
+        label: "🔧 Oficina Mecânica / Auto Elétrica / Revisão",
+        ai_nome: "Rodrigo",
+        regras: "Atendemos de Segunda a Sexta das 08h às 18h e Sábado até 12h.\nSempre pergunte o modelo/ano do veículo e o sintoma ou revisão desejada.\nAgende a entrada do carro no box para Diagnóstico/Orçamento ou Troca de Óleo/Revisão.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Check-up / Diagnóstico com Scanner + Orçamento", preco: 80.00, duracao: 45, desc: "Leitura eletrônica e orçamento detalhado", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Troca de Óleo + Filtros (Mão de obra)", preco: 60.00, duracao: 40, desc: "Peças/óleo conforme especificação do motor", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Alinhamento e Balanceamento", preco: 110.00, duracao: 60, desc: "Para veículos de passeio", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Estética Automotiva / Lava-Rápido",
+        label: "🚗 Estética Automotiva / Polimento / Lava-Rápido",
+        ai_nome: "Caio",
+        regras: "Atendemos de Segunda a Sábado das 08h às 18h.\nPergunte o modelo do carro (Hatch, Sedan, SUV/Caminhonete) antes de passar o horário.\nAgende na hora exata para o cliente não pegar fila.",
+        itens: [
+          { id: 1, cat: "Atendimentos & Execução", nome: "Lavagem Completa + Cera", preco: 70.00, duracao: 60, desc: "Interna, externa, pretinho e cera líquida", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Higienização Interna Completa", preco: 280.00, duracao: 180, desc: "Bancos, teto, carpete e oxi-sanitização", ativo: true },
+          { id: 3, cat: "Atendimentos & Execução", nome: "Polimento Técnico + Vitrificação", preco: 650.00, duracao: 360, desc: "Proteção de pintura até 3 anos", ativo: true }
+        ]
+      },
+      {
+        grupo: "🛠️ Reformas, Obras, Manutenção & Assistência",
+        value: "Outros Serviços / Prestação Geral",
+        label: "💼 Outros Serviços / Consultoria / Orçamentos",
+        ai_nome: "Atendente Virtual",
+        regras: "Atendemos de Segunda a Sexta das 09h às 18h.\nIdentifique a necessidade do cliente e ofereça o agendamento de atendimento ou reunião de orçamento conforme a disponibilidade da agenda.",
+        itens: [
+          { id: 1, cat: "Orçamentos & Visitas", nome: "Atendimento / Orçamento Personalizado", preco: 0.00, duracao: 30, desc: "Conversa inicial para levantamento do serviço", ativo: true },
+          { id: 2, cat: "Atendimentos & Execução", nome: "Execução de Serviço Padrão", preco: 100.00, duracao: 60, desc: "Serviço agendado", ativo: true }
+        ]
+      }
+    ];
+
+    function popularSelectsNichos() {
+      const ids = ['comp-nicho', 'ai-nicho'];
+      const grupos = {};
+      NICHOS_BIBLIOTECA.forEach(n => {
+        if (!grupos[n.grupo]) grupos[n.grupo] = [];
+        grupos[n.grupo].push(n);
+      });
+
+      const html = Object.entries(grupos).map(([grp, lista]) => {
+        const opts = lista.map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`).join('');
+        return `<optgroup label="${escapeHtml(grp)}">${opts}</optgroup>`;
+      }).join('');
+
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    function getPresetNicho(nichoStr) {
+      const exact = NICHOS_BIBLIOTECA.find(n => n.value === nichoStr);
+      if (exact) return exact;
+      const low = (nichoStr || '').toLowerCase();
+      const partial = NICHOS_BIBLIOTECA.find(n => low.includes(n.value.split('/')[0].trim().toLowerCase()));
+      return partial || NICHOS_BIBLIOTECA[NICHOS_BIBLIOTECA.length - 1];
+    }
+
+    // =========================================================
+    // TEMA & UTILITÁRIOS
+    // =========================================================
     if (localStorage.getItem('theme') === 'dark') {
       document.documentElement.classList.add('dark');
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
@@ -1161,7 +1393,7 @@
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCallback });
         google.accounts.id.renderButton(
           document.getElementById("google-btn-container"),
-          { theme: isDark ? "filled_black" : "outline", size: "large", width: 320, text: "continue_with", locale: 'pt-BR' }
+          { theme: isDark ? "filled_black" : "outline", size: "large", width: 320, text: "continue_with", locale: langUi }
         );
       } else {
         setTimeout(inicializarBotaoGoogle, 300);
@@ -1285,7 +1517,7 @@
           regras_atendimento: preset.regras,
           tabela_precos: JSON.stringify(preset.itens),
           idioma: langUi,
-          voice_id: 'pt-BR-FranciscaNeural'
+          voice_id: langUi === 'en-US' ? 'en-US-JennyNeural' : langUi === 'es-ES' ? 'es-ES-ElviraNeural' : 'pt-BR-FranciscaNeural'
         });
         if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
         else alert(data.message || "Erro ao finalizar cadastro.");
@@ -1324,16 +1556,8 @@
 
       verificarStatusPlano(user);
 
-      // Decisão inteligente de aba inicial por nicho
-      const nLow = (user.nicho || '').toLowerCase();
-      const ehDelivery = nLow.includes('pizz') || nLow.includes('delivery') || nLow.includes('hamburg') || nLow.includes('adega') || nLow.includes('aliment');
-      
       if (!planoExpirado) {
-        if (ehDelivery) {
-          mudarAba('pedidos');
-        } else {
-          mudarAba('agenda');
-        }
+        mudarAba('agenda');
         verificarStatusInicial(user.instance_name);
       }
     }
@@ -1458,12 +1682,12 @@
         document.getElementById('painel-main').classList.remove('hidden');
         document.getElementById('painel-main').classList.add('flex');
       }
-      ['pedidos', 'agenda', 'financeiro', 'conexao', 'agente', 'servicos', 'simulador', 'assinatura'].forEach(a => {
+      ['agenda', 'financeiro', 'conexao', 'agente', 'servicos', 'simulador', 'assinatura'].forEach(a => {
         document.getElementById(`aba-${a}`)?.classList.add('hidden');
       });
       document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
 
-      ['pedidos', 'agenda', 'financeiro', 'servicos', 'conexao'].forEach(p => {
+      ['agenda', 'financeiro', 'servicos', 'conexao'].forEach(p => {
         const pill = document.getElementById(`pill-${p}`);
         if (pill) {
           pill.className = p === aba
@@ -1473,13 +1697,12 @@
       });
 
       const metas = {
-        pedidos: ["Central de Pedidos (Kanban)", "Acompanhe as etapas de preparo, entrega e impressão", "utensils-crossed"],
-        agenda: ["Central de Agendamentos", "Horários marcados pela IA e lançamentos manuais", "calendar-check"],
+        agenda: ["Agenda de Atendimentos & Orçamentos", "Horários marcados pela IA no WhatsApp e lançamentos manuais", "calendar-check"],
         financeiro: ["Painel Financeiro & Caixa", "Gráficos, entradas, despesas e saldo", "bar-chart-3"],
         conexao: ["Conectar WhatsApp", "Gere e leia o QR Code com a câmera do seu celular", "qr-code"],
-        agente: ["Personalidade, Nicho & Logo", "Defina logotipo, nome, voz e instruções", "bot"],
-        servicos: ["Cardápio / Preços & Faltas", "Categorias, itens esgotados e chave PIX", "badge-dollar-sign"],
-        simulador: ["Simulador ao Vivo (IA Real)", "Converse diretamente com a IA salva no seu banco", "message-square-dashed"],
+        agente: ["Personalidade, Nicho & Voz", "30 modelos prontos com regras, duração e idioma", "bot"],
+        servicos: ["Serviços, Duração & PIX", "Preços, tempo de atendimento e avisos do dia", "badge-dollar-sign"],
+        simulador: ["Simulador ao Vivo (IA Real)", "Teste agendamentos diretamente com sua IA antes dos clientes", "message-square-dashed"],
         assinatura: ["Assinatura Mensal TestaZap", "Pagamento automático via PIX (PushinPay)", "credit-card"]
       };
       if (metas[aba]) {
@@ -1487,365 +1710,39 @@
         document.getElementById('header-subtitle').innerText = metas[aba][1];
         document.getElementById('header-avatar').innerHTML = `<i data-lucide="${metas[aba][2]}" class="w-5 h-5"></i>`;
       }
-      if (aba === 'pedidos') carregarPedidosKanban();
-      if (aba === 'agenda') carregarAgenda();
+      if (aba === 'agenda') {
+        document.getElementById('agenda-ping-dot')?.classList.add('hidden');
+        carregarAgenda();
+      }
       if (aba === 'financeiro') carregarFinanceiro();
       lucide.createIcons();
-    }
-
-    // =========================================================
-    // KANBAN DELIVERY & COZINHA (MOTOR DO PDV.HTML)
-    // =========================================================
-    async function carregarPedidosKanban() {
-      try {
-        const res = await chamarApiSaas("get_active_orders");
-        if (res.status === "success") {
-          const orders = res.pedidos || [];
-          
-          let novoPedidoDetectado = null;
-          orders.forEach(p => {
-            if (!knownOrderIds.has(p.id)) {
-              if (initialOrdersLoaded && p.status === 'aguardando_precificacao') {
-                novoPedidoDetectado = p;
-              }
-              knownOrderIds.add(p.id);
-            }
-          });
-          if (!initialOrdersLoaded) initialOrdersLoaded = true;
-
-          if (novoPedidoDetectado) {
-            playIncomingOrderAlarm(novoPedidoDetectado);
-          }
-
-          pedidosCache = orders;
-          document.getElementById('badge-pedidos-count').innerText = orders.filter(p => p.status !== 'concluido').length;
-          renderizarKanbanPedidos();
-        }
-      } catch (e) {}
-    }
-
-    function renderizarKanbanPedidos() {
-      const cols = {
-        'aguardando_precificacao': document.getElementById('col-aguardando_precificacao'),
-        'aguardando_pagamento': document.getElementById('col-aguardando_pagamento'),
-        'em_separacao': document.getElementById('col-em_separacao'),
-        'saiu_entrega': document.getElementById('col-saiu_entrega'),
-        'concluido': document.getElementById('col-concluido')
-      };
-      const counts = { 'aguardando_precificacao': 0, 'aguardando_pagamento': 0, 'em_separacao': 0, 'saiu_entrega': 0, 'concluido': 0 };
-      Object.keys(cols).forEach(k => { if (cols[k]) cols[k].innerHTML = ''; });
-
-      pedidosCache.forEach(p => {
-        let st = cols[p.status] ? p.status : 'aguardando_precificacao';
-        counts[st]++;
-        const total = parseFloat(p.total || 0);
-
-        let acoesHtml = '';
-        if (st === 'aguardando_precificacao') {
-          acoesHtml = `<button onclick="abrirModalPrecificar(${p.id}, '${escapeQuotes(p.nome_cliente)}', '${escapeQuotes(p.itens)}', ${p.subtotal||0}, ${p.frete||0})" class="w-full bg-wa-green hover:bg-wa-greenDark text-white text-xs font-bold py-2 rounded-xl transition shadow flex items-center justify-center gap-1"><i data-lucide='calculator' class='w-3.5 h-3.5'></i> Precificar / Cobrar</button>`;
-        } else if (st === 'aguardando_pagamento') {
-          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Imprimir</button><button onclick="mudarStatusPedido(${p.id}, 'em_separacao')" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold" title="Mover para Cozinha">➔ Cozinha</button></div>`;
-        } else if (st === 'em_separacao') {
-          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Imprimir</button><button onclick="mudarStatusPedido(${p.id}, 'saiu_entrega')" class="bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold" title="Mover para Entrega">➔ Despachar</button></div>`;
-        } else if (st === 'saiu_entrega') {
-          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Imprimir</button><button onclick="mudarStatusPedido(${p.id}, 'concluido')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold" title="Concluir">✓ Entregue</button></div>`;
-        } else {
-          acoesHtml = `<button onclick="imprimirComandaTermica(${p.id})" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Imprimir Recibo</button>`;
-        }
-
-        const card = `
-          <div id="order-card-${p.id}" draggable="true" ondragstart="handleDragStart(event, ${p.id})" ondragend="handleDragEnd(event)" class="bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark rounded-xl p-3 space-y-2.5 shadow-md cursor-grab active:cursor-grabbing hover:border-wa-green transition">
-            <div class="flex justify-between items-start border-b border-wa-borderLight dark:border-wa-borderDark pb-1.5">
-              <div>
-                <span class="text-[10px] text-neutral-400 font-mono font-bold">#${p.id}</span>
-                <h5 class="font-bold text-xs text-neutral-900 dark:text-white truncate max-w-[170px]">${escapeHtml(p.nome_cliente)}</h5>
-              </div>
-              <button onclick="deletarPedido(${p.id})" class="text-neutral-400 hover:text-red-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-            </div>
-            <div class="text-[11px] space-y-1 text-neutral-500">
-              <p class="truncate">📱 ${escapeHtml(p.whatsapp || '-')}</p>
-              <p class="truncate">📍 ${escapeHtml(p.endereco_entrega || 'Balcão')}</p>
-              <div class="bg-white dark:bg-wa-panelDark p-2 rounded-lg font-mono text-[10px] text-amber-600 dark:text-amber-400 max-h-24 overflow-y-auto whitespace-pre-wrap">${escapeHtml(p.itens || '')}</div>
-              <div class="flex justify-between items-center font-bold text-xs pt-1">
-                <span>Total:</span>
-                <span class="text-emerald-500 font-mono">${formatarMoeda(total)}</span>
-              </div>
-            </div>
-            <div class="pt-1">${acoesHtml}</div>
-          </div>
-        `;
-        if (cols[st]) cols[st].innerHTML += card;
-      });
-
-      document.getElementById('badge-count-precificacao').innerText = counts['aguardando_precificacao'];
-      document.getElementById('badge-count-pagamento').innerText = counts['aguardando_pagamento'];
-      document.getElementById('badge-count-separacao').innerText = counts['em_separacao'];
-      document.getElementById('badge-count-entrega').innerText = counts['saiu_entrega'];
-      document.getElementById('badge-count-concluido').innerText = counts['concluido'];
-
-      Object.keys(cols).forEach(k => {
-        if (cols[k] && counts[k] === 0) {
-          cols[k].innerHTML = `<div class="p-6 text-center text-neutral-400 text-xs border border-dashed border-wa-borderLight dark:border-wa-borderDark rounded-xl">Nenhum pedido</div>`;
-        }
-      });
-      lucide.createIcons();
-    }
-
-    function handleDragStart(e, id) { e.dataTransfer.setData("text/plain", id); e.target.classList.add("opacity-50"); }
-    function handleDragEnd(e) { e.target.classList.remove("opacity-50"); }
-    function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("border-wa-green"); }
-    function handleDragLeave(e) { e.currentTarget.classList.remove("border-wa-green"); }
-
-    async function handleDrop(e, statusAlvo) {
-      e.preventDefault();
-      e.currentTarget.classList.remove("border-wa-green");
-      const orderId = e.dataTransfer.getData("text/plain");
-      if (orderId) await mudarStatusPedido(orderId, statusAlvo);
-    }
-
-    async function mudarStatusPedido(orderId, novoStatus) {
-      const p = pedidosCache.find(i => i.id == orderId);
-      if (!p || p.status === novoStatus) return;
-      p.status = novoStatus;
-      renderizarKanbanPedidos();
-      try {
-        await chamarApiSaas("update_order_status", { id: orderId, status: novoStatus });
-      } catch (e) {
-        carregarPedidosKanban();
-      }
-    }
-
-    function abrirModalPrecificar(id, nome, itens, subtotal, frete) {
-      document.getElementById('precificar-order-id').value = id;
-      document.getElementById('precificar-cliente-nome').value = nome;
-      document.getElementById('precificar-itens-raw').value = itens;
-      document.getElementById('precificar-subtotal').value = subtotal > 0 ? subtotal.toFixed(2) : '';
-      document.getElementById('precificar-frete').value = (frete || 0).toFixed(2);
-      atualizarTotalPrecificar();
-      document.getElementById('modal-precificar-pedido').classList.remove('hidden');
-    }
-
-    function fecharModalPrecificar() {
-      document.getElementById('modal-precificar-pedido').classList.add('hidden');
-    }
-
-    function atualizarTotalPrecificar() {
-      const sub = parseFloat(document.getElementById('precificar-subtotal').value || 0);
-      const frete = parseFloat(document.getElementById('precificar-frete').value || 0);
-      document.getElementById('precificar-total-geral').innerText = formatarMoeda(sub + frete);
-    }
-
-    async function salvarPrecificacaoPedido() {
-      const id = document.getElementById('precificar-order-id').value;
-      const sub = parseFloat(document.getElementById('precificar-subtotal').value || 0);
-      const frete = parseFloat(document.getElementById('precificar-frete').value || 0);
-      if (sub <= 0) return alert("Informe o valor do subtotal.");
-
-      await chamarApiSaas("save_order_pricing", {
-        id: id,
-        subtotal: sub,
-        frete: frete,
-        total: sub + frete
-      });
-      fecharModalPrecificar();
-      alert("✅ Preços salvos! O pedido foi para 'Aguardando PIX'.");
-      carregarPedidosKanban();
-    }
-
-    function abrirModalPedidoManual() {
-      document.getElementById('pman-nome').value = '';
-      document.getElementById('pman-whats').value = '';
-      document.getElementById('pman-endereco').value = '';
-      document.getElementById('pman-itens').value = '';
-      document.getElementById('pman-subtotal').value = '';
-      document.getElementById('pman-frete').value = '0.00';
-      document.getElementById('modal-pedido-manual').classList.remove('hidden');
-    }
-
-    async function salvarPedidoManual(e) {
-      e.preventDefault();
-      const sub = parseFloat(document.getElementById('pman-subtotal').value || 0);
-      const frete = parseFloat(document.getElementById('pman-frete').value || 0);
-
-      await chamarApiSaas("add_order", {
-        nome_cliente: document.getElementById('pman-nome').value.trim(),
-        whatsapp: document.getElementById('pman-whats').value.trim(),
-        endereco_entrega: document.getElementById('pman-endereco').value.trim() || 'Balcão',
-        itens: document.getElementById('pman-itens').value.trim(),
-        subtotal: sub,
-        frete: frete,
-        total: sub + frete,
-        status: 'aguardando_precificacao'
-      });
-      document.getElementById('modal-pedido-manual').classList.add('hidden');
-      alert("✅ Pedido criado com sucesso!");
-      carregarPedidosKanban();
-    }
-
-    async function deletarPedido(id) {
-      if (!confirm("Excluir este pedido?")) return;
-      await chamarApiSaas("delete_order", { id });
-      carregarPedidosKanban();
-    }
-
-    function imprimirComandaTermica(orderId) {
-      const p = pedidosCache.find(i => i.id == orderId);
-      if (!p) return;
-      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0);
-      const emp = usuarioLogado?.nome_empresa || 'DELIVERY';
-
-      document.getElementById('print-receipt-section').innerHTML = `
-        <div style="width: 270px; font-size: 12px; font-family: monospace; line-height: 1.35; color: #000; background: #fff;">
-          <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            <h2 style="margin: 0; font-size: 15px; font-weight: bold;">${emp.toUpperCase()}</h2>
-            <p style="margin: 0; font-size: 11px;">Data: ${new Date().toLocaleString('pt-BR')}</p>
-          </div>
-          <div style="border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            <strong>PEDIDO #${p.id}</strong><br>
-            Cliente: ${escapeHtml(p.nome_cliente)}<br>
-            Tel: ${escapeHtml(p.whatsapp)}<br>
-            Endereço: ${escapeHtml(p.endereco_entrega || 'Balcão')}
-          </div>
-          <div style="border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            <strong>ITENS DO PEDIDO:</strong><br>
-            ${(p.itens || '').replace(/\n/g, '<br>')}
-          </div>
-          <div style="border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            Subtotal: ${formatarMoeda(sub)}<br>
-            Taxa Entrega: ${formatarMoeda(frete)}<br>
-            <strong style="font-size: 14px;">TOTAL: ${formatarMoeda(sub + frete)}</strong>
-          </div>
-          <div style="text-align: center; margin-top: 8px; font-size: 11px;">
-            Obrigado pela preferência!
-          </div>
-        </div>
-      `;
-      window.print();
-    }
-
-    function playIncomingOrderAlarm(newOrder) {
-      document.getElementById('new-order-alert-client').innerText = `Cliente ${newOrder.nome_cliente || ''} acabou de pedir!`;
-      document.getElementById('new-order-alert-items').innerText = newOrder.itens || '';
-      document.getElementById('modal-novo-pedido-alert').classList.remove('hidden');
-      document.getElementById('alarm-ping-dot').classList.remove('hidden');
-      try {
-        orderAlarmAudio.currentTime = 0;
-        orderAlarmAudio.play().catch(e => {});
-      } catch (e) {}
-    }
-
-    function stopIncomingOrderAlarm() {
-      try {
-        orderAlarmAudio.pause();
-        orderAlarmAudio.currentTime = 0;
-      } catch (e) {}
-      document.getElementById('modal-novo-pedido-alert').classList.add('hidden');
-      document.getElementById('alarm-ping-dot').classList.add('hidden');
-    }
-
-    // =========================================================
-    // SIMULADOR DE FRETE E ROTA (OSRM)
-    // =========================================================
-    function abrirModalSimuladorFrete() {
-      document.getElementById('modal-simulador-frete').classList.remove('hidden');
-      document.getElementById('resultado-rota').classList.add('hidden');
-    }
-
-    async function calcularRotaOsrm() {
-      const orig = document.getElementById('rota-origem').value.trim();
-      const dest = document.getElementById('rota-destino').value.trim();
-      if (!orig || !dest) return alert("Informe origem e destino.");
-
-      const btn = document.getElementById('btn-calcular-rota');
-      btn.disabled = true;
-      btn.innerText = "Calculando rota...";
-
-      try {
-        const getCoord = async (end) => {
-          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(end + ', Brasil')}`);
-          const d = await r.json();
-          if (d && d.length > 0) return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon) };
-          return null;
-        };
-
-        const c1 = await getCoord(orig);
-        const c2 = await getCoord(dest);
-        if (!c1 || !c2) throw new Error();
-
-        let distKm = 3.5, durMin = 12;
-        try {
-          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${c1.lon},${c1.lat};${c2.lon},${c2.lat}?overview=false`);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            distKm = data.routes[0].distance / 1000;
-            durMin = data.routes[0].duration / 60;
-          }
-        } catch (e) {}
-
-        const fixo = parseFloat(document.getElementById('rota-taxa-fixa').value || 0);
-        const porKm = parseFloat(document.getElementById('rota-custo-km').value || 0);
-        const totalFrete = fixo + (distKm * porKm);
-
-        document.getElementById('res-distancia').innerText = `${distKm.toFixed(2)} KM`;
-        document.getElementById('res-tempo').innerText = `${Math.ceil(durMin)} min`;
-        document.getElementById('res-valor-frete').innerText = formatarMoeda(totalFrete);
-        document.getElementById('resultado-rota').classList.remove('hidden');
-      } catch (err) {
-        alert("Não foi possível localizar os endereços. Tente especificar rua e cidade.");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="navigation" class="w-4 h-4"></i> Calcular Distância & Frete`;
-        lucide.createIcons();
-      }
     }
 
     function iniciarPollingSeguro() {
       if (intervalPolling) clearInterval(intervalPolling);
       intervalPolling = setInterval(() => {
         if (!usuarioLogado || planoExpirado) return;
-        carregarPedidosKanban();
-      }, 7000);
+        carregarAgenda(true);
+      }, 20000);
     }
 
     // =========================================================
-    // AGENDA, FINANCEIRO, CARDÁPIO & AUTH (PADRÃO TESTAZAP)
+    // MODELOS & CATÁLOGO DE SERVIÇOS (COM DURAÇÃO)
     // =========================================================
-    function getPresetNicho(nichoStr) {
-      const n = (nichoStr || '').toLowerCase();
-      if (n.includes('pizz') || n.includes('delivery') || n.includes('hamburg')) {
-        return {
-          ai_nome: 'Bia',
-          regras: 'Atendemos Delivery e Balcão de Terça a Domingo, das 18h às 23h30.\nEndereço: [Rua Exemplo, 123].\nTempo médio de entrega: 40 a 55 min.\nAo fechar o pedido, confirme itens, endereço completo e forma de pagamento.',
-          itens: [
-            { id: 1, cat: 'Pratos / Salgados', nome: 'Pizza Calabresa G (8 fatias)', preco: 49.90, desc: 'Mussarela, calabresa e cebola', ativo: true },
-            { id: 2, cat: 'Pratos / Salgados', nome: 'Pizza Frango c/ Catupiry G', preco: 54.90, desc: 'Frango desfiado e catupiry', ativo: true },
-            { id: 3, cat: 'Bebidas', nome: 'Coca-Cola 2 Litros', preco: 14.00, desc: 'Gelada', ativo: true }
-          ]
-        };
-      }
-      return {
-        ai_nome: 'Carlos',
-        regras: 'Atendemos de Terça a Sábado das 09h às 19h.\nPara agendar, verifique horários disponíveis e confirme nome e serviço.',
-        itens: [
-          { id: 1, cat: 'Serviços', nome: 'Corte Degradê / Social', preco: 40.00, desc: 'Acabamento navalha', ativo: true },
-          { id: 2, cat: 'Serviços', nome: 'Barba na Toalha Quente', preco: 30.00, desc: 'Alinhamento completo', ativo: true }
-        ]
-      };
-    }
-
     function aplicarModeloNicho(confirmar = false) {
       const nicho = document.getElementById('ai-nicho').value;
-      if (confirmar && !confirm(`Carregar modelo pronto de "${nicho}"?`)) return;
+      if (confirmar && !confirm(`Carregar roteiro e serviços modelo de "${nicho}"?\nIsso preencherá o nome do atendente, regras e lista de serviços.`)) return;
       const preset = getPresetNicho(nicho);
       document.getElementById('ai-nome').value = preset.ai_nome;
       document.getElementById('ai-prompt').value = preset.regras;
       catalogoCache = JSON.parse(JSON.stringify(preset.itens));
       renderizarCatalogo();
-      alert('✨ Modelo carregado! Ajuste seus dados e clique em Salvar.');
+      alert('✨ Modelo carregado! Ajuste seus horários/valores e clique em "Salvar Personalidade & Regras".');
     }
 
     function carregarItensModelo() {
       const nicho = document.getElementById('ai-nicho').value || usuarioLogado?.nicho || '';
+      if (!confirm(`Carregar serviços modelo do nicho "${nicho}"?`)) return;
       const preset = getPresetNicho(nicho);
       catalogoCache = JSON.parse(JSON.stringify(preset.itens));
       renderizarCatalogo();
@@ -1875,28 +1772,33 @@
       const filtrados = catFiltroAtual === 'Todos' ? catalogoCache : catalogoCache.filter(i => (i.cat || 'Geral') === catFiltroAtual);
 
       if (filtrados.length === 0) {
-        list.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">Nenhum item cadastrado.</div>`;
+        list.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">Nenhum serviço cadastrado. Clique em "Adicionar Serviço" ou "Carregar do Nicho".</div>`;
         return;
       }
 
       list.innerHTML = filtrados.map(item => {
         const ativo = item.ativo !== false;
+        const dur = item.duracao || 30;
+        const precoTxt = Number(item.preco || 0) === 0 ? 'Grátis / Orçam.' : formatarMoeda(item.preco);
         return `
           <div class="p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${ativo ? 'bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark border-wa-borderLight dark:border-wa-borderDark' : 'bg-red-500/5 border-red-500/30 opacity-75'}">
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-500">${escapeHtml(item.cat || 'Geral')}</span>
-                <h4 class="font-bold text-sm mt-1 ${ativo ? '' : 'line-through text-red-500'}">${escapeHtml(item.nome)}</h4>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-500">${escapeHtml(item.cat || 'Geral')}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">⏱️ ${dur} min</span>
+                </div>
+                <h4 class="font-bold text-sm mt-1.5 ${ativo ? '' : 'line-through text-red-500'}">${escapeHtml(item.nome)}</h4>
                 ${item.desc ? `<p class="text-[11px] text-neutral-500">${escapeHtml(item.desc)}</p>` : ''}
               </div>
-              <span class="font-bold text-sm text-wa-green font-mono">${formatarMoeda(item.preco)}</span>
+              <span class="font-bold text-xs sm:text-sm text-wa-green font-mono whitespace-nowrap">${precoTxt}</span>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-wa-borderLight dark:border-wa-borderDark text-xs">
               <button onclick="alternarDisponivelItem(${item.id})" class="px-2.5 py-0.5 rounded text-[11px] font-bold ${ativo ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-500'}">
-                ${ativo ? '● Disponível' : '✕ Esgotado'}
+                ${ativo ? '● Disponível' : '✕ Indisponível'}
               </button>
               <div class="flex items-center gap-1">
-                <button onclick="abrirModalItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-white"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="abrirModalItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-wa-green"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
                 <button onclick="excluirItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
@@ -1927,13 +1829,15 @@
         else { sel.value = '__custom__'; inp.classList.remove('hidden'); inp.value = item.cat; }
         document.getElementById('cat-item-nome').value = item.nome;
         document.getElementById('cat-item-preco').value = item.preco;
+        document.getElementById('cat-item-duracao').value = item.duracao || 30;
         document.getElementById('cat-item-desc').value = item.desc || '';
         document.getElementById('cat-item-ativo').checked = item.ativo !== false;
       } else {
         document.getElementById('cat-item-id').value = '';
-        sel.value = 'Pratos / Salgados';
+        sel.value = 'Atendimentos & Execução';
         document.getElementById('cat-item-nome').value = '';
         document.getElementById('cat-item-preco').value = '';
+        document.getElementById('cat-item-duracao').value = '30';
         document.getElementById('cat-item-desc').value = '';
         document.getElementById('cat-item-ativo').checked = true;
       }
@@ -1951,6 +1855,7 @@
         cat: cat || 'Geral',
         nome: document.getElementById('cat-item-nome').value.trim(),
         preco: parseFloat(document.getElementById('cat-item-preco').value || 0),
+        duracao: parseInt(document.getElementById('cat-item-duracao').value || 30, 10),
         desc: document.getElementById('cat-item-desc').value.trim(),
         ativo: document.getElementById('cat-item-ativo').checked
       };
@@ -1975,22 +1880,50 @@
     }
 
     function excluirItemCatalogo(id) {
-      if (!confirm("Excluir item?")) return;
+      if (!confirm("Excluir serviço?")) return;
       catalogoCache = catalogoCache.filter(i => i.id !== id);
       renderizarCatalogo();
       salvarTudoNoBanco('btn-salvar-precos', true);
     }
 
-    async function carregarAgenda() {
+    // =========================================================
+    // AGENDA INTELIGENTE
+    // =========================================================
+    async function carregarAgenda(silencioso = false) {
       try {
         const res = await chamarApiSaas("get_agenda");
         if (res.status === "success") {
-          agendaCache = res.items || [];
-          const hojeStr = getHojeIsoLocal();
-          document.getElementById('badge-agenda-hoje').innerText = agendaCache.filter(a => String(a.data_agendamento).startsWith(hojeStr) && a.status === 'confirmado').length;
+          const items = res.items || [];
+          let novoDaIa = false;
+          items.forEach(a => {
+            if (!knownAgendaIds.has(a.id)) {
+              if (initialAgendaLoaded && a.origem === 'ia_whatsapp' && a.status === 'confirmado') novoDaIa = true;
+              knownAgendaIds.add(a.id);
+            }
+          });
+          if (!initialAgendaLoaded) initialAgendaLoaded = true;
+          if (novoDaIa && document.getElementById('aba-agenda').classList.contains('hidden')) {
+            document.getElementById('agenda-ping-dot')?.classList.remove('hidden');
+          }
+
+          agendaCache = items;
+          atualizarKpisAgenda();
           renderizarAgenda();
         }
       } catch (e) {}
+    }
+
+    function atualizarKpisAgenda() {
+      const hojeStr = getHojeIsoLocal();
+      const deHoje = agendaCache.filter(a => String(a.data_agendamento || '').startsWith(hojeStr));
+      const conf = deHoje.filter(a => a.status === 'confirmado');
+      const conc = deHoje.filter(a => a.status === 'concluido');
+      const somaPrev = [...conf, ...conc].reduce((acc, cur) => acc + Number(cur.valor || 0), 0);
+
+      document.getElementById('badge-agenda-hoje').innerText = conf.length;
+      document.getElementById('ag-kpi-confirmados').innerText = conf.length;
+      document.getElementById('ag-kpi-concluidos').innerText = conc.length;
+      document.getElementById('ag-kpi-previsao').innerText = formatarMoeda(somaPrev);
     }
 
     function filtrarAgenda(t) {
@@ -2016,29 +1949,74 @@
       });
 
       if (list.length === 0) {
-        cont.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">Nenhum agendamento.</div>`;
+        cont.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-neutral-400 bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl border border-dashed border-wa-borderLight dark:border-wa-borderDark">Nenhum agendamento ou visita técnica para este filtro.</div>`;
         return;
       }
 
       cont.innerHTML = list.map(ag => {
         const dBr = String(ag.data_agendamento).slice(0, 10).split('-').reverse().join('/');
+        const horaStr = ag.hora_fim ? `${ag.hora_inicio} - ${ag.hora_fim}` : (ag.hora_inicio || '--');
+        const durStr = ag.duracao_minutos ? `${ag.duracao_minutos} min` : '30 min';
+        const origemBadge = ag.origem === 'ia_whatsapp'
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold">🤖 IA Zap</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-500 font-bold">✍️ Manual</span>`;
+
+        const whatsLimpo = String(ag.cliente_whatsapp || '').replace(/\D/g, '');
+        const temZapReal = whatsLimpo.length >= 10;
+        const msgLembrete = encodeURIComponent(`Olá ${ag.cliente_nome}! Passando para confirmar seu agendamento de *${ag.servico}* no dia *${dBr}* às *${ag.hora_inicio}*. Tudo certo?`);
+        const btnZap = temZapReal
+          ? `<a href="https://wa.me/${whatsLimpo.startsWith('55') ? whatsLimpo : '55' + whatsLimpo}?text=${msgLembrete}" target="_blank" class="p-2 rounded-lg bg-green-500/15 text-green-600 dark:text-green-400 hover:bg-green-500/25 transition" title="Enviar lembrete no WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></a>`
+          : '';
+
         return `
-          <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-xl border border-wa-borderLight dark:border-wa-borderDark flex justify-between items-center">
-            <div>
-              <span class="text-xs font-extrabold text-wa-green">${escapeHtml(ag.hora_inicio || '--')} • ${dBr}</span>
-              <h4 class="font-bold text-sm text-neutral-900 dark:text-white">${escapeHtml(ag.cliente_nome)}</h4>
-              <p class="text-xs text-neutral-500">${escapeHtml(ag.servico)} — <b>${formatarMoeda(ag.valor)}</b></p>
-            </div>
-            ${ag.status === 'confirmado' ? `
-              <div class="flex gap-1.5">
-                <button onclick="abrirModalConcluir(${ag.id}, '${escapeHtml(ag.cliente_nome)}', '${escapeHtml(ag.servico)}', ${Number(ag.valor||0)})" class="bg-wa-green text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Concluir</button>
-                <button onclick="cancelarAgendamento(${ag.id})" class="bg-red-500/10 text-red-500 px-2.5 py-1.5 rounded-lg text-xs font-bold">✕</button>
+          <div class="bg-wa-panelLight dark:bg-wa-panelDark p-4 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-md flex flex-col justify-between gap-3">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-wa-green">${escapeHtml(horaStr)} • ${dBr}</span>
+                  <span class="text-[10px] font-semibold text-neutral-400">(${durStr})</span>
+                  ${origemBadge}
+                </div>
+                <h4 class="font-bold text-sm text-neutral-900 dark:text-white mt-1 truncate">${escapeHtml(ag.cliente_nome)}</h4>
+                <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(ag.servico)} — <b class="text-emerald-500">${Number(ag.valor||0) === 0 ? 'Orçamento/Grátis' : formatarMoeda(ag.valor)}</b></p>
               </div>
-            ` : `<span class="text-[11px] text-neutral-400 uppercase font-bold">${ag.status}</span>`}
+              ${btnZap}
+            </div>
+
+            <div class="pt-2 border-t border-wa-borderLight dark:border-wa-borderDark flex justify-between items-center">
+              ${ag.status === 'confirmado' ? `
+                <div class="flex gap-2 w-full">
+                  <button onclick="abrirModalConcluir(${ag.id}, '${escapeQuotes(ag.cliente_nome)}', '${escapeQuotes(ag.servico)}', ${Number(ag.valor||0)})" class="flex-1 bg-wa-green hover:bg-wa-greenDark text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm">✓ Concluir & Lançar Caixa</button>
+                  <button onclick="cancelarAgendamento(${ag.id})" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 px-3 py-2 rounded-xl text-xs font-bold transition" title="Cancelar">✕</button>
+                </div>
+              ` : `<span class="text-[11px] uppercase font-bold ${ag.status === 'concluido' ? 'text-emerald-500' : 'text-red-400'}">${ag.status === 'concluido' ? '✅ Concluído no Caixa' : '✕ Cancelado'}</span>`}
+            </div>
           </div>
         `;
       }).join('');
       lucide.createIcons();
+    }
+
+    function abrirModalNovoAgendamento() {
+      const sel = document.getElementById('ag-form-preset');
+      sel.innerHTML = `<option value="">-- Digitar manualmente --</option>` +
+        catalogoCache.filter(i => i.ativo !== false).map(i => `<option value="${i.id}">${escapeHtml(i.nome)} (${i.duracao || 30} min - ${formatarMoeda(i.preco)})</option>`).join('');
+      document.getElementById('ag-form-nome').value = '';
+      document.getElementById('ag-form-whats').value = '';
+      document.getElementById('ag-form-servico').value = '';
+      document.getElementById('ag-form-valor').value = '';
+      document.getElementById('ag-form-duracao').value = '30';
+      document.getElementById('ag-form-data').value = getHojeIsoLocal();
+      document.getElementById('modal-novo-agendamento').classList.remove('hidden');
+    }
+
+    function preencherServicoDoCatalogo(idStr) {
+      if (!idStr) return;
+      const item = catalogoCache.find(i => String(i.id) === String(idStr));
+      if (!item) return;
+      document.getElementById('ag-form-servico').value = item.nome;
+      document.getElementById('ag-form-valor').value = Number(item.preco || 0).toFixed(2);
+      document.getElementById('ag-form-duracao').value = item.duracao || 30;
     }
 
     async function salvarNovoAgendamento(e) {
@@ -2048,6 +2026,7 @@
         cliente_whatsapp: document.getElementById('ag-form-whats').value.trim(),
         servico: document.getElementById('ag-form-servico').value.trim(),
         valor: parseFloat(document.getElementById('ag-form-valor').value || 0),
+        duracao_minutos: parseInt(document.getElementById('ag-form-duracao').value || 30, 10),
         data_agendamento: document.getElementById('ag-form-data').value,
         hora_inicio: document.getElementById('ag-form-hora').value
       });
@@ -2070,16 +2049,19 @@
         forma_pagamento: document.getElementById('conc-ag-pagamento').value
       });
       document.getElementById('modal-concluir-agendamento').classList.add('hidden');
-      alert("✅ Agendamento concluído e lançado no Caixa!");
+      alert("✅ Atendimento concluído e lançado no Caixa!");
       carregarAgenda();
     }
 
     async function cancelarAgendamento(id) {
-      if (!confirm("Cancelar agendamento?")) return;
+      if (!confirm("Cancelar este agendamento?")) return;
       await chamarApiSaas("cancelar_agendamento", { agendamento_id: id });
       carregarAgenda();
     }
 
+    // =========================================================
+    // FINANCEIRO & GRÁFICOS
+    // =========================================================
     async function carregarFinanceiro() {
       try {
         const res = await chamarApiSaas("get_financeiro");
@@ -2101,6 +2083,9 @@
     function renderizarFinanceiro() {
       const agora = new Date();
       const hojeStr = getHojeIsoLocal();
+      const dSem = new Date(agora);
+      dSem.setDate(dSem.getDate() - 6);
+      const semanaIniStr = `${dSem.getFullYear()}-${String(dSem.getMonth() + 1).padStart(2, '0')}-${String(dSem.getDate()).padStart(2, '0')}`;
       const anoAtual = agora.getFullYear();
       const mesAtual = agora.getMonth();
 
@@ -2109,6 +2094,7 @@
         if (!dStr) return false;
         const [y, m] = dStr.split('-').map(Number);
         if (periodoFinAtual === 'dia') return dStr === hojeStr;
+        if (periodoFinAtual === 'semana') return dStr >= semanaIniStr && dStr <= hojeStr;
         if (periodoFinAtual === 'mes') return y === anoAtual && (m - 1) === mesAtual;
         if (periodoFinAtual === 'ano') return y === anoAtual;
         return true;
@@ -2118,7 +2104,7 @@
       const mapaDatas = {}, mapaPag = {};
       filtrados.forEach(f => {
         const v = Number(f.valor || 0);
-        const dLabel = String(f.data_movimento).slice(5, 10);
+        const dLabel = String(f.data_movimento).slice(5, 10).split('-').reverse().join('/');
         if (!mapaDatas[dLabel]) mapaDatas[dLabel] = { in: 0, out: 0 };
 
         if (f.tipo === 'entrada') {
@@ -2137,18 +2123,28 @@
       saldoEl.className = `text-2xl font-extrabold mt-1 ${inTotal >= outTotal ? 'text-wa-green' : 'text-red-500'}`;
 
       const listEl = document.getElementById('lista-financeiro');
-      listEl.innerHTML = filtrados.map(f => `
-        <div class="py-2.5 flex justify-between items-center">
-          <div>
-            <p class="font-semibold">${f.tipo === 'entrada' ? '🟢' : '🔴'} ${escapeHtml(f.descricao)}</p>
-            <p class="text-[10px] text-neutral-400">${f.data_movimento} • ${escapeHtml(f.forma_pagamento||'-')}</p>
-          </div>
-          <span class="font-bold font-mono ${f.tipo === 'entrada' ? 'text-emerald-500' : 'text-red-500'}">${formatarMoeda(f.valor)}</span>
-        </div>
-      `).join('');
+      if (filtrados.length === 0) {
+        listEl.innerHTML = `<p class="py-6 text-center text-neutral-400">Nenhuma movimentação no período selecionado.</p>`;
+      } else {
+        listEl.innerHTML = filtrados.map(f => {
+          const dBr = String(f.data_movimento || '').slice(0, 10).split('-').reverse().join('/');
+          return `
+            <div class="py-2.5 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold truncate">${f.tipo === 'entrada' ? '🟢' : '🔴'} ${escapeHtml(f.descricao)}</p>
+                <p class="text-[10px] text-neutral-400">${dBr} • ${escapeHtml(f.categoria || 'Geral')} • ${escapeHtml(f.forma_pagamento||'-')}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold font-mono ${f.tipo === 'entrada' ? 'text-emerald-500' : 'text-red-500'}">${formatarMoeda(f.valor)}</span>
+                <button onclick="deletarFinanceiro(${f.id})" class="p-1 text-neutral-400 hover:text-red-500 transition" title="Excluir lançamento"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
 
-      // Gráficos
-      const labels = Object.keys(mapaDatas);
+      const labels = Object.keys(mapaDatas).reverse();
       const isDark = document.documentElement.classList.contains('dark');
       const textColor = isDark ? '#9ca3af' : '#4b5563';
 
@@ -2188,9 +2184,20 @@
         forma_pagamento: document.getElementById('fin-form-pag').value
       });
       document.getElementById('modal-novo-financeiro').classList.add('hidden');
+      document.getElementById('fin-form-desc').value = '';
+      document.getElementById('fin-form-valor').value = '';
       carregarFinanceiro();
     }
 
+    async function deletarFinanceiro(id) {
+      if (!confirm("Excluir esta movimentação do caixa?")) return;
+      await chamarApiSaas("delete_financeiro", { financeiro_id: id });
+      carregarFinanceiro();
+    }
+
+    // =========================================================
+    // SALVAR CONFIGURAÇÕES, SIMULADOR, PIX & EVOLUTION QR
+    // =========================================================
     async function salvarTudoNoBanco(idBotao, silencioso = false) {
       if (!usuarioLogado) return;
       const btn = document.getElementById(idBotao);
@@ -2211,7 +2218,7 @@
         if (data.status === "success" && data.user) {
           usuarioLogado = data.user;
           localStorage.setItem('testazap_user', JSON.stringify(data.user));
-          if (!silencioso) alert("✅ Configurações salvas!");
+          if (!silencioso) alert("✅ Configurações atualizadas na IA!");
         }
       } catch (err) {
         if (!silencioso) alert("Erro ao salvar.");
@@ -2243,7 +2250,7 @@
     }
 
     function limparChatSimulador() {
-      document.getElementById('chat-messages').innerHTML = `<div class="p-3 text-neutral-400">Chat limpo. Envie uma nova mensagem!</div>`;
+      document.getElementById('chat-messages').innerHTML = `<div class="p-3 text-neutral-400">Chat limpo. Envie uma nova mensagem para testar sua agenda!</div>`;
     }
 
     async function gerarPixMensalidade() {
@@ -2367,6 +2374,8 @@
     function escapeQuotes(str) { return str ? str.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ') : ''; }
 
     window.addEventListener('DOMContentLoaded', () => {
+      popularSelectsNichos();
+      mudarIdiomaUi(langUi);
       inicializarBotaoGoogle();
       const userSalvo = localStorage.getItem('testazap_user');
       if (userSalvo) {
