@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Estilos com Cache-Busting -->
-  <link rel="stylesheet" href="./css/styles.css?v=8.9.0">
+  <link rel="stylesheet" href="./css/styles.css?v=9.0.0">
 
   <!-- Leaflet 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -39,7 +39,7 @@
   <script src="./js/relatorio.js?v=8.8.0"></script>
 
   <!-- Script Principal Unificado SPXrotas -->
-  <script src="./js/app.js?v=9.1.1"></script>
+  <script src="./js/app.js?v=9.2.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -61,7 +61,7 @@
     }
   </script>
 </head>
-<body :class="[tema === 'claro' ? 'theme-claro' : 'theme-escuro', (modo === 'mapa' || modo === 'navegacao' || modo === 'bipador') ? 'pb-0 overflow-hidden' : 'pb-24']" class="bg-gray-950 text-white font-sans select-none flex flex-col min-h-screen justify-between transition-colors duration-300" x-data="spxRotasApp()">
+<body :class="[tema === 'claro' ? 'theme-claro bg-slate-100 text-slate-900' : 'theme-escuro bg-gray-950 text-white', (modo === 'mapa' || modo === 'navegacao' || modo === 'bipador') ? 'pb-0 overflow-hidden' : 'pb-24']" class="theme-claro bg-slate-100 text-slate-900 font-sans select-none flex flex-col min-h-screen justify-between transition-colors duration-300" x-data="spxRotasApp()">
 
   <!-- 1. SPLASH SCREEN OFICIAL SPXROTAS -->
   <div id="splashScreen" 
@@ -156,7 +156,7 @@
         <div class="flex items-center gap-2 pt-1 border-t border-gray-800"><span class="text-emerald-400">🎁</span><span class="text-emerald-400 font-bold">7 Dias Grátis na 1ª rota!</span></div>
       </div>
       <div class="space-y-3">
-        <button @click="loginGoogle()" class="w-full bg-white hover:bg-gray-100 text-gray-900 font-black py-4 rounded-2xl text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-3 cursor-pointer">
+        <button @click="loginGoogle()" class="w-full bg-white hover:bg-gray-100 text-gray-900 font-black py-4 rounded-2xl text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-3 cursor-pointer border border-slate-300">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -286,18 +286,18 @@
           </div>
         </div>
 
-        <!-- SELETOR DE TEMA -->
+        <!-- SELETOR DE TEMA (PADRÃO CLARO / DIA PARA SOL FORTE E MOTO) -->
         <div class="bg-gray-950 p-3.5 rounded-2xl border border-gray-800 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Aparência:</span>
             <span class="text-[10px] font-bold" :class="tema === 'claro' ? 'text-amber-500' : 'text-blue-400'" x-text="tema === 'claro' ? '☀️ Modo Sol (Dia)' : '🌙 Modo Noite (Escuro)'"></span>
           </div>
           <div class="grid grid-cols-2 gap-2">
+            <button @click="alternarTema('claro')" class="py-2.5 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 border transition active:scale-95" :class="tema === 'claro' ? 'bg-orange-600 text-white border-orange-500 shadow-md' : 'bg-gray-800 text-gray-300 border-gray-700'">
+              <span>☀️</span> Claro (Dia)
+            </button>
             <button @click="alternarTema('escuro')" class="py-2.5 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 border transition active:scale-95" :class="tema === 'escuro' ? 'bg-orange-600 text-white border-orange-500 shadow-md' : 'bg-gray-800 text-gray-300 border-gray-700'">
               <span>🌙</span> Escuro
-            </button>
-            <button @click="alternarTema('claro')" class="py-2.5 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 border transition active:scale-95" :class="tema === 'claro' ? 'bg-orange-600 text-white border-orange-500 shadow-md' : 'bg-gray-800 text-gray-300 border-gray-700'">
-              <span>☀️</span> Claro
             </button>
           </div>
         </div>
