@@ -1,5 +1,6 @@
 /* ==========================================================================
-   SPXrotas Pro v3.4.1 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.5.0 - Núcleo Mestre Reativo Oficial
+   Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
    GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
    user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
    de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
@@ -18,8 +19,8 @@ function spxRotasApp() {
     N8N_WEBHOOK_URL: 'https://n8n.studiotesta.com.br/webhook/importar-shopee',
     OSRM_ROUTER_URL: 'https://rotas.studiotesta.com.br',
 
-    // 2. TEMA, MODOS E PREFERÊNCIAS
-    tema: localStorage.getItem('spxrotas_tema') || 'escuro',
+    // 2. TEMA, MODOS E PREFERÊNCIAS (PADRÃO CLARO / DIA PARA SOL FORTE E MOTO)
+    tema: localStorage.getItem('spxrotas_tema') || 'claro',
     modo: 'carregamento', // 'carregamento' | 'rua' | 'mapa' | 'historico' | 'navegacao' | 'bipador'
     appNavegacaoEscolhido: localStorage.getItem('spxrotas_nav_app') || 'spxrotas',
 
@@ -2342,6 +2343,9 @@ function spxRotasApp() {
       this.tema = novoTema;
       localStorage.setItem('spxrotas_tema', novoTema);
       this.aplicarTemaVisual();
+      if (this.mapaLeaflet && this.grupoMarcadores) {
+        this.desenharPinosERotaNoMapa();
+      }
     },
 
     salvarCacheLocal() {
@@ -2765,7 +2769,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // MAPA GERAL LEAFLET 2D
+    // MAPA GERAL LEAFLET 2D (CONTRASTE DIURNO / NOTURNO)
     // =========================================================================
     abrirAbaMapa() {
       this.modo = 'mapa';
@@ -2808,6 +2812,13 @@ function spxRotasApp() {
       this.grupoMarcadores.clearLayers();
       if (this.linhaTrajeto) { this.mapaLeaflet.removeLayer(this.linhaTrajeto); this.linhaTrajeto = null; }
 
+      const isClaro = this.tema === 'claro';
+      const corLinhaRota = isClaro ? '#1d4ed8' : '#38bdf8';
+      const corPopupTexto = isClaro ? '#0f172a' : '#ffffff';
+      const corPopupSub = isClaro ? '#475569' : '#94a3b8';
+      const bgSacolaPopup = isClaro ? '#e2e8f0' : '#334155';
+      const corSacolaPopup = isClaro ? '#0f172a' : '#ffffff';
+
       const pontosLinha = [];
 
       let posCD = null;
@@ -2822,7 +2833,7 @@ function spxRotasApp() {
         pontosLinha.push(posCD);
         const iconeCD = L.divIcon({
           className: 'custom-pin-cd',
-          html: `<div style="background-color: #3b82f6; color: #fff; font-size: 15px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 15px rgba(59,130,246,0.8);">🏭</div>`,
+          html: `<div style="background-color: #2563eb; color: #fff; font-size: 15px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 15px rgba(37,99,235,0.75);">🏭</div>`,
           iconSize: [34, 34], iconAnchor: [17, 17]
         });
         L.marker(posCD, { icon: iconeCD }).bindPopup(`<strong>📍 PONTO DE PARTIDA</strong>`).addTo(this.grupoMarcadores);
@@ -2836,13 +2847,13 @@ function spxRotasApp() {
         pontosLinha.push(coord);
 
         let corFundo = '#ea580c';
-        if (this.isPacoteConferido(p)) corFundo = '#22c55e';
-        if (p.status === 'entregue') corFundo = '#ef4444';
-        if (p.status === 'ausente') corFundo = '#f59e0b';
+        if (this.isPacoteConferido(p)) corFundo = '#16a34a';
+        if (p.status === 'entregue') corFundo = '#dc2626';
+        if (p.status === 'ausente') corFundo = '#d97706';
 
         const iconePacote = L.divIcon({
           className: 'custom-pin-pacote',
-          html: `<div style="background-color: ${corFundo}; color: #ffffff; font-weight: 900; font-family: monospace; font-size: 11px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.6);">#${p.ordem_entrega}</div>`,
+          html: `<div style="background-color: ${corFundo}; color: #ffffff; font-weight: 900; font-family: monospace; font-size: 11px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.55);">#${p.ordem_entrega}</div>`,
           iconSize: [28, 28], iconAnchor: [14, 14]
         });
 
@@ -2850,10 +2861,10 @@ function spxRotasApp() {
           <div style="font-family: sans-serif; min-width: 170px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <strong style="color: #ea580c; font-size: 14px;">Canetão #${p.ordem_entrega}</strong>
-              <span style="font-size: 10px; background: #334155; color: #fff; padding: 2px 6px; border-radius: 4px;">Sacola ${Math.ceil(p.ordem_entrega / 10)}</span>
+              <span style="font-size: 10px; background: ${bgSacolaPopup}; color: ${corSacolaPopup}; padding: 2px 6px; border-radius: 4px; font-weight: 700;">Sacola ${Math.ceil(p.ordem_entrega / 10)}</span>
             </div>
-            <div style="font-size: 12px; font-weight: bold; color: #fff; margin-bottom: 2px;">${p.endereco}</div>
-            <div style="font-size: 10px; color: #94a3b8; margin-bottom: 8px;">${p.bairro} - ${p.cidade}</div>
+            <div style="font-size: 12px; font-weight: bold; color: ${corPopupTexto}; margin-bottom: 2px;">${p.endereco}</div>
+            <div style="font-size: 10px; color: ${corPopupSub}; margin-bottom: 8px;">${p.bairro} - ${p.cidade}</div>
             <a href="waze://?ll=${p.latitude},${p.longitude}&navigate=yes" style="display: block; background: #ea580c; color: #fff; text-align: center; padding: 6px; border-radius: 8px; font-weight: 900; font-size: 11px; text-decoration: none;">🚗 Abrir no Waze</a>
           </div>
         `;
@@ -2872,7 +2883,7 @@ function spxRotasApp() {
         pontosLinha.push(posCasa);
         const iconeCasa = L.divIcon({
           className: 'custom-pin-casa',
-          html: `<div style="background-color: #3b82f6; color: #fff; font-size: 15px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 15px rgba(59,130,246,0.8);">🏠</div>`,
+          html: `<div style="background-color: #2563eb; color: #fff; font-size: 15px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 4px 15px rgba(37,99,235,0.75);">🏠</div>`,
           iconSize: [34, 34], iconAnchor: [17, 17]
         });
         L.marker(posCasa, { icon: iconeCasa }).bindPopup(`<strong>🏠 PONTO DE CHEGADA</strong>`).addTo(this.grupoMarcadores);
@@ -2880,9 +2891,9 @@ function spxRotasApp() {
 
       if (this.rotaGeometria && this.rotaGeometria.length > 5) {
         const latlngs = this.decodePolyline(this.rotaGeometria);
-        this.linhaTrajeto = L.polyline(latlngs, { color: '#38bdf8', weight: 6, opacity: 0.95 }).addTo(this.mapaLeaflet);
+        this.linhaTrajeto = L.polyline(latlngs, { color: corLinhaRota, weight: 6, opacity: 0.95 }).addTo(this.mapaLeaflet);
       } else if (pontosLinha.length > 1) {
-        this.linhaTrajeto = L.polyline(pontosLinha, { color: '#38bdf8', weight: 4, opacity: 0.85, dashArray: '6, 8' }).addTo(this.mapaLeaflet);
+        this.linhaTrajeto = L.polyline(pontosLinha, { color: corLinhaRota, weight: 5, opacity: 0.85, dashArray: '6, 8' }).addTo(this.mapaLeaflet);
       }
 
       this.centralizarMapaNaCarga();
@@ -2895,7 +2906,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // NAVEGAÇÃO 3D NATIVA (SUPORTE A ROTA SHOPEE + GPS LIVRE + COPILOTO RADAR)
+    // NAVEGAÇÃO 3D NATIVA (MODO DIA CLARO VOYAGER / NOITE DARK-MATTER)
     // =========================================================================
     falarTexto(texto) {
       if (!this.vozHabilitada || !('speechSynthesis' in window)) return;
@@ -3060,12 +3071,15 @@ function spxRotasApp() {
       if (!container) return;
       if (this.mapaNavGL) { this.mapaNavGL.remove(); this.mapaNavGL = null; }
 
+      const isClaro = this.tema === 'claro';
       const bearingInicialSeguro = (this.ultimoHeadingEmMovimento !== null) ? this.ultimoHeadingEmMovimento : 0;
       this.headingAtual = bearingInicialSeguro;
 
       this.mapaNavGL = new maplibregl.Map({
         container: 'mapaNavGL',
-        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        style: isClaro
+          ? 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
+          : 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
         center: [entrega.longitude || -46.7800, entrega.latitude || -24.1667],
         zoom: 16.8,
         pitch: 42,
@@ -3093,37 +3107,56 @@ function spxRotasApp() {
 
       this.mapaNavGL.on('load', () => {
         try {
-          if (this.mapaNavGL.getLayer('background')) {
-            this.mapaNavGL.setPaintProperty('background', 'background-color', '#141c2b');
-          }
-
           const layers = this.mapaNavGL.getStyle().layers || [];
-          layers.forEach(l => {
-            const id = l.id.toLowerCase();
-            const isRoad = id.includes('road') || id.includes('highway') || id.includes('transportation') || id.includes('street');
 
-            if (l.type === 'line' && isRoad) {
-              try {
-                if (id.includes('casing')) {
-                  this.mapaNavGL.setPaintProperty(l.id, 'line-color', '#182436');
-                } else {
-                  this.mapaNavGL.setPaintProperty(l.id, 'line-color', '#25334a');
-                }
-              } catch (err) {}
+          if (isClaro) {
+            // Modo Dia / Sol Forte (Moto no Guidão): ruas claras nítidas e rótulos pretos com halo branco grosso
+            layers.forEach(l => {
+              const id = l.id.toLowerCase();
+              if (l.type === 'symbol' && (id.includes('label') || id.includes('name') || id.includes('street'))) {
+                try {
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-color', '#0f172a');
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-halo-color', '#ffffff');
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-halo-width', 2.6);
+                  this.mapaNavGL.setLayoutProperty(l.id, 'text-size', [
+                    'interpolate', ['linear'], ['zoom'],
+                    13, 12, 15, 14.5, 16.8, 16.5, 18.5, 19
+                  ]);
+                } catch (err) {}
+              }
+            });
+          } else {
+            if (this.mapaNavGL.getLayer('background')) {
+              this.mapaNavGL.setPaintProperty('background', 'background-color', '#141c2b');
             }
 
-            if (l.type === 'symbol' && (id.includes('label') || id.includes('name') || id.includes('street'))) {
-              try {
-                this.mapaNavGL.setPaintProperty(l.id, 'text-color', '#ffffff');
-                this.mapaNavGL.setPaintProperty(l.id, 'text-halo-color', '#090d16');
-                this.mapaNavGL.setPaintProperty(l.id, 'text-halo-width', 2.5);
-                this.mapaNavGL.setLayoutProperty(l.id, 'text-size', [
-                  'interpolate', ['linear'], ['zoom'],
-                  13, 11, 15, 14, 16.8, 16, 18.5, 18
-                ]);
-              } catch (err) {}
-            }
-          });
+            layers.forEach(l => {
+              const id = l.id.toLowerCase();
+              const isRoad = id.includes('road') || id.includes('highway') || id.includes('transportation') || id.includes('street');
+
+              if (l.type === 'line' && isRoad) {
+                try {
+                  if (id.includes('casing')) {
+                    this.mapaNavGL.setPaintProperty(l.id, 'line-color', '#182436');
+                  } else {
+                    this.mapaNavGL.setPaintProperty(l.id, 'line-color', '#25334a');
+                  }
+                } catch (err) {}
+              }
+
+              if (l.type === 'symbol' && (id.includes('label') || id.includes('name') || id.includes('street'))) {
+                try {
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-color', '#ffffff');
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-halo-color', '#090d16');
+                  this.mapaNavGL.setPaintProperty(l.id, 'text-halo-width', 2.5);
+                  this.mapaNavGL.setLayoutProperty(l.id, 'text-size', [
+                    'interpolate', ['linear'], ['zoom'],
+                    13, 11, 15, 14, 16.8, 16, 18.5, 18
+                  ]);
+                } catch (err) {}
+              }
+            });
+          }
         } catch (e) {}
 
         if (!this.mapaNavGL.getSource('rota-source')) {
@@ -3134,12 +3167,20 @@ function spxRotasApp() {
           this.mapaNavGL.addLayer({
             id: 'rota-borda', type: 'line', source: 'rota-source',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
-            paint: { 'line-color': '#0369a1', 'line-width': 12, 'line-opacity': 0.95 }
+            paint: {
+              'line-color': isClaro ? '#1e3a8a' : '#0369a1',
+              'line-width': isClaro ? 13 : 12,
+              'line-opacity': 0.95
+            }
           });
           this.mapaNavGL.addLayer({
             id: 'rota-linha', type: 'line', source: 'rota-source',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
-            paint: { 'line-color': '#38bdf8', 'line-width': 8, 'line-opacity': 1.0 }
+            paint: {
+              'line-color': isClaro ? '#2563eb' : '#38bdf8',
+              'line-width': 8,
+              'line-opacity': 1.0
+            }
           });
         }
 
@@ -3342,9 +3383,9 @@ function spxRotasApp() {
       if (this.entregaNavegacao?.is_gps_livre) {
         corFundo = '#0284c7';
       } else {
-        if (this.isPacoteConferido(this.entregaNavegacao)) corFundo = '#22c55e';
-        if (this.entregaNavegacao?.status === 'entregue') corFundo = '#ef4444';
-        if (this.entregaNavegacao?.status === 'ausente') corFundo = '#f59e0b';
+        if (this.isPacoteConferido(this.entregaNavegacao)) corFundo = '#16a34a';
+        if (this.entregaNavegacao?.status === 'entregue') corFundo = '#dc2626';
+        if (this.entregaNavegacao?.status === 'ausente') corFundo = '#d97706';
       }
 
       const textoPin = this.entregaNavegacao?.is_gps_livre ? `${numCanetao}` : `#${numCanetao}`;
