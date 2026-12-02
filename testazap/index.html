@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestaZap Serviços — Sua Agenda e Orçamentos no Piloto Automático 24h</title>
+  <meta name="description" content="Atendente de IA no WhatsApp que ouve áudios, consulta sua agenda em tempo real, marca serviços ou visitas de orçamento, evita horários encavalados e lança tudo no seu caixa.">
+  <meta name="theme-color" content="#00a884">
+
+  <!-- Mesmo Favicon do Aplicativo -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            wa: {
+              bg: '#080e12',
+              card: '#111b21',
+              border: '#1f2c33',
+              green: '#00a884',
+              greenLight: '#25D366',
+              greenDark: '#008069'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #080e12;
+      color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(0, 168, 132, 0.22) 0%, rgba(8, 14, 18, 0) 65%);
+    }
+    .wa-pattern {
+      background-color: #0b141a;
+      background-image: radial-gradient(#1b2830 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden selection:bg-wa-green selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- NAVBAR FIXA COM LOGO DO APP -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-50 bg-[#080e12]/85 backdrop-blur-lg border-b border-wa-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="./icon-192.png" onerror="this.src='./app/icon-192.png'" alt="Logo TestaZap" class="h-10 w-10 rounded-xl object-cover border border-white/15 shadow-md group-hover:scale-105 transition">
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white block leading-none">Testa<span class="text-wa-green">Zap</span></span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Serviços & Agenda IA</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-neutral-300">
+        <a href="#como-funciona" class="hover:text-wa-green transition">Como Funciona</a>
+        <a href="#profissoes" class="hover:text-wa-green transition">30+ Profissões</a>
+        <a href="#calculadora" class="hover:text-wa-green transition">Quanto Você Perde?</a>
+        <a href="#precos" class="hover:text-wa-green transition">Planos</a>
+        <a href="#faq" class="hover:text-wa-green transition">Dúvidas</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="#" class="cta-app-link hidden sm:inline-flex text-xs font-bold text-neutral-300 hover:text-white px-3 py-2 transition">
+          Entrar
+        </a>
+        <a href="#" class="cta-app-link bg-wa-green hover:bg-wa-greenLight hover:text-slate-950 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg shadow-wa-green/25 transition active:scale-95 flex items-center gap-1.5">
+          <span>Testar 3 Dias Grátis</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- (A) ATENÇÃO: HERO SECTION + SIMULAÇÃO AO VIVO -->
+  <!-- ========================================================= -->
+  <section class="relative hero-glow pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 overflow-hidden">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      
+      <!-- Lado Esquerdo: Copy Matadora -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-wa-green/10 border border-wa-green/35 text-wa-greenLight px-3.5 py-1.5 rounded-full text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-wa-greenLight animate-ping"></span>
+          <span>Atendimento IA no WhatsApp + App de Gestão com Notificações</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.12]">
+          Pare de perder clientes no WhatsApp porque você estava <span class="text-transparent bg-clip-text bg-gradient-to-r from-wa-greenLight to-emerald-300">trabalhando ou atendendo</span>.
+        </h1>
+
+        <p class="text-sm sm:text-lg text-neutral-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+          O <strong class="text-white">TestaZap Serviços</strong> responde seus clientes em 3 segundos por texto ou áudio, consulta sua agenda real, marca o <strong class="text-white">serviço ou visita de orçamento</strong> sem encavalar horários e ainda avisa você no celular e computador na hora.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+          <a href="#" class="cta-app-link w-full sm:w-auto bg-wa-green hover:bg-wa-greenLight hover:text-slate-950 text-white font-black text-sm sm:text-base px-7 py-4 rounded-2xl shadow-xl shadow-wa-green/30 transition active:scale-95 flex items-center justify-center gap-2">
+            <span>⚡ Começar 3 Dias Grátis Agora</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+          <a href="#profissoes" class="w-full sm:w-auto bg-wa-card hover:bg-[#1a272f] text-neutral-200 border border-wa-border font-bold text-sm px-6 py-4 rounded-2xl transition flex items-center justify-center gap-2">
+            <i data-lucide="play-circle" class="w-4 h-4 text-wa-green"></i>
+            <span>Ver IA no Meu Ramo</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 text-xs text-neutral-400 font-medium">
+          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Sem cartão de crédito no teste</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Usa seu WhatsApp atual</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-wa-green"></i> Depois só R$ 39,90/mês*</span>
+        </div>
+      </div>
+
+      <!-- Lado Direito: Celular Mockup com Notificação Push + Chat IA -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="relative w-full max-w-[340px]">
+          
+          <!-- Notificação Push Flutuante (Prova do App PWA) -->
+          <div class="animate-float absolute -top-5 -left-3 sm:-left-8 right-2 z-20 bg-[#182229]/95 backdrop-blur-md border-2 border-wa-green rounded-2xl p-3 shadow-2xl flex items-start gap-3">
+            <img src="./icon-192.png" onerror="this.src='./app/icon-192.png'" alt="App" class="w-10 h-10 rounded-xl shrink-0 border border-white/10">
+            <div class="min-w-0 flex-1 text-left">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase text-wa-greenLight tracking-wider">🔔 Novo Agendamento</span>
+                <span class="text-[9px] text-neutral-400">Agora</span>
+              </div>
+              <p class="text-xs font-bold text-white truncate">Rafael Mendes — Visita / Orçamento</p>
+              <p class="text-[11px] text-neutral-300 truncate">🗓️ Amanhã às 14:30 • 45 min</p>
+            </div>
+          </div>
+
+          <!-- Corpo do Smartphone -->
+          <div class="bg-[#0e161b] border-[5px] border-[#24323b] rounded-[2.5rem] shadow-2xl overflow-hidden pt-8">
+            <!-- Header WhatsApp -->
+            <div class="bg-[#1f2c33] px-4 py-3 flex items-center gap-3 border-b border-white/5">
+              <img src="./icon-192.png" onerror="this.src='./app/icon-192.png'" alt="IA" class="w-9 h-9 rounded-full object-cover">
+              <div>
+                <h4 class="text-xs font-bold text-white">Sua Empresa • Atendente IA</h4>
+                <p class="text-[10px] text-wa-greenLight font-semibold">● Online agora</p>
+              </div>
+            </div>
+
+            <!-- Conversa Simulada -->
+            <div class="wa-pattern p-3.5 space-y-3 text-[11px] leading-relaxed">
+              <!-- Mensagem Cliente (Áudio) -->
+              <div class="flex justify-end">
+                <div class="bg-[#005c4b] text-white px-3 py-2 rounded-2xl rounded-tr-none max-w-[85%] shadow">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+                    <div class="h-1.5 w-24 bg-white/30 rounded-full overflow-hidden"><div class="h-full w-2/3 bg-white"></div></div>
+                    <span class="text-[9px] text-emerald-200">0:08</span>
+                  </div>
+                  <p class="text-[10px] text-emerald-100/90 mt-1 italic">"Boa tarde, quero marcar um horário pra amanhã às 14h!"</p>
+                </div>
+              </div>
+
+              <!-- Resposta IA -->
+              <div class="flex justify-start">
+                <div class="bg-[#1f2c33] text-neutral-100 px-3 py-2.5 rounded-2xl rounded-tl-none max-w-[88%] shadow border border-white/5">
+                  Olá Rafael! Tudo bem? 😊 Acabei de consultar nossa agenda e às <strong>14:00</strong> já temos um atendimento que vai até <strong>14:30</strong>.<br><br>
+                  Tenho horário livre logo em seguida às <strong>14:30</strong>. Posso confirmar pra você?
+                </div>
+              </div>
+
+              <!-- Cliente Confirma -->
+              <div class="flex justify-end">
+                <div class="bg-[#005c4b] text-white px-3 py-2 rounded-2xl rounded-tr-none max-w-[80%] shadow">
+                  Pode fechar às 14:30 sim!
+                </div>
+              </div>
+
+              <!-- IA Confirma -->
+              <div class="flex justify-start">
+                <div class="bg-[#1f2c33] text-neutral-100 px-3 py-2.5 rounded-2xl rounded-tl-none max-w-[88%] shadow border border-white/5">
+                  ✅ <strong>Agendado com sucesso!</strong><br>
+                  📌 Serviço: Avaliação / Orçamento<br>
+                  🗓️ Amanhã às <strong>14:30</strong><br>
+                  Te esperamos lá!
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- (I) INTERESSE: O PROBLEMA QUE DESTRÓI SEU LUCRO + COMO FUNCIONA -->
+  <!-- ========================================================= -->
+  <section class="py-14 px-4 sm:px-6 border-y border-wa-border bg-[#0b1216]">
+    <div class="max-w-5xl mx-auto text-center space-y-10">
+      <div class="space-y-2 max-w-2xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest text-amber-400">A Realidade do Prestador de Serviços</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">Quem demora para responder no WhatsApp <span class="text-red-400">paga a conta do concorrente</span>.</h2>
+        <p class="text-xs sm:text-sm text-neutral-400">Quando um cliente precisa de um advogado, dentista, barbeiro, agência ou encanador, ele manda mensagem para 3 contatos ao mesmo tempo. <strong>O primeiro que atende bem e já agenda o horário leva o dinheiro.</strong></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center"><i data-lucide="phone-missed" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Com as mãos ocupadas</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Você está cortando cabelo, em audiência, atendendo paciente ou em cima de uma obra. Quando pega no celular 1 hora depois, o cliente já fechou com outro.</p>
+        </div>
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center"><i data-lucide="calendar-x-2" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Agenda bagunçada no papel</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Esquecer um cliente marcado, encavalar dois serviços no mesmo horário ou perder o controle de quem pagou e quem cancelou destrói sua reputação.</p>
+        </div>
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center"><i data-lucide="trending-down" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Dinheiro sumindo sem caixa</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Trabalhar o mês inteiro e no final não saber quanto entrou no PIX, quanto gastou com material ou qual foi o lucro real do seu negócio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA EM 3 PASSOS -->
+  <section id="como-funciona" class="py-16 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-10">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-black uppercase tracking-widest text-wa-green">Simples de Verdade</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">Configurado e rodando em menos de 3 minutos</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl relative space-y-3">
+          <span class="text-4xl font-black text-wa-green/20 absolute top-4 right-5">01</span>
+          <div class="w-12 h-12 rounded-2xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+          <h3 class="font-bold text-lg text-white">Escolha sua Profissão</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">São mais de <strong>30 modelos prontos</strong> com textos, regras e tabela de preços + duração já preenchidos. Você só ajusta o que quiser.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl relative space-y-3">
+          <span class="text-4xl font-black text-wa-green/20 absolute top-4 right-5">02</span>
+          <div class="w-12 h-12 rounded-2xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="qr-code" class="w-6 h-6"></i></div>
+          <h3 class="font-bold text-lg text-white">Leia o QR Code do Zap</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Pareie o seu WhatsApp em 1 clique igual ao WhatsApp Web. Sem chip novo, sem perder suas conversas antigas e sem burocracia.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl relative space-y-3">
+          <span class="text-4xl font-black text-wa-green/20 absolute top-4 right-5">03</span>
+          <div class="w-12 h-12 rounded-2xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="bell-ring" class="w-6 h-6"></i></div>
+          <h3 class="font-bold text-lg text-white">Receba Alertas e Lucre</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">A IA atende 24h, agenda execuções ou visitas de orçamento e manda <strong>notificação no seu celular e computador</strong> na hora.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- EXPLORADOR INTERATIVO DE PROFISSÕES (30+ NICHOS) -->
+  <!-- ========================================================= -->
+  <section id="profissoes" class="py-16 px-4 sm:px-6 bg-[#0b1216] border-y border-wa-border">
+    <div class="max-w-5xl mx-auto space-y-8">
+      <div class="text-center space-y-2 max-w-3xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest text-wa-green">Para Execução ou Visita de Orçamento</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">Feito sob medida para <span class="text-wa-green">todo prestador de serviços</span></h2>
+        <p class="text-xs sm:text-sm text-neutral-400">Clique em uma categoria abaixo para ver como o TestaZap trabalha no seu ramo:</p>
+      </div>
+
+      <!-- Botões de Categoria -->
+      <div class="flex flex-wrap justify-center gap-2">
+        <button onclick="mostrarNichoLP('obras')" id="tab-lp-obras" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-green text-white shadow-lg transition">🧱 Reformas, Obras & Manutenção</button>
+        <button onclick="mostrarNichoLP('juridico')" id="tab-lp-juridico" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-card text-neutral-300 border border-wa-border hover:border-wa-green transition">⚖️ Advocacia, Agências & Consultoria</button>
+        <button onclick="mostrarNichoLP('saude')" id="tab-lp-saude" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-card text-neutral-300 border border-wa-border hover:border-wa-green transition">🦷 Saúde, Dentistas & Pet</button>
+        <button onclick="mostrarNichoLP('beleza')" id="tab-lp-beleza" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-card text-neutral-300 border border-wa-border hover:border-wa-green transition">💈 Beleza, Estética & Tatuagem</button>
+      </div>
+
+      <!-- Painel Dinâmico do Nicho -->
+      <div id="box-nicho-lp" class="bg-wa-card border border-wa-border rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center shadow-2xl">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- (D) DESEJO: 6 SUPER RECURSOS + CALCULADORA DE ROI -->
+  <!-- ========================================================= -->
+  <section class="py-16 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-12">
+      <div class="text-center space-y-2 max-w-2xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest text-wa-green">Tecnologia Exclusiva</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">Muito mais que um robô de respostas prontas</h2>
+        <p class="text-xs sm:text-sm text-neutral-400">Esqueça menus robóticos de "Digite 1 para falar com atendente". Seus clientes conversam naturalmente.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-wa-green/15 text-wa-green flex items-center justify-center"><i data-lucide="audio-lines" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Ouve Áudios e Responde em Voz</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Seu cliente mandou um áudio de 30 segundos explicando o problema? A IA transcreve na hora, entende tudo e responde de forma natural e limpa.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center"><i data-lucide="shield-alert" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Zero Horários Encavalados</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Você define quanto tempo dura cada serviço (30min, 1h, 2h). O sistema calcula início e término e bloqueia automaticamente qualquer conflito.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="smartphone" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">App Instalável + Notificação Direta</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Instale no Android, iPhone ou Computador. Receba alerta com nome, serviço e hora — clicou na notificação, abre direto no agendamento!</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-green-500/15 text-green-400 flex items-center justify-center"><i data-lucide="message-circle" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">1 Clique pro WhatsApp do Cliente</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Precisa tirar uma dúvida, pedir uma foto da obra ou avisar que está chegando? Cada card da agenda tem botão direto para abrir o chat no WhatsApp.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Caixa e Gráficos Automáticos</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Terminou o atendimento? Clique em "Concluir" e o valor já entra no seu financeiro por PIX, dinheiro ou cartão, com gráficos de lucro líquido.</p>
+        </div>
+
+        <div class="bg-wa-card border border-wa-border p-6 rounded-2xl space-y-3 hover:border-wa-green/60 transition">
+          <div class="w-11 h-11 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center"><i data-lucide="globe" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-base text-white">Avisos do Dia & Multi-Idioma</h3>
+          <p class="text-xs text-neutral-400 leading-relaxed">Precisou fechar a tarde por imprevisto? Coloque no aviso de prioridade máxima e a IA obedece na hora. Funciona em Português, Inglês e Espanhol.</p>
+        </div>
+      </div>
+
+      <!-- CALCULADORA DE ROI INTERATIVA -->
+      <div id="calculadora" class="bg-gradient-to-br from-[#111b21] to-[#0b141a] border-2 border-wa-green/40 rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <div class="space-y-5">
+            <span class="text-xs font-black uppercase tracking-widest text-amber-400">Faça as Contas Agora</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-white">Quanto dinheiro você está deixando na mesa todo mês?</h3>
+            
+            <div class="space-y-4 pt-2">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="text-neutral-300">Clientes perdidos por demora no Zap (por semana):</span>
+                  <span id="calc-clientes-lbl" class="text-wa-greenLight font-mono text-sm">3 clientes/sem</span>
+                </div>
+                <input type="range" id="calc-clientes" min="1" max="15" value="3" oninput="atualizarCalculadoraROI()" class="w-full accent-wa-green cursor-pointer">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                  <span class="text-neutral-300">Valor médio do seu serviço / contrato:</span>
+                  <span id="calc-ticket-lbl" class="text-wa-greenLight font-mono text-sm">R$ 150</span>
+                </div>
+                <input type="range" id="calc-ticket" min="30" max="1500" step="10" value="150" oninput="atualizarCalculadoraROI()" class="w-full accent-wa-green cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#080e12] border border-wa-border rounded-2xl p-6 text-center space-y-3">
+            <p class="text-xs font-bold uppercase text-neutral-400">Prejuízo estimado por não responder na hora:</p>
+            <div id="calc-perda-mensal" class="text-4xl sm:text-5xl font-black text-red-400 font-mono">R$ 1.800/mês</div>
+            <p class="text-xs text-neutral-400 leading-relaxed">
+              Com apenas <strong class="text-white">1 único cliente recuperado</strong> pela IA, você já paga o TestaZap (<strong class="text-wa-greenLight">R$ 39,90/mês</strong>) e ainda sobra lucro no bolso.
+            </p>
+            <div class="pt-2">
+              <a href="#" class="cta-app-link inline-flex w-full justify-center bg-wa-green hover:bg-wa-greenLight hover:text-slate-950 text-white font-black text-xs uppercase tracking-wider py-3.5 rounded-xl transition shadow-lg">
+                Recuperar Esses Clientes Agora →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- PROVA SOCIAL POR SEGMENTO -->
+  <!-- ========================================================= -->
+  <section class="py-12 px-4 sm:px-6 bg-[#0b1216] border-y border-wa-border">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bg-wa-card border border-wa-border p-5 rounded-2xl space-y-3">
+        <div class="flex text-amber-400 text-xs">★★★★★</div>
+        <p class="text-xs text-neutral-300 italic leading-relaxed">"Eu perdia metade dos clientes porque não podia parar a instalação de ar-condicionado pra digitar no WhatsApp. Hoje a IA marca a visita de orçamento e já me manda notificação com o número do cliente."</p>
+        <div class="pt-1 border-t border-wa-border">
+          <p class="text-xs font-bold text-white">André S.</p>
+          <p class="text-[10px] text-wa-green">Refrigeração & Climatização</p>
+        </div>
+      </div>
+
+      <div class="bg-wa-card border border-wa-border p-5 rounded-2xl space-y-3">
+        <div class="flex text-amber-400 text-xs">★★★★★</div>
+        <p class="text-xs text-neutral-300 italic leading-relaxed">"Nossos pacientes mandam áudio direto. O TestaZap entende o áudio, vê qual horário está livre na clínica e já agenda sem encavalar limpeza com avaliação. Diminuiu nossas faltas."</p>
+        <div class="pt-1 border-t border-wa-border">
+          <p class="text-xs font-bold text-white">Dra. Sofia R.</p>
+          <p class="text-[10px] text-wa-green">Clínica Odontológica</p>
+        </div>
+      </div>
+
+      <div class="bg-wa-card border border-wa-border p-5 rounded-2xl space-y-3">
+        <div class="flex text-amber-400 text-xs">★★★★★</div>
+        <p class="text-xs text-neutral-300 italic leading-relaxed">"Para nossa agência de marketing e para meus atendimentos jurídicos foi divisor de águas: faz a triagem inicial, agenda a reunião de orçamento e já registra o valor quando concluímos."</p>
+        <div class="pt-1 border-t border-wa-border">
+          <p class="text-xs font-bold text-white">Lucas & Beatriz M.</p>
+          <p class="text-[10px] text-wa-green">Agência & Escritório</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- (A) AÇÃO: PREÇO ÚNICO IRRESISTÍVEL & GARANTIA -->
+  <!-- ========================================================= -->
+  <section id="precos" class="py-16 sm:py-20 px-4 sm:px-6 hero-glow">
+    <div class="max-w-xl mx-auto text-center space-y-8">
+      <div class="space-y-2">
+        <span class="text-xs font-black uppercase tracking-widest text-wa-green">Oferta de Lançamento</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white">Mais barato que um café por dia</h2>
+        <p class="text-xs sm:text-sm text-neutral-400">Uma recepcionista custa mais de R$ 1.800/mês e não trabalha de madrugada ou domingo. Tenha seu sistema completo agora:</p>
+      </div>
+
+      <div class="bg-wa-card border-2 border-wa-green rounded-3xl p-7 sm:p-9 shadow-2xl relative overflow-hidden space-y-6">
+        <div class="inline-block bg-wa-green/20 text-wa-greenLight border border-wa-green/40 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider">
+          🎁 3 Dias Grátis para Testar Tudo
+        </div>
+
+        <div class="space-y-1">
+          <p class="text-xs text-neutral-400 line-through">De R$ 149,90/mês por apenas:</p>
+          <div class="flex items-baseline justify-center gap-1">
+            <span class="text-lg font-bold text-neutral-300">R$</span>
+            <span class="text-6xl font-black text-white tracking-tight">39,90</span>
+            <span class="text-sm font-bold text-neutral-400">/mês</span>
+          </div>
+          <p class="text-xs font-bold text-wa-greenLight pt-1">
+            Nos 3 primeiros meses! (Apenas R$ 1,33 por dia)
+          </p>
+          <p class="text-[11px] text-neutral-400">
+            A partir do 4º mês: R$ 89,90/mês via PIX automático. Cancele quando quiser, zero multa.
+          </p>
+        </div>
+
+        <ul class="space-y-2.5 text-left text-xs text-neutral-200 border-y border-wa-border py-5">
+          <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-wa-green shrink-0"></i><span>Atendente IA 24h no <strong>seu WhatsApp oficial</strong> (Texto + Áudio)</span></li>
+          <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-wa-green shrink-0"></i><span>30+ modelos prontos (Execução, Visitas Técnicas e Orçamentos)</span></li>
+          <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-wa-green shrink-0"></i><span>Agenda inteligente com duração por serviço e bloqueio de conflitos</span></li>
+          <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-wa-green shrink-0"></i><span>App PWA instalável no <strong>Celular e Computador</strong> com notificações</span></li>
+          <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-wa-green shrink-0"></i><span>Painel Financeiro completo + Gráficos + Botão direto pro WhatsApp</span></li>
+        </ul>
+
+        <a href="#" class="cta-app-link w-full bg-wa-green hover:bg-wa-greenLight hover:text-slate-950 text-white font-black text-sm sm:text-base py-4 px-6 rounded-2xl shadow-xl shadow-wa-green/35 transition active:scale-95 flex items-center justify-center gap-2">
+          <span>🚀 Criar Minha Conta Grátis (3 Dias)</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </a>
+
+        <p class="text-[11px] text-neutral-400 flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-wa-green"></i>
+          Não pedimos cartão de crédito para iniciar os 3 dias grátis.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- FAQ (QUEBRA DE OBJEÇÕES) -->
+  <!-- ========================================================= -->
+  <section id="faq" class="py-14 px-4 sm:px-6 bg-[#0b1216] border-t border-wa-border">
+    <div class="max-w-3xl mx-auto space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-black text-center text-white">Dúvidas Frequentes</h2>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <details class="bg-wa-card border border-wa-border rounded-2xl p-4 cursor-pointer group" open>
+          <summary class="font-bold text-white flex justify-between items-center list-none">
+            <span>Preciso comprar um número novo ou chip para usar?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-wa-green group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-neutral-400 mt-2.5 leading-relaxed text-xs">Não! Você conecta o mesmo número de WhatsApp que seus clientes já chamam hoje, lendo o QR Code direto no painel em 10 segundos.</p>
+        </details>
+
+        <details class="bg-wa-card border border-wa-border rounded-2xl p-4 cursor-pointer group">
+          <summary class="font-bold text-white flex justify-between items-center list-none">
+            <span>Meu trabalho depende de orçamento presencial (Pedreiro, Marceneiro, Advogado, Agência). Funciona?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-wa-green group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-neutral-400 mt-2.5 leading-relaxed text-xs">Sim! Você pode cadastrar serviços de "Visita Técnica / Reunião de Orçamento" (gratuitos ou com taxa de visita) com duração de 30 a 60 minutos. A IA faz a triagem do que o cliente precisa, marca a visita/reunião na sua agenda e você fecha o contrato pessoalmente ou pelo botão de WhatsApp no card.</p>
+        </details>
+
+        <details class="bg-wa-card border border-wa-border rounded-2xl p-4 cursor-pointer group">
+          <summary class="font-bold text-white flex justify-between items-center list-none">
+            <span>Funciona no celular e no computador? Recebo aviso de novo agendamento?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-wa-green group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-neutral-400 mt-2.5 leading-relaxed text-xs">Sim! O sistema é um App PWA instalável no Android, iPhone, Windows e Mac. Sempre que um horário é agendado, você recebe uma notificação mostrando cliente, serviço e horário — clicando nela, o app abre direto no agendamento.</p>
+        </details>
+
+        <details class="bg-wa-card border border-wa-border rounded-2xl p-4 cursor-pointer group">
+          <summary class="font-bold text-white flex justify-between items-center list-none">
+            <span>Como funciona o pagamento e o cancelamento?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-wa-green group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-neutral-400 mt-2.5 leading-relaxed text-xs">Você testa grátis por 3 dias sem cadastrar cartão. Se gostar, gera o PIX no painel por R$ 39,90/mês nos 3 primeiros meses (e R$ 89,90/mês a partir do 4º mês). Não tem fidelidade nem multa: se não quiser renovar o próximo mês, basta não pagar o PIX.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER COM LOGO DO APP -->
+  <footer class="py-10 px-4 sm:px-6 border-t border-wa-border bg-[#080e12] text-center space-y-4">
+    <div class="flex items-center justify-center gap-2.5">
+      <img src="./icon-192.png" onerror="this.src='./app/icon-192.png'" alt="TestaZap" class="h-8 w-8 rounded-lg object-cover border border-white/10">
+      <span class="font-extrabold text-sm text-white">Testa<span class="text-wa-green">Zap</span> Serviços</span>
+    </div>
+    <p class="text-xs text-neutral-500">
+      © 2026 TestaZap Serviços — Desenvolvido por <a href="https://studiotesta.com.br" target="_blank" class="text-wa-green font-bold hover:underline">STUDIOTESTA</a>
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPTS INTERATIVOS -->
+  <!-- ========================================================= -->
+  <script>
+    lucide.createIcons();
+
+    // AJUSTE AQUI SE O APP ESTIVER EM OUTRA PASTA (ex: './app/' ou './index.html')
+    const APP_URL = './app/';
+
+    document.querySelectorAll('.cta-app-link').forEach(link => {
+      link.setAttribute('href', APP_URL);
+    });
+
+    const DADOS_NICHOS_LP = {
+      obras: {
+        titulo: "Obras, Reformas, Elétrica, Hidráulica & Manutenção",
+        profissoes: "Pedreiro • Encanador • Eletricista • Marceneiro • Ar-Condicionado • Pintor • Vidraceiro • Assistência Técnica • Oficina",
+        descricao: "Você não precisa ficar sujo de poeira tentando digitar no WhatsApp. A IA pergunta o bairro e o problema, explica se há taxa de visita e já agenda a Visita de Orçamento ou Execução no seu horário livre.",
+        exemploCliente: "Boa noite! Preciso de um eletricista pra trocar meu disjuntor que tá desarmando e fazer orçamento de chuveiro.",
+        exemploIA: "Boa noite! 😊 Podemos agendar sim! Para troca de disjuntor a mão de obra padrão é R$ 150,00 (ou fazemos Visita de Orçamento por R$ 50,00 abatidos no serviço). Temos horário livre amanhã às 09:00 ou às 14:30. Qual prefere?"
+      },
+      juridico: {
+        titulo: "Advocacia, Agências de Marketing, Publicidade & Consultorias",
+        profissoes: "Advogados • Marketing Digital • Publicidade & Design • Contabilidade • Imobiliárias • Fotógrafos",
+        descricao: "Qualifique seus leads em segundos! A IA identifica o segmento ou área jurídica do cliente, pergunta se prefere reunião online ou presencial e já trava a reunião de diagnóstico/orçamento na agenda.",
+        exemploCliente: "Olá, tenho interesse em gestão de tráfego pago e anúncios para minha empresa.",
+        exemploIA: "Olá! Que ótimo receber seu contato 🚀 Para prepararmos uma proposta assertiva, qual é o segmento da sua empresa? Já tenho horários disponíveis amanhã às 10:00 ou 15:00 para nossa Reunião de Diagnóstico & Orçamento (45 min)."
+      },
+      saude: {
+        titulo: "Dentistas, Clínicas Médicas, Psicólogos & Mundo Pet",
+        profissoes: "Dentistas • Médicos • Psicólogos • Nutricionistas • Fisioterapeutas • Pet Shop & Banho/Tosa • Veterinários",
+        descricao: "Atendimento humanizado que entende áudios, diferencia primeira consulta de retorno, verifica duração exata de cada procedimento e reduz faltas com botão direto de lembrete no WhatsApp.",
+        exemploCliente: "Oi, gostaria de marcar uma avaliação com o dentista e saber o valor da limpeza.",
+        exemploIA: "Oi! Tudo bem? 😊 Nossa Consulta de Avaliação é R$ 100,00 (30 min) e a Limpeza Completa é R$ 180,00 (45 min). Consultei a agenda da Dra. Sofia e temos vaga hoje às 16:15 ou amanhã às 09:30. Qual fica melhor?"
+      },
+      beleza: {
+        titulo: "Barbearias, Salões, Nail Designers, Estética & Tattoo",
+        profissoes: "Barbearias • Salões de Beleza • Manicure & Cílios • Clínicas de Estética • Estúdios de Tatuagem & Piercing",
+        descricao: "Chega de cliente esperando resposta enquanto você está com a tesoura ou máquina na mão. A IA sabe que um Combo Corte + Barba leva 60 min e um Alongamento leva 2h — nunca mais encavala sua cadeira!",
+        exemploCliente: "Fala mano, tem horário pra corte e barba hoje no final da tarde?",
+        exemploIA: "Fala parceiro! 💈 O Combo Corte + Barba (R$ 65,00 • 60 min) está livre hoje às 18:00 ou às 19:00! Quer que eu já deixe reservado no seu nome?"
+      }
+    };
+
+    function mostrarNichoLP(chave) {
+      ['obras', 'juridico', 'saude', 'beleza'].forEach(k => {
+        const btn = document.getElementById(`tab-lp-${k}`);
+        if (btn) {
+          btn.className = k === chave
+            ? "px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-green text-white shadow-lg transition"
+            : "px-4 py-2.5 rounded-xl text-xs font-bold bg-wa-card text-neutral-300 border border-wa-border hover:border-wa-green transition";
+        }
+      });
+
+      const d = DADOS_NICHOS_LP[chave];
+      document.getElementById('box-nicho-lp').innerHTML = `
+        <div class="space-y-4 text-left">
+          <h3 class="text-xl sm:text-2xl font-black text-white">${d.titulo}</h3>
+          <p class="text-[11px] font-bold text-wa-greenLight leading-relaxed">${d.profissoes}</p>
+          <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">${d.descricao}</p>
+          <a href="${APP_URL}" class="inline-flex items-center gap-2 text-xs font-black text-wa-greenLight hover:underline pt-1">
+            <span>Testar este modelo grátis por 3 dias</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        <div class="wa-pattern p-4 rounded-2xl border border-wa-border space-y-3 text-xs">
+          <div class="flex justify-end">
+            <div class="bg-[#005c4b] text-white px-3.5 py-2.5 rounded-2xl rounded-tr-none max-w-[88%] shadow">
+              ${d.exemploCliente}
+            </div>
+          </div>
+          <div class="flex justify-start">
+            <div class="bg-[#1f2c33] text-neutral-100 px-3.5 py-2.5 rounded-2xl rounded-tl-none max-w-[92%] shadow border border-white/5">
+              ${d.exemploIA}
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function atualizarCalculadoraROI() {
+      const clientesSem = parseInt(document.getElementById('calc-clientes').value || 3, 10);
+      const ticket = parseInt(document.getElementById('calc-ticket').value || 150, 10);
+      const perdaMes = clientesSem * 4 * ticket;
+
+      document.getElementById('calc-clientes-lbl').innerText = `${clientesSem} ${clientesSem === 1 ? 'cliente/sem' : 'clientes/sem'}`;
+      document.getElementById('calc-ticket-lbl').innerText = `R$ ${ticket.toLocaleString('pt-BR')}`;
+      document.getElementById('calc-perda-mensal').innerText = `R$ ${perdaMes.toLocaleString('pt-BR')}/mês`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      mostrarNichoLP('obras');
+      atualizarCalculadoraROI();
+    });
+  </script>
+</body>
+</html>
