@@ -1,6 +1,8 @@
 /* ==========================================================================
-   SPXrotas Pro v3.5.0 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.5.1 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
+   Agrupamento Rigoroso por Endereço Exato (Rua + Número + Cidade, incluindo + +),
+   Baixa Unitária Automática para Números Diferentes na Mesma Parada SPX,
    GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
    user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
    de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
@@ -244,6 +246,87 @@ function spxRotasApp() {
     isStandalone: false,
     isIOS: false,
     isMobile: false,
+
+    // =========================================================================
+    // NORMALIZAÇÃO E COMPARAÇÃO RIGOROSA DE ENDEREÇO EXATO (RUA + NÚMERO)
+    // =========================================================================
+    normalizarTextoBasico(txt) {
+      return String(txt || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    },
+
+    extrairRuaENumero(item) {
+      if (!item) return { rua: '', numero: '', cidade: '' };
+      const end = String(item.endereco || '').trim();
+      const partes = end.split(',');
+      let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
+      ruaRaw = ruaRaw
+        .replace(/^r\.?\s+/, 'rua ')
+        .replace(/^av\.?\s+/, 'avenida ')
+        .replace(/^est\.?\s+/, 'estrada ')
+        .replace(/^rod\.?\s+/, 'rodovia ')
+        .replace(/^al\.?\s+/, 'alameda ')
+        .replace(/^trav\.?\s+|^tv\.?\s+/, 'travessa ')
+        .replace(/[^\w\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
+      let numero = '';
+      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw);
+      if (!isSN) {
+        const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
+        if (m) numero = m[1];
+      }
+      if (!numero && !isSN && item.numero && /^\d{1,5}$/.test(String(item.numero).trim())) {
+        numero = String(item.numero).trim();
+      }
+      if (!numero && !isSN && partes.length === 1) {
+        const mFim = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
+        if (mFim) {
+          ruaRaw = mFim[1].trim();
+          numero = mFim[2];
+        }
+      }
+
+      const cidade = this.normalizarTextoBasico(item.cidade || '');
+      return { rua: ruaRaw, numero, cidade };
+    },
+
+    saoMesmoEnderecoExato(a, b) {
+      if (!a || !b) return false;
+      const infoA = this.extrairRuaENumero(a);
+      const infoB = this.extrairRuaENumero(b);
+
+      if (!infoA.rua || !infoB.rua) return false;
+      if (infoA.cidade && infoB.cidade && infoA.cidade !== infoB.cidade) return false;
+      if (infoA.rua !== infoB.rua) return false;
+
+      // Se ambos possuem número predial: só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
+      if (infoA.numero && infoB.numero) {
+        if (infoA.numero !== infoB.numero) return false;
+        if (a.latitude && a.longitude && b.latitude && b.longitude) {
+          const d = this.calcularDistancia(Number(a.latitude), Number(a.longitude), Number(b.latitude), Number(b.longitude));
+          if (d > 500) return false;
+        }
+        return true;
+      }
+
+      // Se algum é S/N (sem número), só agrupa se texto completo idêntico ou mesmo ponto (<= 25m) na mesma rua
+      const endA = this.normalizarTextoBasico(a.endereco);
+      const endB = this.normalizarTextoBasico(b.endereco);
+      if (endA === endB) return true;
+
+      if (a.latitude && a.longitude && b.latitude && b.longitude) {
+        const d = this.calcularDistancia(Number(a.latitude), Number(a.longitude), Number(b.latitude), Number(b.longitude));
+        return d <= 25 && infoA.rua === infoB.rua;
+      }
+      return false;
+    },
 
     // =========================================================================
     // TRAVA DO BOTÃO VOLTAR DO ANDROID (IMPEDE VOLTAR PARA DIRECTUS / GOOGLE)
@@ -2147,12 +2230,7 @@ function spxRotasApp() {
     get pacotesMesmoLocal() {
       if (!this.entregaAtual) return [];
       const cur = this.entregaAtual;
-      const mesmaRua = (e) => (e.endereco || '').split(',')[0].toLowerCase().trim() === (cur.endereco || '').split(',')[0].toLowerCase().trim();
-
-      const lista = this.naoEntregues.filter(e =>
-        (e.cidade === cur.cidade && e.parada_shopee && cur.parada_shopee && e.parada_shopee === cur.parada_shopee && mesmaRua(e)) ||
-        (e.cidade === cur.cidade && mesmaRua(e) && Math.abs(e.latitude - cur.latitude) < 0.0001 && Math.abs(e.longitude - cur.longitude) < 0.0001)
-      );
+      const lista = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, cur));
 
       if (lista.length > 1 && 'vibrate' in navigator) navigator.vibrate(80);
       return lista;
@@ -2660,9 +2738,11 @@ function spxRotasApp() {
     },
 
     async concluirEntrega(entrega) {
-      const mesmoLocal = this.pacotesMesmoLocal;
+      // Só agrupa para baixa conjunta se forem pacotes no EXATO MESMO ENDEREÇO (Rua + Número)
+      const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega));
       if (mesmoLocal.length > 1) {
-        const conf = confirm(`Há ${mesmoLocal.length} pacotes nesta Parada. Deseja marcar TODOS como entregues?`);
+        const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
+        const conf = confirm(`Há ${mesmoLocal.length} pacotes neste mesmo endereço (${endCurto}). Deseja marcar TODOS como entregues?`);
         if (conf) {
           for (const p of mesmoLocal) { 
             await this.registrarConclusaoComTelemetria(p, 'entregue');
@@ -3985,6 +4065,11 @@ function spxRotasApp() {
               }
             });
 
+            // Recalcula total_no_local por endereço exato (inclui avulsos + + e exclui números diferentes)
+            entregasServidor.forEach(e => {
+              e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x)).length || 1;
+            });
+
             this.idsConferidos = novosConferidos;
             this.salvarConferidosLocal();
             this.entregas = entregasServidor.sort((a, b) => (Number(a.ordem_entrega) || 0) - (Number(b.ordem_entrega) || 0));
@@ -4182,18 +4267,9 @@ function spxRotasApp() {
         });
       }
 
-      const contagem = {};
+      // Contagem rigorosa por endereço exato (inclui + + no mesmo endereço e separa números diferentes)
       lista.forEach(i => {
-        if (i.parada_shopee) {
-          const k = `${i.cidade}_${i.endereco.split(',')[0].toLowerCase().trim()}_${i.parada_shopee}`;
-          contagem[k] = (contagem[k] || 0) + 1;
-        }
-      });
-      lista.forEach(i => {
-        if (i.parada_shopee) {
-          const k = `${i.cidade}_${i.endereco.split(',')[0].toLowerCase().trim()}_${i.parada_shopee}`;
-          i.total_no_local = contagem[k] || 1;
-        } else i.total_no_local = 1;
+        i.total_no_local = lista.filter(x => this.saoMesmoEnderecoExato(i, x)).length || 1;
       });
 
       return lista;
