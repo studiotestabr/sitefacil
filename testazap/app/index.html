@@ -615,34 +615,91 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 4: CONEXÃO WHATSAPP -->
+          <!-- ABA 4: CONEXÃO WHATSAPP (CÓDIGO + QR CODE) -->
           <!-- ========================================== -->
           <section id="aba-conexao" class="hidden w-full flex flex-col items-center justify-center space-y-6">
-            <div id="painel-qrcode-geral" class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-6 text-center">
-              <div class="space-y-2">
-                <h3 class="text-xl font-bold">Escaneie o QR Code no seu WhatsApp</h3>
-                <p class="text-xs text-neutral-500 max-w-md mx-auto">Abra o WhatsApp > Aparelhos Conectados > Conectar Aparelho:</p>
+            <div id="painel-qrcode-geral" class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-6 sm:p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark space-y-5 text-center">
+              
+              <div class="space-y-1.5">
+                <h3 class="text-xl font-bold">Conectar seu WhatsApp à IA</h3>
+                <p class="text-xs text-neutral-500 max-w-md mx-auto">Escolha como deseja parear seu número oficial:</p>
               </div>
-              <div class="text-left space-y-1">
-                <label class="text-xs font-semibold uppercase tracking-wider text-neutral-500">Instância:</label>
-                <div class="flex gap-2">
-                  <input type="text" id="instanceName" readonly class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm opacity-80 cursor-not-allowed">
-                  <button onclick="gerarQrCode()" id="btn-gerar-qr" class="bg-wa-green hover:bg-wa-greenDark text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition shadow-md">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Gerar QR Code
-                  </button>
+
+              <!-- Seletor de Modo: Código (Mesmo Celular) vs QR Code (PC) -->
+              <div class="flex rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark p-1 text-xs font-bold border border-wa-borderLight dark:border-wa-borderDark">
+                <button type="button" onclick="alternarModoConexao('codigo')" id="tab-conn-codigo" class="flex-1 py-2.5 px-3 rounded-lg bg-wa-green text-white shadow transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i> Código (Mesmo Celular)
+                </button>
+                <button type="button" onclick="alternarModoConexao('qrcode')" id="tab-conn-qrcode" class="flex-1 py-2.5 px-3 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-white transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i> QR Code (Outro Aparelho)
+                </button>
+              </div>
+
+              <!-- Instância (discreta) -->
+              <div class="flex items-center justify-between text-[11px] text-neutral-500 bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark/60 px-3.5 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+                <span class="font-semibold uppercase">ID da Instância:</span>
+                <input type="text" id="instanceName" readonly class="bg-transparent text-right font-mono font-bold text-wa-green focus:outline-none cursor-default">
+              </div>
+
+              <!-- MODO A: CONEXÃO POR CÓDIGO DE PAREAMENTO (MESMO CELULAR) -->
+              <div id="modo-conexao-codigo" class="space-y-4 text-left">
+                <div>
+                  <label class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Número do WhatsApp com DDD:</label>
+                  <div class="flex flex-col sm:flex-row gap-2 mt-1">
+                    <input type="tel" id="wa-numero-pareamento" placeholder="Ex: 13999999999" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark text-sm font-mono focus:outline-none focus:border-wa-green">
+                    <button type="button" onclick="gerarConexaoWhatsApp('codigo')" id="btn-gerar-codigo" class="bg-wa-green hover:bg-wa-greenDark text-white px-5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition shadow-md whitespace-nowrap">
+                      <i data-lucide="key-round" class="w-4 h-4"></i> Gerar Código
+                    </button>
+                  </div>
+                </div>
+
+                <div id="codigo-box-container" class="flex flex-col items-center justify-center p-6 bg-wa-sidebarLight dark:bg-wa-sidebarDark rounded-xl border border-dashed border-wa-borderLight dark:border-wa-borderDark min-h-[220px] text-center space-y-4">
+                  <div id="codigo-loading" class="hidden flex flex-col items-center space-y-3">
+                    <div class="w-9 h-9 border-4 border-wa-green border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-xs text-neutral-400">Gerando código de pareamento...</span>
+                  </div>
+
+                  <div id="codigo-placeholder" class="space-y-2 text-neutral-400">
+                    <i data-lucide="hash" class="w-12 h-12 mx-auto stroke-1"></i>
+                    <p class="text-xs max-w-xs">Digite seu WhatsApp com DDD e clique em <strong>"Gerar Código"</strong> para conectar sem câmera.</p>
+                  </div>
+
+                  <div id="codigo-resultado" class="hidden w-full space-y-4">
+                    <p class="text-xs font-semibold text-wa-green animate-pulse">● Digite ou cole este código no seu WhatsApp:</p>
+                    <div id="pairing-code-display" class="text-3xl sm:text-4xl font-black font-mono tracking-[0.22em] text-neutral-900 dark:text-white bg-white dark:bg-wa-panelDark py-4 px-5 rounded-2xl border-2 border-wa-green shadow-inner select-all">
+                      ---- ----
+                    </div>
+                    <button type="button" onclick="copiarCodigoPareamento()" class="w-full sm:w-auto mx-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow">
+                      <i data-lucide="copy" class="w-4 h-4"></i> Copiar Código
+                    </button>
+                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400 text-left bg-white/60 dark:bg-black/20 p-3.5 rounded-xl space-y-1">
+                      <p><strong>Como usar no mesmo celular:</strong></p>
+                      <p>1. Abra o <strong>WhatsApp</strong> &gt; <strong>Aparelhos Conectados</strong> &gt; <strong>Conectar Aparelho</strong>.</p>
+                      <p>2. Lá embaixo na tela da câmera, toque em <strong>"Conectar com número de telefone"</strong>.</p>
+                      <p>3. Cole os 8 dígitos acima e aguarde confirmar automaticamente!</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div id="qr-box-container" class="flex flex-col items-center justify-center p-6 bg-wa-sidebarLight dark:bg-wa-sidebarDark rounded-xl border border-dashed border-wa-borderLight dark:border-wa-borderDark min-h-[300px]">
-                <div id="qr-loading" class="hidden flex flex-col items-center space-y-3">
-                  <div class="w-9 h-9 border-4 border-wa-green border-t-transparent rounded-full animate-spin"></div>
-                  <span class="text-xs text-neutral-400">Conectando...</span>
-                </div>
-                <img id="qr-image" src="" alt="QR Code" class="hidden w-64 h-64 rounded-xl shadow-md bg-white p-2.5">
-                <div id="qr-placeholder" class="text-center space-y-2 text-neutral-400">
-                  <i data-lucide="smartphone" class="w-14 h-14 mx-auto stroke-1"></i>
-                  <p class="text-xs">Clique em "Gerar QR Code" para parear o seu número.</p>
+
+              <!-- MODO B: CONEXÃO POR QR CODE (PC / OUTRO APARELHO) -->
+              <div id="modo-conexao-qrcode" class="hidden space-y-4">
+                <button type="button" onclick="gerarConexaoWhatsApp('qrcode')" id="btn-gerar-qr" class="w-full bg-wa-green hover:bg-wa-greenDark text-white px-5 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition shadow-md">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i> Gerar QR Code na Tela
+                </button>
+                <div id="qr-box-container" class="flex flex-col items-center justify-center p-6 bg-wa-sidebarLight dark:bg-wa-sidebarDark rounded-xl border border-dashed border-wa-borderLight dark:border-wa-borderDark min-h-[280px]">
+                  <div id="qr-loading" class="hidden flex flex-col items-center space-y-3">
+                    <div class="w-9 h-9 border-4 border-wa-green border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-xs text-neutral-400">Gerando QR Code...</span>
+                  </div>
+                  <img id="qr-image" src="" alt="QR Code" class="hidden w-64 h-64 rounded-xl shadow-md bg-white p-2.5">
+                  <div id="qr-placeholder" class="text-center space-y-2 text-neutral-400">
+                    <i data-lucide="qr-code" class="w-14 h-14 mx-auto stroke-1"></i>
+                    <p class="text-xs">Abra o WhatsApp &gt; Aparelhos Conectados &gt; Escanear QR Code.</p>
+                  </div>
                 </div>
               </div>
+
             </div>
 
             <div id="painel-conectado" class="hidden w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-5">
@@ -653,7 +710,7 @@
               </div>
               <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
                 <button onclick="mudarAba('agenda')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Ver Agenda ao Vivo →</button>
-                <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">Desconectar & Excluir</button>
+                <button onclick="desconectarInstancia()" class="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-6 py-3 rounded-xl text-sm font-semibold transition">Desconectar &amp; Excluir</button>
               </div>
             </div>
           </section>
@@ -2862,30 +2919,134 @@
       mostrarToast("✅ PIX copiado!");
     }
 
-    async function gerarQrCode() {
+    let pairingCodeAtualLimpo = '';
+
+    function alternarModoConexao(modo) {
+      const boxCod = document.getElementById('modo-conexao-codigo');
+      const boxQr = document.getElementById('modo-conexao-qrcode');
+      const tabCod = document.getElementById('tab-conn-codigo');
+      const tabQr = document.getElementById('tab-conn-qrcode');
+
+      if (modo === 'codigo') {
+        boxCod.classList.remove('hidden');
+        boxQr.classList.add('hidden');
+        tabCod.className = "flex-1 py-2.5 px-3 rounded-lg bg-wa-green text-white shadow transition flex items-center justify-center gap-1.5";
+        tabQr.className = "flex-1 py-2.5 px-3 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-white transition flex items-center justify-center gap-1.5";
+      } else {
+        boxQr.classList.remove('hidden');
+        boxCod.classList.add('hidden');
+        tabQr.className = "flex-1 py-2.5 px-3 rounded-lg bg-wa-green text-white shadow transition flex items-center justify-center gap-1.5";
+        tabCod.className = "flex-1 py-2.5 px-3 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-white transition flex items-center justify-center gap-1.5";
+      }
+      lucide.createIcons();
+    }
+
+    function gerarQrCode() {
+      gerarConexaoWhatsApp('qrcode');
+    }
+
+    async function gerarConexaoWhatsApp(modo = 'codigo') {
       const inst = document.getElementById('instanceName').value.trim().toLowerCase();
       if (!inst) return;
+
+      let numeroLimpo = '';
+      if (modo === 'codigo') {
+        numeroLimpo = (document.getElementById('wa-numero-pareamento').value || '').replace(/\D/g, '');
+        if (numeroLimpo.length < 10) {
+          alert("Digite seu número de WhatsApp completo com DDD (ex: 13999999999).");
+          document.getElementById('wa-numero-pareamento').focus();
+          return;
+        }
+        if (numeroLimpo.length === 10 || numeroLimpo.length === 11) {
+          numeroLimpo = '55' + numeroLimpo;
+        }
+      }
+
       const qrImg = document.getElementById('qr-image');
       const qrLoad = document.getElementById('qr-loading');
       const qrPlace = document.getElementById('qr-placeholder');
+      const codLoad = document.getElementById('codigo-loading');
+      const codPlace = document.getElementById('codigo-placeholder');
+      const codRes = document.getElementById('codigo-resultado');
 
-      qrPlace.classList.add('hidden'); qrImg.classList.add('hidden'); qrLoad.classList.remove('hidden');
+      if (modo === 'codigo') {
+        codPlace.classList.add('hidden');
+        codRes.classList.add('hidden');
+        codLoad.classList.remove('hidden');
+      } else {
+        qrPlace.classList.add('hidden');
+        qrImg.classList.add('hidden');
+        qrLoad.classList.remove('hidden');
+      }
+
       try {
         const res = await fetch(N8N_WEBHOOK_QR, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "create_and_connect_instance", instanceName: inst, whatsappNumber: "" })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "create_and_connect_instance",
+            instanceName: inst,
+            whatsappNumber: numeroLimpo
+          })
         });
         const data = await res.json();
+
+        codLoad.classList.add('hidden');
         qrLoad.classList.add('hidden');
-        if (data.qrcode) {
-          qrImg.src = data.qrcode; qrImg.classList.remove('hidden');
-          iniciarVerificacaoStatus(inst);
-        } else if (data.status === 'open' || data.status === 'connected') {
+
+        if (data.status === 'open' || data.status === 'connected') {
           exibirTelaConectado(inst);
+          return;
+        }
+
+        if (modo === 'codigo') {
+          if (data.pairingCode) {
+            const raw = String(data.pairingCode).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            pairingCodeAtualLimpo = raw;
+            const formatado = raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : data.pairingCode;
+            document.getElementById('pairing-code-display').innerText = formatado;
+            codRes.classList.remove('hidden');
+            iniciarVerificacaoStatus(inst);
+          } else {
+            codPlace.classList.remove('hidden');
+            alert("Não foi possível gerar o código para este número. Verifique se o DDD e o número estão corretos ou tente pelo QR Code.");
+          }
+        } else {
+          if (data.qrcode) {
+            qrImg.src = data.qrcode.startsWith('data:') ? data.qrcode : `data:image/png;base64,${data.qrcode}`;
+            qrImg.classList.remove('hidden');
+            iniciarVerificacaoStatus(inst);
+          } else {
+            qrPlace.classList.remove('hidden');
+          }
         }
       } catch (err) {
-        qrLoad.classList.add('hidden'); qrPlace.classList.remove('hidden');
+        codLoad.classList.add('hidden');
+        qrLoad.classList.add('hidden');
+        if (modo === 'codigo') codPlace.classList.remove('hidden');
+        else qrPlace.classList.remove('hidden');
+        alert("Erro ao comunicar com o servidor da Evolution API.");
       }
+    }
+
+    function copiarCodigoPareamento() {
+      const textoCopiar = pairingCodeAtualLimpo || document.getElementById('pairing-code-display').innerText.replace(/-/g, '').trim();
+      if (!textoCopiar) return;
+      navigator.clipboard.writeText(textoCopiar);
+      mostrarToast("✅ Código copiado! Agora cole lá no WhatsApp.");
+    }
+
+    // Auto-preenche o WhatsApp cadastrado quando abrir a aba de conexão
+    const _abaConexaoObs = document.getElementById('aba-conexao');
+    if (_abaConexaoObs) {
+      new MutationObserver(() => {
+        if (!_abaConexaoObs.classList.contains('hidden')) {
+          const inp = document.getElementById('wa-numero-pareamento');
+          if (inp && !inp.value && usuarioLogado?.whatsapp_dono) {
+            inp.value = usuarioLogado.whatsapp_dono;
+          }
+        }
+      }).observe(_abaConexaoObs, { attributes: true, attributeFilter: ['class'] });
     }
 
     function iniciarVerificacaoStatus(inst) {
