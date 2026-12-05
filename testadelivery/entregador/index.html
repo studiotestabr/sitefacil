@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TestaDelivery Entregador - Bipagem, Rotas VROOM &amp; GPS</title>
+  <title>TestaDelivery Entregador - Navegação 3D, VROOM &amp; SOS</title>
   
   <meta name="theme-color" content="#EA1D2C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TestaDelivery Moto">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TD Entregador">
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <script>
@@ -31,7 +31,7 @@
     }
   </script>
 
-  <!-- Leaflet 2D + MapLibre GL 3D + Leitor Universal QR Code (Android/iOS/PC) -->
+  <!-- Bibliotecas: Leaflet 2D + MapLibre GL 3D + Leitor QR Code -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
@@ -43,7 +43,6 @@
 
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -55,9 +54,8 @@
               redDark: '#C81422',
               orange: '#FF6B00',
               cream: '#FAF7F2',
-              dark: '#0f1117',
-              card: '#161b22',
-              border: '#2d333b'
+              card: '#FFFFFF',
+              border: '#F3E5DC'
             }
           }
         }
@@ -66,58 +64,134 @@
   </script>
 
   <style>
-    body { -webkit-font-smoothing: antialiased; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
+    body {
+      background-color: #FAF7F2;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
     .btn-delivery {
       background: linear-gradient(135deg, #EA1D2C 0%, #FF6B00 100%);
     }
     .btn-delivery:hover {
       background: linear-gradient(135deg, #D31422 0%, #E85D00 100%);
     }
-    #qr-reader video { width: 100% !important; border-radius: 1rem; object-fit: cover; }
+    #qr-reader video { width: 100% !important; border-radius: 1.25rem; object-fit: cover; }
+    
+    /* Marcador da Moto do Entregador com Bag Térmica */
+    .moto-marker-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 75px;
+      pointer-events: none;
+    }
+    .moto-halo {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(234, 29, 44, 0.18);
+      border: 2px solid rgba(255, 107, 0, 0.55);
+      z-index: 1;
+    }
+    .moto-svg-wrap {
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    }
+    .moto-street-tag {
+      margin-top: 2px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      z-index: 3;
+    }
+
+    /* Velocímetro e Botões Laterais Flutuantes no Navegador 3D */
+    .nav-speedometer {
+      position: absolute;
+      left: 16px;
+      bottom: 220px;
+      z-index: 500;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3.5px solid #EA1D2C;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .nav-actions-col {
+      position: absolute;
+      right: 16px;
+      bottom: 215px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-float-action {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      border: 2px solid #FFFFFF;
+    }
+    .btn-float-action:active { transform: scale(0.92); }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col bg-brand-cream dark:bg-brand-dark text-slate-900 dark:text-white font-sans select-none">
+<body class="h-screen w-screen overflow-hidden flex flex-col font-sans select-none">
 
   <!-- ========================================================= -->
-  <!-- TELA 1: LOGIN DO ENTREGADOR (WHATSAPP + PIN) -->
+  <!-- TELA 1: LOGIN RÁPIDO DO ENTREGADOR (WHATSAPP + PIN) -->
   <!-- ========================================================= -->
   <div id="tela-login" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-sm bg-white dark:bg-brand-card border border-orange-100 dark:border-brand-border rounded-3xl p-7 shadow-2xl space-y-5 my-auto">
+    <div class="w-full max-w-sm bg-white border border-brand-border rounded-3xl p-7 shadow-2xl space-y-5 my-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <img src="./icon-192.png" alt="Logo" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-12 h-12 rounded-2xl object-cover shadow border border-orange-200">
-          <div class="hidden w-12 h-12 rounded-2xl btn-delivery text-white flex items-center justify-center text-2xl shadow">🛵</div>
+          <div class="hidden w-12 h-12 rounded-2xl btn-delivery text-white flex items-center justify-center text-2xl shadow font-black">🛵</div>
           <div>
-            <h1 class="font-black text-lg leading-tight">Testa<span class="text-brand-red">Delivery</span></h1>
+            <h1 class="font-black text-lg leading-tight text-slate-900">Testa<span class="text-brand-red">Delivery</span></h1>
             <p class="text-[11px] font-bold uppercase tracking-wider text-brand-orange">App do Entregador</p>
           </div>
         </div>
-        <div class="flex items-center gap-1">
-          <select id="lang-sel-login" onchange="mudarIdioma(this.value)" class="bg-orange-50 dark:bg-brand-dark text-xs font-bold px-2 py-1.5 rounded-lg border border-orange-200 dark:border-brand-border">
-            <option value="pt-BR">🇧🇷</option>
-            <option value="en-US">🇺🇸</option>
-            <option value="es-ES">🇪🇸</option>
-          </select>
-          <button onclick="toggleTheme()" class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10" title="Modo Sol / Noite">
-            <i data-lucide="sun" class="hidden dark:block w-4 h-4"></i>
-            <i data-lucide="moon" class="block dark:hidden w-4 h-4"></i>
-          </button>
-        </div>
+        <select id="lang-sel-login" onchange="mudarIdioma(this.value)" class="bg-orange-50 text-xs font-bold px-2 py-1.5 rounded-lg border border-orange-200">
+          <option value="pt-BR">🇧🇷</option>
+          <option value="en-US">🇺🇸</option>
+          <option value="es-ES">🇪🇸</option>
+        </select>
       </div>
 
-      <button onclick="instalarPWA()" class="btn-instalar-pwa hidden w-full bg-red-50 dark:bg-brand-red/15 text-brand-red border border-red-200 dark:border-brand-red/40 font-black text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
+      <button onclick="instalarPWA()" class="btn-instalar-pwa hidden w-full bg-red-50 text-brand-red border border-red-200 font-black text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
         <i data-lucide="download" class="w-4 h-4"></i> <span data-i18n="install_btn">Instalar App do Entregador</span>
       </button>
 
       <form onsubmit="fazerLoginMotoboy(event)" class="space-y-3.5">
         <div>
-          <label class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="lbl_phone">Seu WhatsApp (com DDD):</label>
-          <input type="tel" id="login-whats" required placeholder="Ex: 13999998888" class="w-full mt-1 bg-orange-50/50 dark:bg-brand-dark px-4 py-3 rounded-xl border border-orange-200 dark:border-brand-border text-sm font-mono focus:outline-none focus:border-brand-red">
+          <label class="text-[11px] font-bold uppercase text-slate-500" data-i18n="lbl_phone">Seu WhatsApp (com DDD):</label>
+          <input type="tel" id="login-whats" required placeholder="Ex: 13999998888" class="w-full mt-1 bg-orange-50/50 px-4 py-3 rounded-xl border border-orange-200 text-sm font-mono focus:outline-none focus:border-brand-red">
         </div>
         <div>
-          <label class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="lbl_pin">Seu PIN de Acesso (4 dígitos):</label>
-          <input type="password" inputmode="numeric" id="login-pin" required maxlength="6" placeholder="••••" class="w-full mt-1 bg-orange-50/50 dark:bg-brand-dark px-4 py-3 rounded-xl border border-orange-200 dark:border-brand-border text-center text-lg font-black tracking-[0.4em] font-mono focus:outline-none focus:border-brand-red">
+          <label class="text-[11px] font-bold uppercase text-slate-500" data-i18n="lbl_pin">Seu PIN de Acesso (4 dígitos):</label>
+          <input type="password" inputmode="numeric" id="login-pin" required maxlength="6" placeholder="••••" class="w-full mt-1 bg-orange-50/50 px-4 py-3 rounded-xl border border-orange-200 text-center text-lg font-black tracking-[0.4em] font-mono focus:outline-none focus:border-brand-red">
         </div>
         <button type="submit" id="btn-login-moto" class="w-full btn-delivery text-white font-black py-3.5 rounded-2xl text-sm shadow-lg shadow-red-500/25 active:scale-95 transition" data-i18n="btn_enter">Entrar na Rota →</button>
       </form>
@@ -125,32 +199,31 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- TELA 2: APP DO ENTREGADOR LOGADO -->
+  <!-- TELA 2: APLICATIVO DO ENTREGADOR LOGADO -->
   <!-- ========================================================= -->
   <div id="tela-app" class="hidden flex-1 flex flex-col h-full overflow-hidden">
     
-    <!-- Header Fixo Vermelho/Laranja Delivery -->
+    <!-- Topo Fixo com Identidade Visual Delivery -->
     <header class="btn-delivery text-white px-4 pt-3.5 pb-3 shrink-0 z-30 shadow-xl space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <img id="app-loja-logo" src="./icon-192.png" onerror="this.classList.add('hidden'); document.getElementById('app-loja-fb').classList.remove('hidden');" class="w-9 h-9 rounded-xl object-cover bg-white/20 border border-white/30 shrink-0">
           <div id="app-loja-fb" class="hidden w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-lg shrink-0">🛵</div>
           <div class="min-w-0">
-            <h2 id="app-loja-nome" class="font-black text-sm truncate leading-tight">Loja</h2>
+            <h2 id="app-loja-nome" class="font-black text-sm truncate leading-tight">Restaurante</h2>
             <p id="app-driver-nome" class="text-[11px] text-orange-100 font-semibold truncate">🛵 Entregador</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="badge-gps-live" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-black/25 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> GPS
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> GPS Ativo
           </span>
-          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden p-2 rounded-xl bg-black/20"><i data-lucide="download" class="w-4 h-4"></i></button>
-          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-black/20" title="Modo Sol / Noite"><i data-lucide="contrast" class="w-4 h-4"></i></button>
+          <button onclick="instalarPWA()" class="btn-instalar-pwa hidden p-2 rounded-xl bg-black/20" title="Instalar"><i data-lucide="download" class="w-4 h-4"></i></button>
           <button onclick="sairMotoboy()" class="p-2 rounded-xl bg-black/20" title="Sair"><i data-lucide="log-out" class="w-4 h-4"></i></button>
         </div>
       </div>
 
-      <!-- Abas -->
+      <!-- Abas Principais -->
       <nav class="grid grid-cols-3 gap-1.5">
         <button onclick="mudarAbaMoto('bipar')" id="tab-moto-bipar" class="py-2 rounded-xl text-xs font-black bg-slate-950 text-white shadow flex items-center justify-center gap-1">
           <span>📷</span> <span data-i18n="tab_scan">Bipar</span>
@@ -164,30 +237,32 @@
       </nav>
     </header>
 
-    <!-- ABA 1: BIPAR COMANDAS (QR CODE + VROOM) -->
+    <!-- ABA 1: BIPAR COMANDAS (LEITOR QR CODE) -->
     <main id="aba-moto-bipar" class="flex-1 overflow-y-auto p-4 max-w-lg mx-auto w-full space-y-4">
-      <div class="bg-white dark:bg-brand-card border border-orange-200 dark:border-brand-border rounded-3xl p-4 shadow-lg space-y-3">
+      <div class="bg-white border border-brand-border rounded-3xl p-4 shadow-lg space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-black text-sm" data-i18n="scan_title">Bipar QR Code da Comanda</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Leia os pacotes que você vai levar na bag</p>
+            <p class="text-[11px] text-slate-500">Aponte para o código impresso na comanda</p>
           </div>
-          <button onclick="alternarScanner()" id="btn-toggle-cam" class="btn-delivery text-white px-3.5 py-2 rounded-xl text-xs font-black shadow active:scale-95 transition shrink-0">📷 Abrir Câmera</button>
+          <button onclick="alternarScanner()" id="btn-toggle-cam" class="btn-delivery text-white px-3.5 py-2 rounded-xl text-xs font-black shadow active:scale-95 transition shrink-0">
+            📷 Abrir Câmera
+          </button>
         </div>
 
         <div id="qr-reader" class="hidden w-full overflow-hidden rounded-2xl bg-black border-2 border-brand-orange"></div>
 
         <form onsubmit="biparManual(event)" class="flex gap-2 pt-1">
-          <input type="text" id="input-bip-manual" placeholder="Ou digite nº do pedido (ex: TZ-12 ou 12)" class="flex-1 bg-orange-50/60 dark:bg-brand-dark px-3.5 py-2.5 rounded-xl border border-orange-200 dark:border-brand-border text-xs font-mono uppercase focus:outline-none focus:border-brand-red">
-          <button type="submit" class="bg-slate-900 dark:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-black">Bipar</button>
+          <input type="text" id="input-bip-manual" placeholder="Ou digite o código (ex: TZ-10 ou 10)" class="flex-1 bg-orange-50/50 px-3.5 py-2.5 rounded-xl border border-orange-200 text-xs font-mono uppercase focus:outline-none focus:border-brand-red">
+          <button type="submit" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-black">Bipar</button>
         </form>
       </div>
 
-      <!-- Lista de Pedidos Bipados na Bag -->
+      <!-- Pedidos Bipados na Bag -->
       <div class="space-y-2.5 pb-6">
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-black uppercase text-slate-500">Pacotes na Bag (<span id="count-bipados">0</span>)</span>
-          <button onclick="limparBipados()" id="btn-limpar-bag" class="hidden text-[11px] text-brand-red font-bold">Limpar</button>
+          <button onclick="limparBipados()" id="btn-limpar-bag" class="hidden text-[11px] text-brand-red font-bold">Limpar Bag</button>
         </div>
 
         <div id="lista-bipados" class="space-y-2.5"></div>
@@ -198,31 +273,31 @@
       </div>
     </main>
 
-    <!-- ABA 2: COCKPIT DE ENTREGAS (ORDEM VROOM) -->
+    <!-- ABA 2: COCKPIT DE ENTREGAS (ROTA OTIMIZADA) -->
     <main id="aba-moto-entregas" class="hidden flex-1 overflow-y-auto p-4 max-w-lg mx-auto w-full space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="font-black text-sm">Rota Otimizada</h3>
-        <button onclick="carregarMinhasEntregas()" class="text-xs bg-white dark:bg-brand-card border border-orange-200 dark:border-brand-border px-3 py-1.5 rounded-xl font-bold shadow-sm">🔄 Atualizar</button>
+        <h3 class="font-black text-sm">Entregas em Rota</h3>
+        <button onclick="carregarMinhasEntregas()" class="text-xs bg-white border border-brand-border px-3 py-1.5 rounded-xl font-bold shadow-sm">🔄 Atualizar</button>
       </div>
       <div id="lista-entregas-ativas" class="space-y-3 pb-6"></div>
     </main>
 
-    <!-- ABA 3: MAPA DA ROTA 100% TELA CHEIA -->
+    <!-- ABA 3: MAPA DA ROTA EM TELA CHEIA (LEAFLET 2D) -->
     <main id="aba-moto-mapa" class="hidden flex-1 w-full relative overflow-hidden">
       <div id="mapa-entregador-2d" class="w-full h-full z-10"></div>
 
-      <!-- Card Flutuante Discreto com Próxima Entrega no Rodapé do Mapa -->
-      <div id="mapa-card-proxima" class="hidden absolute bottom-5 left-3 right-3 sm:left-auto sm:right-4 sm:w-80 z-[450] bg-white/95 dark:bg-brand-card/95 backdrop-blur-md border-2 border-brand-red rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+      <!-- Card Flutuante de Próxima Parada -->
+      <div id="mapa-card-proxima" class="hidden absolute bottom-5 left-3 right-3 sm:left-auto sm:right-4 sm:w-80 z-[450] bg-white/95 backdrop-blur-md border-2 border-brand-red rounded-2xl p-3.5 shadow-2xl space-y-2.5">
         <div class="flex items-center justify-between">
-          <span id="mapa-prox-badge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-brand-red text-white">PARADA #1</span>
-          <span id="mapa-prox-valor" class="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">---</span>
+          <span id="mapa-prox-badge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-brand-red text-white">PARADA #1</span>
+          <span id="mapa-prox-valor" class="text-xs font-black font-mono text-emerald-600">---</span>
         </div>
         <div class="min-w-0">
           <p id="mapa-prox-cliente" class="font-black text-sm truncate">Cliente</p>
-          <p id="mapa-prox-end" class="text-xs text-slate-500 dark:text-slate-300 truncate">Endereço</p>
+          <p id="mapa-prox-end" class="text-xs text-slate-500 truncate">Endereço</p>
         </div>
         <button onclick="abrirNav3DAtual()" class="w-full btn-delivery text-white font-black py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-          <span>🧭</span> Navegar GPS 3D Agora
+          <span>🧭</span> Abrir Navegador 3D
         </button>
       </div>
     </main>
@@ -230,49 +305,114 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- TELA 3: NAVEGADOR 3D NATIVO (MAPLIBRE GL + OSRM) -->
+  <!-- TELA 3: NAVEGADOR 3D ESTILO SPXROTAS (TEMA CLARO DELIVERY) -->
   <!-- ========================================================= -->
-  <div id="tela-nav-3d" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between">
-    <div class="bg-black/95 text-white px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3 z-20">
+  <div id="tela-nav-3d" class="hidden fixed inset-0 z-50 bg-[#FAF7F2] flex flex-col justify-between">
+    
+    <!-- Topo de Manobras e Instruções -->
+    <div class="bg-white/95 text-slate-900 px-4 py-3 border-b border-orange-200 flex items-center justify-between gap-3 z-20 shadow-md">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="nav-icone" class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-2xl shrink-0">⬆️</div>
-        <div class="min-w-0">
+        <div id="nav-icone" class="w-12 h-12 rounded-2xl bg-orange-100 border border-orange-200 flex items-center justify-center text-2xl shrink-0 text-brand-orange font-black">⬆️</div>
+        <div class="min-w-0 text-left">
           <div class="flex items-baseline gap-2">
-            <span id="nav-distancia" class="text-2xl font-black font-mono">--</span>
-            <span class="text-[10px] text-slate-400 uppercase font-bold">até entrega</span>
+            <span id="nav-distancia" class="text-2xl font-black font-mono text-brand-red">--</span>
+            <span class="text-[10px] text-slate-500 uppercase font-bold">até o destino</span>
           </div>
-          <p id="nav-instrucao" class="text-xs font-bold text-orange-400 truncate">Calculando trajeto...</p>
+          <p id="nav-instrucao" class="text-xs font-extrabold text-slate-800 truncate">Calculando trajeto...</p>
         </div>
       </div>
-      <button onclick="fecharNav3D()" class="w-10 h-10 rounded-xl bg-red-600/30 border border-red-500/50 text-red-300 font-black text-lg shrink-0">✕</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="alternarVozNav()" class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-base" title="Voz"><span id="icon-voz">🔊</span></button>
+        <button onclick="fecharNav3D()" class="w-10 h-10 rounded-xl bg-red-100 border border-red-200 text-brand-red font-black text-lg flex items-center justify-center">✕</button>
+      </div>
     </div>
 
+    <!-- Mapa 3D MapLibre GL no Centro -->
     <div id="mapa-nav-3d" class="flex-1 w-full relative"></div>
 
-    <!-- Velocímetro -->
-    <div class="fixed left-4 bottom-40 z-30 w-16 h-16 rounded-full bg-slate-900/95 border-4 border-brand-orange flex flex-col items-center justify-center shadow-2xl text-white">
-      <span id="nav-vel" class="text-xl font-black font-mono leading-none">0</span>
-      <span class="text-[9px] text-slate-400 font-bold">km/h</span>
+    <!-- Velocímetro Flutuante Estilo SPXrotas -->
+    <div class="nav-speedometer">
+      <span id="nav-vel" class="text-xl font-black font-mono leading-none text-slate-900">0</span>
+      <span class="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">km/h</span>
     </div>
 
-    <!-- Painel Inferior da Entrega Atual -->
-    <div class="bg-slate-950/95 border-t-2 border-slate-800 p-4 space-y-3 z-20 text-white">
+    <!-- Botões Flutuantes Laterais: Pingo Inteligente + SOS Loja + Centralizar -->
+    <div class="nav-actions-col">
+      <!-- 1. Fixar Portão Aqui (Pingo Inteligente) -->
+      <button onclick="abrirModalPingoPortao()" class="btn-float-action bg-blue-600 text-white text-xl" title="Fixar Portão Exato do Cliente">
+        📍
+      </button>
+
+      <!-- 2. Botão SOS Direto para o Painel da Loja -->
+      <button onclick="abrirModalSosEntregador()" class="btn-float-action bg-deliv-red bg-red-600 text-white font-black text-xs tracking-tighter animate-pulse" title="Acionar Emergência para a Loja">
+        SOS
+      </button>
+
+      <!-- 3. Centralizar no Motoqueiro -->
+      <button onclick="centralizarMotoManual()" class="btn-float-action bg-white text-slate-800 text-xl border-orange-200 shadow" title="Centralizar na Moto">
+        🎯
+      </button>
+    </div>
+
+    <!-- Painel Inferior da Parada Atual -->
+    <div class="bg-white/95 border-t-2 border-orange-200 p-4 space-y-3 z-20 text-slate-900 shadow-2xl">
       <div class="flex justify-between items-start gap-2">
-        <div class="min-w-0">
-          <span id="nav-badge-parada" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-red text-white">PARADA #1</span>
+        <div class="min-w-0 text-left">
+          <span id="nav-badge-parada" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-brand-red text-white">PARADA #1</span>
           <h4 id="nav-cliente" class="font-black text-base truncate mt-1">Cliente</h4>
-          <p id="nav-endereco" class="text-xs text-slate-300 truncate">Endereço</p>
+          <p id="nav-endereco" class="text-xs text-slate-500 truncate">Endereço de entrega</p>
         </div>
         <div id="nav-cobranca" class="text-right shrink-0"></div>
       </div>
-      <button onclick="concluirEntregaPeloNav()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-sm shadow-xl active:scale-95 transition">
+      <button onclick="concluirEntregaPeloNav()" class="w-full btn-delivery text-white font-black py-3.5 rounded-2xl text-sm shadow-xl active:scale-95 transition">
         ✅ Confirmar Entrega Realizada
       </button>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toast-moto" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 text-white border-2 border-brand-orange px-4 py-2.5 rounded-full shadow-2xl text-xs font-black whitespace-nowrap"></div>
+  <!-- ========================================================= -->
+  <!-- MODAL SOS DA MOTO (ENVIA ALERTA DIRETO AO PAINEL DA LOJA) -->
+  <!-- ========================================================= -->
+  <div id="modal-sos-motoboy" class="hidden fixed inset-0 bg-black/80 z-[120] flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white border-2 border-red-500 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl font-black border border-red-300">
+        🆘
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-lg font-black text-slate-900">Alerta de Emergência à Loja</h3>
+        <p class="text-xs text-slate-500">Selecione o motivo da ocorrência. O painel da loja tocará o alarme com seu GPS ao vivo:</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-800">
+        <button type="button" onclick="selecionarMotivoSos(this, 'Acidente')" class="btn-sos-motivo p-3 rounded-2xl border-2 border-slate-200 hover:border-red-500 transition text-center flex flex-col items-center gap-1">
+          <span class="text-2xl">🚨</span> <span>Acidente</span>
+        </button>
+        <button type="button" onclick="selecionarMotivoSos(this, 'Assalto / Roubo')" class="btn-sos-motivo p-3 rounded-2xl border-2 border-slate-200 hover:border-red-500 transition text-center flex flex-col items-center gap-1">
+          <span class="text-2xl">🔫</span> <span>Assalto / Roubo</span>
+        </button>
+        <button type="button" onclick="selecionarMotivoSos(this, 'Quebra da Moto')" class="btn-sos-motivo p-3 rounded-2xl border-2 border-slate-200 hover:border-red-500 transition text-center flex flex-col items-center gap-1">
+          <span class="text-2xl">🔧</span> <span>Quebra da Moto</span>
+        </button>
+        <button type="button" onclick="selecionarMotivoSos(this, 'Pneu Furado')" class="btn-sos-motivo p-3 rounded-2xl border-2 border-slate-200 hover:border-red-500 transition text-center flex flex-col items-center gap-1">
+          <span class="text-2xl">🛞</span> <span>Pneu Furado</span>
+        </button>
+      </div>
+
+      <input type="text" id="sos-obs" placeholder="Detalhes opcionais (ex: cruzamento da padaria)" class="w-full bg-orange-50/50 border border-orange-200 rounded-xl px-3 py-2 text-xs text-slate-800">
+
+      <div class="space-y-2 pt-1">
+        <button onclick="dispararAlertaSosParaLoja()" id="btn-enviar-sos" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-red-500/30 transition">
+          🚨 ENVIAR ALERTA URGENTE À LOJA
+        </button>
+        <button onclick="document.getElementById('modal-sos-motoboy').classList.add('hidden')" class="w-full text-slate-400 font-bold text-xs py-1">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLUTUANTE -->
+  <div id="toast-moto" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[150] bg-slate-900 text-white border-2 border-brand-orange px-4 py-2.5 rounded-full shadow-2xl text-xs font-black whitespace-nowrap"></div>
 
   <!-- ========================================================= -->
   <!-- SCRIPTS DO APP DO ENTREGADOR -->
@@ -295,9 +435,17 @@
     let mapa2d = null;
     let camada2d = null;
     let mapa3d = null;
-    let marcadorCarro3d = null;
+    let marcadorMoto3d = null;
     let entregaNavAtual = null;
     let wakeLockSentinel = null;
+    let vozAtiva = true;
+    let motivoSosEscolhido = 'Acidente';
+
+    let ultimaLatMoto = -24.1815;
+    let ultimaLngMoto = -46.7880;
+    let ultimoHeading = 0;
+    let velocidadeGPS = 0;
+
     let lang = localStorage.getItem('tz_driver_lang') || 'pt-BR';
 
     const I18N_D = {
@@ -310,14 +458,9 @@
       lang = l || 'pt-BR'; localStorage.setItem('tz_driver_lang', lang);
       document.getElementById('lang-sel-login').value = lang;
       const d = I18N_D[lang] || I18N_D['pt-BR'];
-      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k]; });
-    }
-
-    if (localStorage.getItem('tz_driver_theme') === 'dark') document.documentElement.classList.add('dark');
-    function toggleTheme() {
-      const h = document.documentElement;
-      if (h.classList.contains('dark')) { h.classList.remove('dark'); localStorage.setItem('tz_driver_theme', 'light'); }
-      else { h.classList.add('dark'); localStorage.setItem('tz_driver_theme', 'dark'); }
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k];
+      });
     }
 
     window.addEventListener('pwa-pronto-para-instalar', atualizarInstalarBtn);
@@ -339,10 +482,17 @@
     }
 
     function falar(texto) {
-      if (!('speechSynthesis' in window)) return;
+      if (!vozAtiva || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texto); u.lang = lang; u.rate = 1.08;
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = lang; u.rate = 1.05;
       window.speechSynthesis.speak(u);
+    }
+
+    function alternarVozNav() {
+      vozAtiva = !vozAtiva;
+      document.getElementById('icon-voz').innerText = vozAtiva ? '🔊' : '🔈';
+      if (vozAtiva) falar("Voz ativada");
     }
 
     function tocarBip() {
@@ -350,7 +500,8 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'square'; o.frequency.setValueAtTime(2200, ctx.currentTime);
-        g.gain.setValueAtTime(0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+        g.gain.setValueAtTime(0.2, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
         o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.1);
       } catch (e) {}
     }
@@ -360,18 +511,30 @@
 
     async function apiLogistica(action, extra = {}) {
       const res = await fetch(N8N_LOGISTICA_URL, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, instance_name: driver?.instance_name || '', motoboy_id: driver?.id || 0, ...extra })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          instance_name: driver?.instance_name || '',
+          motoboy_id: driver?.id || 0,
+          ...extra
+        })
       });
       return await res.json();
     }
 
+    // =========================================================
+    // LOGIN & RASTREAMENTO GPS EM SEGUNDO PLANO
+    // =========================================================
     async function fazerLoginMotoboy(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-login-moto');
       btn.disabled = true; btn.innerText = "Entrando...";
       try {
-        const res = await apiLogistica('driver_login', { whatsapp: document.getElementById('login-whats').value.trim(), pin: document.getElementById('login-pin').value.trim() });
+        const res = await apiLogistica('driver_login', {
+          whatsapp: document.getElementById('login-whats').value.trim(),
+          pin: document.getElementById('login-pin').value.trim()
+        });
         if (res.status === 'success' && res.driver) entrarNoApp(res.driver);
         else alert(res.message || 'WhatsApp ou PIN inválido.');
       } catch (err) { alert('Erro de conexão com o servidor.'); }
@@ -412,6 +575,9 @@
         const vel = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
         const hdg = pos.coords.heading ? Math.round(pos.coords.heading) : 0;
 
+        ultimaLatMoto = lat; ultimaLngMoto = lng;
+        velocidadeGPS = vel; if (hdg) ultimoHeading = hdg;
+
         if (entregaNavAtual && !document.getElementById('tela-nav-3d').classList.contains('hidden')) {
           atualizarPosicaoNav3D(lat, lng, vel, hdg);
         }
@@ -421,7 +587,7 @@
           ultimoPingMs = agora;
           apiLogistica('driver_ping_gps', { lat, lng, velocidade: vel, heading: hdg }).catch(() => {});
         }
-      }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 4000, timeout: 8000 });
     }
 
     function mudarAbaMoto(aba) {
@@ -436,6 +602,9 @@
       if (aba === 'mapa') setTimeout(desenharMapa2D, 150);
     }
 
+    // =========================================================
+    // BIPAGEM DE COMANDAS COM CÂMERA OU CÓDIGO
+    // =========================================================
     async function alternarScanner() {
       if (cameraAberta) { fecharScanner(); return; }
       document.getElementById('qr-reader').classList.remove('hidden');
@@ -471,8 +640,8 @@
             pedidosBipados.push(p); localStorage.setItem(`tz_bag_${driver.id}`, JSON.stringify(pedidosBipados));
           }
           tocarBip(); if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
-          falar(`Pedido número ${p.id} bipado! Endereço: ${p.endereco_entrega}`);
-          mostrarToast(`✅ Pedido #${p.id} adicionado na bag!`); renderizarBipados();
+          falar(`Pedido ${p.id} adicionado!`);
+          mostrarToast(`✅ Pedido #${p.id} na bag!`); renderizarBipados();
         } else { falar("Pedido não encontrado"); mostrarToast(`❌ ${res.message || 'Pedido não encontrado'}`); }
       } catch (e) { mostrarToast("❌ Erro ao bipar pedido."); }
     }
@@ -481,18 +650,18 @@
       const box = document.getElementById('lista-bipados'), btnVroom = document.getElementById('btn-otimizar-vroom'), btnLimpar = document.getElementById('btn-limpar-bag');
       document.getElementById('count-bipados').innerText = pedidosBipados.length;
       if (pedidosBipados.length === 0) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-white/70 dark:bg-brand-card border border-dashed border-orange-200 dark:border-brand-border rounded-2xl">Nenhum pedido bipado ainda. Leia o QR Code da comanda impressa!</div>`;
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-white border border-dashed border-orange-200 rounded-2xl">Nenhum pedido bipado ainda. Leia o QR Code da comanda!</div>`;
         btnVroom.classList.add('hidden'); btnLimpar.classList.add('hidden'); return;
       }
       btnVroom.classList.remove('hidden'); btnLimpar.classList.remove('hidden');
       box.innerHTML = pedidosBipados.map((p, idx) => `
-        <div class="bg-white dark:bg-brand-card border-2 border-brand-orange/60 rounded-2xl p-3.5 shadow flex items-center justify-between gap-3">
+        <div class="bg-white border-2 border-brand-orange/60 rounded-2xl p-3.5 shadow flex items-center justify-between gap-3 text-left">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="bg-brand-red text-white text-[10px] font-black px-2 py-0.5 rounded-full">#${p.id}</span>
               <strong class="text-sm truncate">${escapeHtml(p.nome_cliente)}</strong>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-300 truncate mt-1">📍 ${escapeHtml(p.endereco_entrega)}</p>
+            <p class="text-xs text-slate-500 truncate mt-1">📍 ${escapeHtml(p.endereco_entrega)}</p>
             <p class="text-[11px] font-bold text-brand-orange mt-0.5">${escapeHtml(p.forma_pagamento || 'PIX')} • ${formatarMoeda(p.total)}</p>
           </div>
           <button onclick="removerBipado(${idx})" class="text-brand-red p-2 text-lg font-bold">&times;</button>
@@ -506,22 +675,26 @@
     async function otimizarRotaVroom() {
       if (pedidosBipados.length === 0) return;
       const btn = document.getElementById('btn-otimizar-vroom');
-      btn.disabled = true; btn.innerText = "⏳ Calculando melhor rota VROOM...";
-      let dLat = driver.lat_loja, dLng = driver.lng_loja;
-      try { const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3000 })); dLat = pos.coords.latitude; dLng = pos.coords.longitude; } catch (e) {}
+      btn.disabled = true; btn.innerText = "⏳ Otimizando rota no VROOM...";
+      let dLat = ultimaLatMoto, dLng = ultimaLngMoto;
 
       try {
-        const res = await apiLogistica('driver_otimizar_vroom', { pedido_ids: pedidosBipados.map(p => p.id), driver_lat: dLat, driver_lng: dLng });
+        const res = await apiLogistica('driver_otimizar_vroom', {
+          pedido_ids: pedidosBipados.map(p => p.id), driver_lat: dLat, driver_lng: dLng
+        });
         if (res.status === 'success') {
           geometriaRota = res.geometria || ''; localStorage.setItem(`tz_geom_${driver.id}`, geometriaRota);
           entregasAtivas = res.entregas || []; pedidosBipados = []; localStorage.removeItem(`tz_bag_${driver.id}`);
-          renderizarBipados(); falar(`Rota otimizada com ${entregasAtivas.length} entregas! Boa viagem!`);
+          renderizarBipados(); falar(`Rota otimizada com ${entregasAtivas.length} entregas! Boa rota!`);
           mostrarToast("🚀 Rota VROOM pronta! Clientes avisados."); fecharScanner(); mudarAbaMoto('entregas'); renderizarEntregasAtivas();
         } else alert(res.message || "Não foi possível otimizar.");
       } catch (e) { alert("Erro ao chamar VROOM."); }
       finally { btn.disabled = false; btn.innerHTML = `<span>🚀</span> <span>Otimizar Melhor Rota (VROOM) &amp; Sair!</span>`; }
     }
 
+    // =========================================================
+    // COCKPIT DE ENTREGAS
+    // =========================================================
     async function carregarMinhasEntregas() {
       try {
         const res = await apiLogistica('driver_meus_pedidos');
@@ -536,7 +709,7 @@
       document.getElementById('count-entregas-tab').innerText = entregasAtivas.length;
       const box = document.getElementById('lista-entregas-ativas');
       if (entregasAtivas.length === 0) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-brand-card rounded-3xl border border-dashed border-orange-200 dark:border-brand-border">Você não possui entregas na rua agora. Vá na aba <strong>Bipar</strong> para carregar novos pedidos!</div>`;
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white rounded-3xl border border-dashed border-orange-200">Você não possui entregas na rua agora. Vá na aba <strong>Bipar</strong> para carregar novos pedidos!</div>`;
         return;
       }
 
@@ -547,20 +720,20 @@
         const waLink = waNum.length >= 10 ? `https://wa.me/${waNum.length <= 11 ? '55' + waNum : waNum}` : '';
 
         return `
-          <div class="bg-white dark:bg-brand-card rounded-3xl p-4 shadow-lg border-2 ${ehPrimeira ? 'border-brand-red' : 'border-orange-100 dark:border-brand-border'} space-y-3">
+          <div class="bg-white rounded-3xl p-4 shadow-lg border-2 ${ehPrimeira ? 'border-brand-red' : 'border-orange-100'} space-y-3 text-left">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="btn-delivery text-white font-black text-xs px-2.5 py-1 rounded-xl shadow-sm">PARADA #${p.ordem_entrega || (idx + 1)}</span>
                 <span class="text-xs font-mono text-slate-400">Pedido #${p.id}</span>
               </div>
-              ${waLink ? `<a href="${waLink}" target="_blank" class="bg-[#25D366]/15 text-[#15803d] dark:text-[#4ade80] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💬 Zap Cliente</a>` : ''}
+              ${waLink ? `<a href="${waLink}" target="_blank" class="bg-[#25D366]/15 text-[#15803d] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💬 Zap Cliente</a>` : ''}
             </div>
             <div>
               <h4 class="font-black text-base">${escapeHtml(p.nome_cliente)}</h4>
-              <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mt-0.5">📍 ${escapeHtml(p.endereco_entrega)}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono whitespace-pre-line">${escapeHtml(p.itens)}</p>
+              <p class="text-sm font-bold text-slate-600 mt-0.5">📍 ${escapeHtml(p.endereco_entrega)}</p>
+              <p class="text-xs text-slate-500 mt-1 font-mono whitespace-pre-line">${escapeHtml(p.itens)}</p>
             </div>
-            <div class="p-3 rounded-2xl text-xs font-black ${precisaCobrar ? 'bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'}">
+            <div class="p-3 rounded-2xl text-xs font-black ${precisaCobrar ? 'bg-amber-500/15 border border-amber-500/40 text-amber-700' : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-700'}">
               ${precisaCobrar ? `💵 COBRAR NA ENTREGA: ${formatarMoeda(p.total)} (${escapeHtml(p.forma_pagamento)})${Number(p.troco_para) > 0 ? ` • Levar troco p/ ${formatarMoeda(p.troco_para)}` : ''}` : `✅ JÁ PAGO / ${escapeHtml(p.forma_pagamento || 'PIX')} (${formatarMoeda(p.total)})`}
             </div>
             <div class="grid grid-cols-4 gap-1.5">
@@ -575,18 +748,21 @@
     }
 
     async function concluirEntrega(pedidoId) {
-      if (!confirm(`Confirmar que o Pedido #${pedidoId} foi entregue?`)) return;
+      if (!confirm(`Confirmar que o Pedido #${pedidoId} foi entregue ao cliente?`)) return;
       try {
         const res = await apiLogistica('driver_concluir_entrega', { pedido_id: pedidoId });
         if (res.status === 'success') {
           entregasAtivas = entregasAtivas.filter(p => p.id !== pedidoId);
           renderizarEntregasAtivas();
           if (!document.getElementById('aba-moto-mapa').classList.contains('hidden')) desenharMapa2D();
-          falar("Entrega concluída!"); mostrarToast(`✅ Pedido #${pedidoId} entregue!`);
+          falar("Entrega concluída com sucesso!"); mostrarToast(`✅ Pedido #${pedidoId} entregue!`);
         }
       } catch (e) { alert("Erro ao concluir entrega."); }
     }
 
+    // =========================================================
+    // MAPA 2D DA ROTA (LEAFLET)
+    // =========================================================
     function decodePolyline(str) {
       if (!str) return [];
       let index = 0, lat = 0, lng = 0, coords = [], shift = 0, result = 0, byte = null, dlat, dlng;
@@ -641,6 +817,9 @@
 
     function abrirNav3DAtual() { if (entregasAtivas.length > 0) abrirNav3D(entregasAtivas[0].id); }
 
+    // =========================================================
+    // NAVEGADOR 3D ESTILO SPXROTAS (COM MOTOQUEIRO E TEMA CLARO)
+    // =========================================================
     async function abrirNav3D(pedidoId) {
       const p = entregasAtivas.find(x => x.id === pedidoId); if (!p) return;
       entregaNavAtual = p;
@@ -648,19 +827,37 @@
       document.getElementById('nav-badge-parada').innerText = `PARADA #${p.ordem_entrega || '1'} • PEDIDO #${p.id}`;
       document.getElementById('nav-cliente').innerText = p.nome_cliente || 'Cliente';
       document.getElementById('nav-endereco').innerText = p.endereco_entrega || '';
-      document.getElementById('nav-cobranca').innerHTML = `<span class="text-xs font-black text-orange-400">${escapeHtml(p.forma_pagamento || 'PIX')}</span><br><span class="text-sm font-black font-mono text-emerald-400">${formatarMoeda(p.total)}</span>`;
+      document.getElementById('nav-cobranca').innerHTML = `<span class="text-xs font-black text-brand-orange">${escapeHtml(p.forma_pagamento || 'PIX')}</span><br><span class="text-sm font-black font-mono text-emerald-600">${formatarMoeda(p.total)}</span>`;
 
-      if (mapa3d) { mapa3d.remove(); mapa3d = null; }
+      if (mapa3d) { mapa3d.remove(); mapa3d = null; marcadorMoto3d = null; }
+      
+      // Estilo Claro de Alta Performance (Positron) para o Motoboy enxergar sob o sol
       mapa3d = new maplibregl.Map({
-        container: 'mapa-nav-3d', style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-        center: [Number(p.longitude) || -46.78, Number(p.latitude) || -24.18], zoom: 16.5, pitch: 45, attributionControl: false
+        container: 'mapa-nav-3d',
+        style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+        center: [Number(p.longitude) || -46.78, Number(p.latitude) || -24.18],
+        zoom: 16.8, pitch: 48, attributionControl: false
       });
 
       mapa3d.on('load', async () => {
         mapa3d.addSource('rota-3d', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
-        mapa3d.addLayer({ id: 'rota-3d-line', type: 'line', source: 'rota-3d', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FF6B00', 'line-width': 8 } });
-        new maplibregl.Marker({ color: '#EA1D2C' }).setLngLat([Number(p.longitude), Number(p.latitude)]).addTo(mapa3d);
+        mapa3d.addLayer({
+          id: 'rota-3d-glow', type: 'line', source: 'rota-3d',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#EA1D2C', 'line-width': 11, 'line-opacity': 0.85 }
+        });
+        mapa3d.addLayer({
+          id: 'rota-3d-core', type: 'line', source: 'rota-3d',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#FF6B00', 'line-width': 7, 'line-opacity': 1 }
+        });
 
+        // Marcador do Destino (Bandeira / Pino de Entrega)
+        const elDest = document.createElement('div');
+        elDest.innerHTML = `<div style="background:#EA1D2C;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;font-weight:900;font-size:12px;box-shadow:0 6px 16px rgba(234,29,44,0.6);">#${p.ordem_entrega || '1'}</div>`;
+        new maplibregl.Marker({ element: elDest, anchor: 'center' }).setLngLat([Number(p.longitude), Number(p.latitude)]).addTo(mapa3d);
+
+        // Posição Atual e Traçado OSRM
         navigator.geolocation.getCurrentPosition(async (pos) => {
           const sLat = pos.coords.latitude, sLng = pos.coords.longitude;
           atualizarPosicaoNav3D(sLat, sLng, 0, 0);
@@ -671,8 +868,9 @@
               mapa3d.getSource('rota-3d').setData({ type: 'Feature', geometry: d.routes[0].geometry });
               const distM = Math.round(d.routes[0].distance);
               document.getElementById('nav-distancia').innerText = distM > 1000 ? `${(distM/1000).toFixed(1)} km` : `${distM} m`;
-              document.getElementById('nav-instrucao').innerText = d.routes[0].legs?.[0]?.steps?.[0]?.name || p.endereco_entrega;
-              falar(`Iniciando rota para ${p.endereco_entrega}`);
+              const proxVia = d.routes[0].legs?.[0]?.steps?.[0]?.name || p.endereco_entrega;
+              document.getElementById('nav-instrucao').innerText = `Siga na ${proxVia}`;
+              falar(`Iniciando entrega para ${p.endereco_entrega}`);
             }
           } catch (e) {}
         });
@@ -682,23 +880,122 @@
     function atualizarPosicaoNav3D(lat, lng, vel, hdg) {
       if (!mapa3d) return;
       document.getElementById('nav-vel').innerText = vel;
-      if (!marcadorCarro3d) {
+
+      // Cria ou Atualiza o Motoqueiro com Bag Vermelha e Capacete
+      if (!marcadorMoto3d) {
         const el = document.createElement('div');
-        el.innerHTML = `<div style="width:26px;height:26px;border-radius:50%;background:#EA1D2C;border:3px solid #fff;box-shadow:0 0 14px #FF6B00;"></div>`;
-        marcadorCarro3d = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(mapa3d);
-      } else marcadorCarro3d.setLngLat([lng, lat]);
-      mapa3d.easeTo({ center: [lng, lat], bearing: hdg || 0, pitch: 45, duration: 700 });
+        el.className = 'moto-marker-container';
+        el.innerHTML = `
+          <div class="moto-halo"></div>
+          <div class="moto-svg-wrap">
+            <svg width="34" height="54" viewBox="0 0 40 68" xmlns="http://www.w3.org/2000/svg">
+              <rect x="17" y="52" width="6" height="14" rx="3" fill="#111" />
+              <rect x="10" y="32" width="20" height="18" rx="4" fill="#EA1D2C" stroke="#fff" stroke-width="1.5" />
+              <rect x="12" y="38" width="16" height="3" fill="#FEF08A" />
+              <circle cx="20" cy="24" r="7" fill="#1E293B" stroke="#FF6B00" stroke-width="1.5" />
+              <path d="M 17 21 Q 20 18 23 21" stroke="#38BDF8" stroke-width="2" fill="none" />
+              <rect x="7" y="14" width="26" height="3" rx="1.5" fill="#334155" />
+              <circle cx="6" cy="12" r="2" fill="#94A3B8" />
+              <circle cx="34" cy="12" r="2" fill="#94A3B8" />
+              <polygon points="17,14 23,14 25,6 15,6" fill="#F8FAFC" />
+              <rect x="17" y="0" width="6" height="12" rx="3" fill="#111" />
+            </svg>
+          </div>
+          <div class="moto-street-tag" id="moto-nav-tag">Você</div>
+        `;
+        marcadorMoto3d = new maplibregl.Marker({ element: el, anchor: 'center', rotationAlignment: 'viewport' })
+          .setLngLat([lng, lat])
+          .addTo(mapa3d);
+      } else {
+        marcadorMoto3d.setLngLat([lng, lat]);
+      }
+
+      mapa3d.easeTo({ center: [lng, lat], bearing: hdg || ultimoHeading || 0, pitch: 48, duration: 600 });
+    }
+
+    function centralizarMotoManual() {
+      if (mapa3d && ultimaLatMoto && ultimaLngMoto) {
+        mapa3d.easeTo({ center: [ultimaLngMoto, ultimaLatMoto], bearing: ultimoHeading || 0, pitch: 48, duration: 400 });
+      }
     }
 
     function fecharNav3D() {
       document.getElementById('tela-nav-3d').classList.add('hidden');
-      if (mapa3d) { mapa3d.remove(); mapa3d = null; marcadorCarro3d = null; }
+      if (mapa3d) { mapa3d.remove(); mapa3d = null; marcadorMoto3d = null; }
       entregaNavAtual = null;
     }
 
     async function concluirEntregaPeloNav() {
       if (!entregaNavAtual) return;
       const id = entregaNavAtual.id; await concluirEntrega(id); fecharNav3D();
+    }
+
+    // =========================================================
+    // PINGO INTELIGENTE (FIXAR PORTÃO DO CLIENTE NA PORTA)
+    // =========================================================
+    async function abrirModalPingoPortao() {
+      if (!entregaNavAtual) return;
+      const conf = confirm(`Deseja salvar sua posição atual do GPS como o portão exato para:\n\n"${entregaNavAtual.endereco_entrega}"?`);
+      if (!conf) return;
+
+      try {
+        const res = await apiLogistica('driver_corrigir_portao', {
+          pedido_id: entregaNavAtual.id,
+          endereco: entregaNavAtual.endereco_entrega,
+          cidade: driver.nome_empresa || 'Cidade',
+          lat: ultimaLatMoto,
+          lng: ultimaLngMoto
+        });
+        if (res.status === 'ok') {
+          mostrarToast("📍 Portão exato gravado no banco!");
+          falar("Portão corrigido e gravado!");
+        }
+      } catch (e) {
+        mostrarToast("Erro ao gravar portão.");
+      }
+    }
+
+    // =========================================================
+    // SISTEMA DE EMERGÊNCIA SOS DIRETO PARA O PAINEL DA LOJA
+    // =========================================================
+    function abrirModalSosEntregador() {
+      document.getElementById('modal-sos-motoboy').classList.remove('hidden');
+    }
+
+    function selecionarMotivoSos(btn, motivo) {
+      motivoSosEscolhido = motivo;
+      document.querySelectorAll('.btn-sos-motivo').forEach(b => {
+        b.classList.remove('border-red-500', 'bg-red-50');
+        b.classList.add('border-slate-200');
+      });
+      btn.classList.add('border-red-500', 'bg-red-50');
+      btn.classList.remove('border-slate-200');
+    }
+
+    async function dispararAlertaSosParaLoja() {
+      const btn = document.getElementById('btn-enviar-sos');
+      const obs = document.getElementById('sos-obs').value.trim();
+      btn.disabled = true; btn.innerText = "🚨 Enviando alerta à loja...";
+
+      try {
+        // Envia o SOS direto ao backend da logística (que notificará o painel da loja)
+        const res = await apiLogistica('driver_sos_alert', {
+          tipo: motivoSosEscolhido,
+          observacao: obs,
+          lat: ultimaLatMoto,
+          lng: ultimaLngMoto,
+          pedido_id: entregaNavAtual ? entregaNavAtual.id : null,
+          endereco_proximo: entregaNavAtual ? entregaNavAtual.endereco_entrega : 'Em rota'
+        });
+
+        document.getElementById('modal-sos-motoboy').classList.add('hidden');
+        mostrarToast("🚨 ALERTA SOS ENVIADO AO PAINEL DA LOJA!");
+        alert(`🚨 ALERTA CONFIRMADO!\n\nA loja foi notificada com sua localização em tempo real.\nMotivo: ${motivoSosEscolhido}\n\nMantenha a calma, a equipe já está ciente.`);
+      } catch (e) {
+        alert("Falha de conexão. Tente ligar diretamente para o restaurante!");
+      } finally {
+        btn.disabled = false; btn.innerText = "🚨 ENVIAR ALERTA URGENTE À LOJA";
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
