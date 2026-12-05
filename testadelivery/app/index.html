@@ -1948,9 +1948,17 @@
 
     function imprimirComandaTermica(orderId) {
       const p = pedidosCache.find(i => i.id == orderId); if (!p) return;
-      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0), emp = usuarioLogado?.nome_empresa || 'DELIVERY', codeVal = p.codigo_bipagem || `TZ-${p.id}`;
-      let qrDataUrl = '';
-      if (window.QRious) qrDataUrl = new QRious({ value: codeVal, size: 140, level: 'M' }).toDataURL();
+      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0);
+      const emp = usuarioLogado?.nome_empresa || 'DELIVERY';
+      const codeVal = p.codigo_bipagem || `TZ-${p.id}`;
+
+      let qrHtml = '';
+      if (typeof window.qrcode === 'function') {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(codeVal);
+        qr.make();
+        qrHtml = `<div style="width:130px;height:130px;margin:6px auto;display:flex;align-items:center;justify-content:center;">${qr.createSvgTag(5, 2)}</div>`;
+      }
 
       document.getElementById('print-receipt-section').innerHTML = `
         <div style="width: 270px; font-size: 12px; font-family: monospace; line-height: 1.35; color: #000; background: #fff;">
@@ -1973,13 +1981,13 @@
             <strong style="font-size: 14px;">TOTAL: ${formatarMoeda(sub + frete)}</strong>
           </div>
           <div style="text-align: center; margin-top: 8px;">
-            ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:125px;height:125px;margin:4px auto;display:block;" />` : ''}
+            ${qrHtml}
             <strong style="font-size: 13px; letter-spacing: 2px;">${codeVal}</strong><br>
             <span style="font-size: 10px;">Bipar no App do Entregador</span>
           </div>
         </div>
       `;
-      window.print();
+      setTimeout(() => window.print(), 150);
     }
 
     function playIncomingOrderAlarm(p) {
