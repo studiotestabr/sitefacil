@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TestaZap Entregador - Bipagem, Rotas VROOM &amp; GPS</title>
+  <title>TestaDelivery Entregador - Bipagem, Rotas VROOM &amp; GPS</title>
   
-  <meta name="theme-color" content="#00a884">
+  <meta name="theme-color" content="#EA1D2C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TZ Entregador">
+  <meta name="apple-mobile-web-app-title" content="TestaDelivery Moto">
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <script>
     window.pwaDeferredPrompt = null;
@@ -42,8 +46,19 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
           colors: {
-            brand: { green: '#00a884', dark: '#0b141a', card: '#111b21', border: '#222d34' }
+            brand: {
+              red: '#EA1D2C',
+              redDark: '#C81422',
+              orange: '#FF6B00',
+              cream: '#FAF7F2',
+              dark: '#0f1117',
+              card: '#161b22',
+              border: '#2d333b'
+            }
           }
         }
       }
@@ -53,51 +68,58 @@
   <style>
     body { -webkit-font-smoothing: antialiased; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    .btn-delivery {
+      background: linear-gradient(135deg, #EA1D2C 0%, #FF6B00 100%);
+    }
+    .btn-delivery:hover {
+      background: linear-gradient(135deg, #D31422 0%, #E85D00 100%);
+    }
     #qr-reader video { width: 100% !important; border-radius: 1rem; object-fit: cover; }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 dark:bg-brand-dark text-slate-900 dark:text-white font-sans select-none pb-20">
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-brand-cream dark:bg-brand-dark text-slate-900 dark:text-white font-sans select-none">
 
   <!-- ========================================================= -->
   <!-- TELA 1: LOGIN DO ENTREGADOR (WHATSAPP + PIN) -->
   <!-- ========================================================= -->
-  <div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-brand-card border border-slate-200 dark:border-brand-border rounded-3xl p-7 shadow-2xl space-y-5">
+  <div id="tela-login" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white dark:bg-brand-card border border-orange-100 dark:border-brand-border rounded-3xl p-7 shadow-2xl space-y-5 my-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <img src="./icon-192.png" alt="Logo" class="w-12 h-12 rounded-2xl object-cover shadow">
+          <img src="./icon-192.png" alt="Logo" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-12 h-12 rounded-2xl object-cover shadow border border-orange-200">
+          <div class="hidden w-12 h-12 rounded-2xl btn-delivery text-white flex items-center justify-center text-2xl shadow">🛵</div>
           <div>
-            <h1 class="font-black text-lg leading-tight">TestaZap <span class="text-brand-green">Entregador</span></h1>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Bipagem QR • Rota VROOM • GPS</p>
+            <h1 class="font-black text-lg leading-tight">Testa<span class="text-brand-red">Delivery</span></h1>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-brand-orange">App do Entregador</p>
           </div>
         </div>
         <div class="flex items-center gap-1">
-          <select id="lang-sel-login" onchange="mudarIdioma(this.value)" class="bg-slate-100 dark:bg-brand-dark text-xs font-bold px-2 py-1.5 rounded-lg border border-slate-300 dark:border-brand-border">
+          <select id="lang-sel-login" onchange="mudarIdioma(this.value)" class="bg-orange-50 dark:bg-brand-dark text-xs font-bold px-2 py-1.5 rounded-lg border border-orange-200 dark:border-brand-border">
             <option value="pt-BR">🇧🇷</option>
             <option value="en-US">🇺🇸</option>
             <option value="es-ES">🇪🇸</option>
           </select>
-          <button onclick="toggleTheme()" class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10">
+          <button onclick="toggleTheme()" class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10" title="Modo Sol / Noite">
             <i data-lucide="sun" class="hidden dark:block w-4 h-4"></i>
             <i data-lucide="moon" class="block dark:hidden w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <button onclick="instalarPWA()" class="btn-instalar-pwa hidden w-full bg-brand-green/15 text-brand-green border border-brand-green/40 font-black text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
+      <button onclick="instalarPWA()" class="btn-instalar-pwa hidden w-full bg-red-50 dark:bg-brand-red/15 text-brand-red border border-red-200 dark:border-brand-red/40 font-black text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
         <i data-lucide="download" class="w-4 h-4"></i> <span data-i18n="install_btn">Instalar App do Entregador</span>
       </button>
 
       <form onsubmit="fazerLoginMotoboy(event)" class="space-y-3.5">
         <div>
-          <label class="text-[11px] font-bold uppercase text-slate-500" data-i18n="lbl_phone">Seu WhatsApp (com DDD):</label>
-          <input type="tel" id="login-whats" required placeholder="Ex: 13999998888" class="w-full mt-1 bg-slate-100 dark:bg-brand-dark px-4 py-3 rounded-xl border border-slate-300 dark:border-brand-border text-sm font-mono focus:outline-none focus:border-brand-green">
+          <label class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="lbl_phone">Seu WhatsApp (com DDD):</label>
+          <input type="tel" id="login-whats" required placeholder="Ex: 13999998888" class="w-full mt-1 bg-orange-50/50 dark:bg-brand-dark px-4 py-3 rounded-xl border border-orange-200 dark:border-brand-border text-sm font-mono focus:outline-none focus:border-brand-red">
         </div>
         <div>
-          <label class="text-[11px] font-bold uppercase text-slate-500" data-i18n="lbl_pin">Seu PIN de Acesso (4 dígitos):</label>
-          <input type="password" inputmode="numeric" id="login-pin" required maxlength="6" placeholder="••••" class="w-full mt-1 bg-slate-100 dark:bg-brand-dark px-4 py-3 rounded-xl border border-slate-300 dark:border-brand-border text-center text-lg font-black tracking-[0.4em] font-mono focus:outline-none focus:border-brand-green">
+          <label class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="lbl_pin">Seu PIN de Acesso (4 dígitos):</label>
+          <input type="password" inputmode="numeric" id="login-pin" required maxlength="6" placeholder="••••" class="w-full mt-1 bg-orange-50/50 dark:bg-brand-dark px-4 py-3 rounded-xl border border-orange-200 dark:border-brand-border text-center text-lg font-black tracking-[0.4em] font-mono focus:outline-none focus:border-brand-red">
         </div>
-        <button type="submit" id="btn-login-moto" class="w-full bg-brand-green hover:bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-sm shadow-lg active:scale-95 transition" data-i18n="btn_enter">Entrar na Rota →</button>
+        <button type="submit" id="btn-login-moto" class="w-full btn-delivery text-white font-black py-3.5 rounded-2xl text-sm shadow-lg shadow-red-500/25 active:scale-95 transition" data-i18n="btn_enter">Entrar na Rota →</button>
       </form>
     </div>
   </div>
@@ -105,24 +127,25 @@
   <!-- ========================================================= -->
   <!-- TELA 2: APP DO ENTREGADOR LOGADO -->
   <!-- ========================================================= -->
-  <div id="tela-app" class="hidden flex flex-col min-h-screen">
+  <div id="tela-app" class="hidden flex-1 flex flex-col h-full overflow-hidden">
     
-    <!-- Header Fixo -->
-    <header class="bg-brand-green text-white px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-xl space-y-2.5">
+    <!-- Header Fixo Vermelho/Laranja Delivery -->
+    <header class="btn-delivery text-white px-4 pt-3.5 pb-3 shrink-0 z-30 shadow-xl space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img id="app-loja-logo" src="./icon-192.png" class="w-9 h-9 rounded-xl object-cover bg-white/10 border border-white/20 shrink-0">
+          <img id="app-loja-logo" src="./icon-192.png" onerror="this.classList.add('hidden'); document.getElementById('app-loja-fb').classList.remove('hidden');" class="w-9 h-9 rounded-xl object-cover bg-white/20 border border-white/30 shrink-0">
+          <div id="app-loja-fb" class="hidden w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-lg shrink-0">🛵</div>
           <div class="min-w-0">
             <h2 id="app-loja-nome" class="font-black text-sm truncate leading-tight">Loja</h2>
-            <p id="app-driver-nome" class="text-[11px] text-emerald-100 font-semibold truncate">🛵 Entregador</p>
+            <p id="app-driver-nome" class="text-[11px] text-orange-100 font-semibold truncate">🛵 Entregador</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="badge-gps-live" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-black/25 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span> GPS
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> GPS
           </span>
           <button onclick="instalarPWA()" class="btn-instalar-pwa hidden p-2 rounded-xl bg-black/20"><i data-lucide="download" class="w-4 h-4"></i></button>
-          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-black/20"><i data-lucide="contrast" class="w-4 h-4"></i></button>
+          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-black/20" title="Modo Sol / Noite"><i data-lucide="contrast" class="w-4 h-4"></i></button>
           <button onclick="sairMotoboy()" class="p-2 rounded-xl bg-black/20" title="Sair"><i data-lucide="log-out" class="w-4 h-4"></i></button>
         </div>
       </div>
@@ -132,63 +155,75 @@
         <button onclick="mudarAbaMoto('bipar')" id="tab-moto-bipar" class="py-2 rounded-xl text-xs font-black bg-slate-950 text-white shadow flex items-center justify-center gap-1">
           <span>📷</span> <span data-i18n="tab_scan">Bipar</span>
         </button>
-        <button onclick="mudarAbaMoto('entregas')" id="tab-moto-entregas" class="py-2 rounded-xl text-xs font-black bg-emerald-700/70 text-emerald-50 flex items-center justify-center gap-1">
+        <button onclick="mudarAbaMoto('entregas')" id="tab-moto-entregas" class="py-2 rounded-xl text-xs font-black bg-black/20 text-white flex items-center justify-center gap-1">
           <span>🛵</span> <span data-i18n="tab_deliveries">Entregas</span> (<span id="count-entregas-tab">0</span>)
         </button>
-        <button onclick="mudarAbaMoto('mapa')" id="tab-moto-mapa" class="py-2 rounded-xl text-xs font-black bg-emerald-700/70 text-emerald-50 flex items-center justify-center gap-1">
+        <button onclick="mudarAbaMoto('mapa')" id="tab-moto-mapa" class="py-2 rounded-xl text-xs font-black bg-black/20 text-white flex items-center justify-center gap-1">
           <span>🗺️</span> <span data-i18n="tab_map">Mapa</span>
         </button>
       </nav>
     </header>
 
     <!-- ABA 1: BIPAR COMANDAS (QR CODE + VROOM) -->
-    <main id="aba-moto-bipar" class="p-4 max-w-lg mx-auto w-full space-y-4">
-      <div class="bg-white dark:bg-brand-card border border-slate-200 dark:border-brand-border rounded-3xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
+    <main id="aba-moto-bipar" class="flex-1 overflow-y-auto p-4 max-w-lg mx-auto w-full space-y-4">
+      <div class="bg-white dark:bg-brand-card border border-orange-200 dark:border-brand-border rounded-3xl p-4 shadow-lg space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-black text-sm" data-i18n="scan_title">Bipar QR Code da Comanda</h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Leia os pacotes que você vai levar na bag</p>
           </div>
-          <button onclick="alternarScanner()" id="btn-toggle-cam" class="bg-brand-green text-white px-3.5 py-2 rounded-xl text-xs font-black shadow active:scale-95 transition">📷 Abrir Câmera</button>
+          <button onclick="alternarScanner()" id="btn-toggle-cam" class="btn-delivery text-white px-3.5 py-2 rounded-xl text-xs font-black shadow active:scale-95 transition shrink-0">📷 Abrir Câmera</button>
         </div>
 
-        <div id="qr-reader" class="hidden w-full overflow-hidden rounded-2xl bg-black"></div>
+        <div id="qr-reader" class="hidden w-full overflow-hidden rounded-2xl bg-black border-2 border-brand-orange"></div>
 
-        <!-- Digitar Manualmente (Fallback caso etiqueta esteja amassada) -->
         <form onsubmit="biparManual(event)" class="flex gap-2 pt-1">
-          <input type="text" id="input-bip-manual" placeholder="Ou digite nº do pedido (ex: TZ-12 ou 12)" class="flex-1 bg-slate-100 dark:bg-brand-dark px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-brand-border text-xs font-mono uppercase focus:outline-none focus:border-brand-green">
-          <button type="submit" class="bg-slate-800 dark:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-black">Bipar</button>
+          <input type="text" id="input-bip-manual" placeholder="Ou digite nº do pedido (ex: TZ-12 ou 12)" class="flex-1 bg-orange-50/60 dark:bg-brand-dark px-3.5 py-2.5 rounded-xl border border-orange-200 dark:border-brand-border text-xs font-mono uppercase focus:outline-none focus:border-brand-red">
+          <button type="submit" class="bg-slate-900 dark:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-black">Bipar</button>
         </form>
       </div>
 
       <!-- Lista de Pedidos Bipados na Bag -->
-      <div class="space-y-2.5">
+      <div class="space-y-2.5 pb-6">
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-black uppercase text-slate-500">Pacotes na Bag (<span id="count-bipados">0</span>)</span>
-          <button onclick="limparBipados()" id="btn-limpar-bag" class="hidden text-[11px] text-red-500 font-bold">Limpar</button>
+          <button onclick="limparBipados()" id="btn-limpar-bag" class="hidden text-[11px] text-brand-red font-bold">Limpar</button>
         </div>
 
         <div id="lista-bipados" class="space-y-2.5"></div>
 
-        <button onclick="otimizarRotaVroom()" id="btn-otimizar-vroom" class="hidden w-full bg-orange-600 hover:bg-orange-500 text-white font-black py-4 rounded-2xl text-sm shadow-xl shadow-orange-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+        <button onclick="otimizarRotaVroom()" id="btn-otimizar-vroom" class="hidden w-full btn-delivery text-white font-black py-4 rounded-2xl text-sm shadow-xl shadow-red-500/30 active:scale-95 transition flex items-center justify-center gap-2">
           <span>🚀</span> <span>Otimizar Melhor Rota (VROOM) &amp; Sair!</span>
         </button>
       </div>
     </main>
 
     <!-- ABA 2: COCKPIT DE ENTREGAS (ORDEM VROOM) -->
-    <main id="aba-moto-entregas" class="hidden p-4 max-w-lg mx-auto w-full space-y-4">
+    <main id="aba-moto-entregas" class="hidden flex-1 overflow-y-auto p-4 max-w-lg mx-auto w-full space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-black text-sm">Rota Otimizada</h3>
-        <button onclick="carregarMinhasEntregas()" class="text-xs bg-white dark:bg-brand-card border border-slate-300 dark:border-brand-border px-3 py-1.5 rounded-xl font-bold">🔄 Atualizar</button>
+        <button onclick="carregarMinhasEntregas()" class="text-xs bg-white dark:bg-brand-card border border-orange-200 dark:border-brand-border px-3 py-1.5 rounded-xl font-bold shadow-sm">🔄 Atualizar</button>
       </div>
-      <div id="lista-entregas-ativas" class="space-y-3"></div>
+      <div id="lista-entregas-ativas" class="space-y-3 pb-6"></div>
     </main>
 
-    <!-- ABA 3: MAPA DA ROTA (LEAFLET) -->
-    <main id="aba-moto-mapa" class="hidden p-2 max-w-4xl mx-auto w-full flex-1 flex flex-col">
-      <div class="w-full h-[calc(100vh-145px)] rounded-2xl overflow-hidden border-2 border-brand-green/50 shadow-xl">
-        <div id="mapa-entregador-2d" class="w-full h-full z-10"></div>
+    <!-- ABA 3: MAPA DA ROTA 100% TELA CHEIA -->
+    <main id="aba-moto-mapa" class="hidden flex-1 w-full relative overflow-hidden">
+      <div id="mapa-entregador-2d" class="w-full h-full z-10"></div>
+
+      <!-- Card Flutuante Discreto com Próxima Entrega no Rodapé do Mapa -->
+      <div id="mapa-card-proxima" class="hidden absolute bottom-5 left-3 right-3 sm:left-auto sm:right-4 sm:w-80 z-[450] bg-white/95 dark:bg-brand-card/95 backdrop-blur-md border-2 border-brand-red rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="mapa-prox-badge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-brand-red text-white">PARADA #1</span>
+          <span id="mapa-prox-valor" class="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">---</span>
+        </div>
+        <div class="min-w-0">
+          <p id="mapa-prox-cliente" class="font-black text-sm truncate">Cliente</p>
+          <p id="mapa-prox-end" class="text-xs text-slate-500 dark:text-slate-300 truncate">Endereço</p>
+        </div>
+        <button onclick="abrirNav3DAtual()" class="w-full btn-delivery text-white font-black py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+          <span>🧭</span> Navegar GPS 3D Agora
+        </button>
       </div>
     </main>
 
@@ -206,7 +241,7 @@
             <span id="nav-distancia" class="text-2xl font-black font-mono">--</span>
             <span class="text-[10px] text-slate-400 uppercase font-bold">até entrega</span>
           </div>
-          <p id="nav-instrucao" class="text-xs font-bold text-cyan-400 truncate">Calculando trajeto...</p>
+          <p id="nav-instrucao" class="text-xs font-bold text-orange-400 truncate">Calculando trajeto...</p>
         </div>
       </div>
       <button onclick="fecharNav3D()" class="w-10 h-10 rounded-xl bg-red-600/30 border border-red-500/50 text-red-300 font-black text-lg shrink-0">✕</button>
@@ -215,7 +250,7 @@
     <div id="mapa-nav-3d" class="flex-1 w-full relative"></div>
 
     <!-- Velocímetro -->
-    <div class="fixed left-4 bottom-40 z-30 w-16 h-16 rounded-full bg-slate-900/95 border-4 border-cyan-400 flex flex-col items-center justify-center shadow-2xl text-white">
+    <div class="fixed left-4 bottom-40 z-30 w-16 h-16 rounded-full bg-slate-900/95 border-4 border-brand-orange flex flex-col items-center justify-center shadow-2xl text-white">
       <span id="nav-vel" class="text-xl font-black font-mono leading-none">0</span>
       <span class="text-[9px] text-slate-400 font-bold">km/h</span>
     </div>
@@ -224,20 +259,20 @@
     <div class="bg-slate-950/95 border-t-2 border-slate-800 p-4 space-y-3 z-20 text-white">
       <div class="flex justify-between items-start gap-2">
         <div class="min-w-0">
-          <span id="nav-badge-parada" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-orange-500 text-white">PARADA #1</span>
+          <span id="nav-badge-parada" class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-brand-red text-white">PARADA #1</span>
           <h4 id="nav-cliente" class="font-black text-base truncate mt-1">Cliente</h4>
           <p id="nav-endereco" class="text-xs text-slate-300 truncate">Endereço</p>
         </div>
         <div id="nav-cobranca" class="text-right shrink-0"></div>
       </div>
-      <button onclick="concluirEntregaPeloNav()" class="w-full bg-brand-green hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-sm shadow-xl active:scale-95 transition">
+      <button onclick="concluirEntregaPeloNav()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-sm shadow-xl active:scale-95 transition">
         ✅ Confirmar Entrega Realizada
       </button>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast-moto" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 text-white border-2 border-brand-green px-4 py-2.5 rounded-full shadow-2xl text-xs font-black whitespace-nowrap"></div>
+  <div id="toast-moto" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 text-white border-2 border-brand-orange px-4 py-2.5 rounded-full shadow-2xl text-xs font-black whitespace-nowrap"></div>
 
   <!-- ========================================================= -->
   <!-- SCRIPTS DO APP DO ENTREGADOR -->
@@ -272,17 +307,13 @@
     };
 
     function mudarIdioma(l) {
-      lang = l || 'pt-BR';
-      localStorage.setItem('tz_driver_lang', lang);
+      lang = l || 'pt-BR'; localStorage.setItem('tz_driver_lang', lang);
       document.getElementById('lang-sel-login').value = lang;
       const d = I18N_D[lang] || I18N_D['pt-BR'];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (d[k]) el.innerText = d[k];
-      });
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k]; });
     }
 
-    if (localStorage.getItem('tz_driver_theme') !== 'light') document.documentElement.classList.add('dark');
+    if (localStorage.getItem('tz_driver_theme') === 'dark') document.documentElement.classList.add('dark');
     function toggleTheme() {
       const h = document.documentElement;
       if (h.classList.contains('dark')) { h.classList.remove('dark'); localStorage.setItem('tz_driver_theme', 'light'); }
@@ -298,8 +329,7 @@
       if (!window.pwaDeferredPrompt) return;
       window.pwaDeferredPrompt.prompt();
       await window.pwaDeferredPrompt.userChoice;
-      window.pwaDeferredPrompt = null;
-      atualizarInstalarBtn();
+      window.pwaDeferredPrompt = null; atualizarInstalarBtn();
     }
 
     function mostrarToast(msg) {
@@ -311,8 +341,7 @@
     function falar(texto) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texto);
-      u.lang = lang; u.rate = 1.08;
+      const u = new SpeechSynthesisUtterance(texto); u.lang = lang; u.rate = 1.08;
       window.speechSynthesis.speak(u);
     }
 
@@ -321,8 +350,7 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'square'; o.frequency.setValueAtTime(2200, ctx.currentTime);
-        g.gain.setValueAtTime(0.2, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+        g.gain.setValueAtTime(0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
         o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.1);
       } catch (e) {}
     }
@@ -332,63 +360,45 @@
 
     async function apiLogistica(action, extra = {}) {
       const res = await fetch(N8N_LOGISTICA_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action,
-          instance_name: driver?.instance_name || '',
-          motoboy_id: driver?.id || 0,
-          ...extra
-        })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, instance_name: driver?.instance_name || '', motoboy_id: driver?.id || 0, ...extra })
       });
       return await res.json();
     }
 
-    // =========================================================
-    // LOGIN & GPS LIVE TRACKING EM SEGUNDO PLANO
-    // =========================================================
     async function fazerLoginMotoboy(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-login-moto');
       btn.disabled = true; btn.innerText = "Entrando...";
       try {
-        const res = await apiLogistica('driver_login', {
-          whatsapp: document.getElementById('login-whats').value.trim(),
-          pin: document.getElementById('login-pin').value.trim()
-        });
-        if (res.status === 'success' && res.driver) {
-          entrarNoApp(res.driver);
-        } else {
-          alert(res.message || 'WhatsApp ou PIN inválido.');
-        }
+        const res = await apiLogistica('driver_login', { whatsapp: document.getElementById('login-whats').value.trim(), pin: document.getElementById('login-pin').value.trim() });
+        if (res.status === 'success' && res.driver) entrarNoApp(res.driver);
+        else alert(res.message || 'WhatsApp ou PIN inválido.');
       } catch (err) { alert('Erro de conexão com o servidor.'); }
       finally { btn.disabled = false; btn.innerText = "Entrar na Rota →"; }
     }
 
     function entrarNoApp(drv) {
-      driver = drv;
-      localStorage.setItem('testazap_driver', JSON.stringify(drv));
+      driver = drv; localStorage.setItem('testazap_driver', JSON.stringify(drv));
       document.getElementById('tela-login').classList.add('hidden');
       document.getElementById('tela-app').classList.remove('hidden');
       document.getElementById('app-loja-nome').innerText = drv.nome_empresa || drv.instance_name;
       document.getElementById('app-driver-nome').innerText = `🛵 ${drv.nome}`;
-      if (drv.logo_url) document.getElementById('app-loja-logo').src = drv.logo_url;
+      if (drv.logo_url) {
+        document.getElementById('app-loja-logo').src = drv.logo_url;
+        document.getElementById('app-loja-logo').classList.remove('hidden');
+        document.getElementById('app-loja-fb').classList.add('hidden');
+      }
 
       const bipCache = localStorage.getItem(`tz_bag_${drv.id}`);
       if (bipCache) { try { pedidosBipados = JSON.parse(bipCache) || []; } catch (e) {} }
-      renderizarBipados();
-      carregarMinhasEntregas();
-      iniciarRastreamentoGPS();
-      ativarWakeLock();
-      lucide.createIcons();
+      renderizarBipados(); carregarMinhasEntregas(); iniciarRastreamentoGPS(); ativarWakeLock(); lucide.createIcons();
     }
 
     function sairMotoboy() {
       if (!confirm("Sair do App Entregador?")) return;
       if (watchGpsId) navigator.geolocation.clearWatch(watchGpsId);
-      fecharScanner();
-      localStorage.removeItem('testazap_driver');
-      location.reload();
+      fecharScanner(); localStorage.removeItem('testazap_driver'); location.reload();
     }
 
     async function ativarWakeLock() {
@@ -420,167 +430,103 @@
         document.getElementById(`aba-moto-${a}`).classList.toggle('hidden', a !== aba);
         document.getElementById(`tab-moto-${a}`).className = a === aba
           ? "py-2 rounded-xl text-xs font-black bg-slate-950 text-white shadow flex items-center justify-center gap-1"
-          : "py-2 rounded-xl text-xs font-black bg-emerald-700/70 text-emerald-50 flex items-center justify-center gap-1";
+          : "py-2 rounded-xl text-xs font-black bg-black/20 text-white flex items-center justify-center gap-1";
       });
       if (aba === 'entregas') carregarMinhasEntregas();
       if (aba === 'mapa') setTimeout(desenharMapa2D, 150);
     }
 
-    // =========================================================
-    // BIPAGEM QR CODE + VROOM
-    // =========================================================
     async function alternarScanner() {
       if (cameraAberta) { fecharScanner(); return; }
-      const box = document.getElementById('qr-reader');
-      box.classList.remove('hidden');
-      cameraAberta = true;
-      document.getElementById('btn-toggle-cam').innerText = "⏹ Parar Câmera";
-
+      document.getElementById('qr-reader').classList.remove('hidden');
+      cameraAberta = true; document.getElementById('btn-toggle-cam').innerText = "⏹ Parar Câmera";
       html5QrScanner = new Html5Qrcode("qr-reader");
       try {
-        await html5QrScanner.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          (decodedText) => { processarCodigoBipado(decodedText); },
-          () => {}
-        );
-      } catch (err) {
-        fecharScanner();
-        alert("Não foi possível abrir a câmera. Verifique as permissões ou digite o código manualmente.");
-      }
+        await html5QrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, (txt) => processarCodigoBipado(txt), () => {});
+      } catch (err) { fecharScanner(); alert("Não foi possível abrir a câmera. Digite o código manualmente."); }
     }
 
     function fecharScanner() {
       cameraAberta = false;
-      const btn = document.getElementById('btn-toggle-cam');
-      if (btn) btn.innerText = "📷 Abrir Câmera";
+      const btn = document.getElementById('btn-toggle-cam'); if (btn) btn.innerText = "📷 Abrir Câmera";
       document.getElementById('qr-reader')?.classList.add('hidden');
-      if (html5QrScanner) {
-        html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
-        html5QrScanner = null;
-      }
+      if (html5QrScanner) { html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {}); html5QrScanner = null; }
     }
 
     function biparManual(e) {
-      e.preventDefault();
-      const inp = document.getElementById('input-bip-manual');
-      const val = inp.value.trim();
-      if (!val) return;
-      inp.value = '';
-      processarCodigoBipado(val);
+      e.preventDefault(); const inp = document.getElementById('input-bip-manual'), val = inp.value.trim();
+      if (!val) return; inp.value = ''; processarCodigoBipado(val);
     }
 
     let ultimoBipTexto = '', ultimoBipTime = 0;
     async function processarCodigoBipado(codigo) {
-      const cod = String(codigo || '').trim().toUpperCase();
-      const agora = Date.now();
+      const cod = String(codigo || '').trim().toUpperCase(), agora = Date.now();
       if (!cod || (cod === ultimoBipTexto && agora - ultimoBipTime < 3000)) return;
       ultimoBipTexto = cod; ultimoBipTime = agora;
-
       try {
         const res = await apiLogistica('driver_bipar_pedido', { codigo_lido: cod });
         if (res.status === 'success' && res.pedido) {
           const p = res.pedido;
           if (!pedidosBipados.some(x => x.id === p.id)) {
-            pedidosBipados.push(p);
-            localStorage.setItem(`tz_bag_${driver.id}`, JSON.stringify(pedidosBipados));
+            pedidosBipados.push(p); localStorage.setItem(`tz_bag_${driver.id}`, JSON.stringify(pedidosBipados));
           }
-          tocarBip();
-          if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
+          tocarBip(); if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
           falar(`Pedido número ${p.id} bipado! Endereço: ${p.endereco_entrega}`);
-          mostrarToast(`✅ Pedido #${p.id} adicionado na bag!`);
-          renderizarBipados();
-        } else {
-          falar("Pedido não encontrado");
-          mostrarToast(`❌ ${res.message || 'Pedido não encontrado'}`);
-        }
+          mostrarToast(`✅ Pedido #${p.id} adicionado na bag!`); renderizarBipados();
+        } else { falar("Pedido não encontrado"); mostrarToast(`❌ ${res.message || 'Pedido não encontrado'}`); }
       } catch (e) { mostrarToast("❌ Erro ao bipar pedido."); }
     }
 
     function renderizarBipados() {
-      const box = document.getElementById('lista-bipados');
-      const btnVroom = document.getElementById('btn-otimizar-vroom');
-      const btnLimpar = document.getElementById('btn-limpar-bag');
+      const box = document.getElementById('lista-bipados'), btnVroom = document.getElementById('btn-otimizar-vroom'), btnLimpar = document.getElementById('btn-limpar-bag');
       document.getElementById('count-bipados').innerText = pedidosBipados.length;
-
       if (pedidosBipados.length === 0) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-brand-border rounded-2xl">Nenhum pedido bipado ainda. Leia o QR Code da comanda impressa!</div>`;
-        btnVroom.classList.add('hidden'); btnLimpar.classList.add('hidden');
-        return;
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-white/70 dark:bg-brand-card border border-dashed border-orange-200 dark:border-brand-border rounded-2xl">Nenhum pedido bipado ainda. Leia o QR Code da comanda impressa!</div>`;
+        btnVroom.classList.add('hidden'); btnLimpar.classList.add('hidden'); return;
       }
-
       btnVroom.classList.remove('hidden'); btnLimpar.classList.remove('hidden');
       box.innerHTML = pedidosBipados.map((p, idx) => `
-        <div class="bg-white dark:bg-brand-card border border-brand-green/50 rounded-2xl p-3.5 shadow flex items-center justify-between gap-3">
+        <div class="bg-white dark:bg-brand-card border-2 border-brand-orange/60 rounded-2xl p-3.5 shadow flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="bg-brand-green text-white text-[10px] font-black px-2 py-0.5 rounded-full">#${p.id}</span>
+              <span class="bg-brand-red text-white text-[10px] font-black px-2 py-0.5 rounded-full">#${p.id}</span>
               <strong class="text-sm truncate">${escapeHtml(p.nome_cliente)}</strong>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-300 truncate mt-1">📍 ${escapeHtml(p.endereco_entrega)}</p>
-            <p class="text-[11px] font-bold text-amber-500 mt-0.5">${escapeHtml(p.forma_pagamento || 'PIX')} • ${formatarMoeda(p.total)}</p>
+            <p class="text-[11px] font-bold text-brand-orange mt-0.5">${escapeHtml(p.forma_pagamento || 'PIX')} • ${formatarMoeda(p.total)}</p>
           </div>
-          <button onclick="removerBipado(${idx})" class="text-red-400 p-2 text-lg font-bold">&times;</button>
+          <button onclick="removerBipado(${idx})" class="text-brand-red p-2 text-lg font-bold">&times;</button>
         </div>
       `).join('');
     }
 
-    function removerBipado(idx) {
-      pedidosBipados.splice(idx, 1);
-      localStorage.setItem(`tz_bag_${driver.id}`, JSON.stringify(pedidosBipados));
-      renderizarBipados();
-    }
-
-    function limparBipados() {
-      pedidosBipados = [];
-      localStorage.removeItem(`tz_bag_${driver.id}`);
-      renderizarBipados();
-    }
+    function removerBipado(idx) { pedidosBipados.splice(idx, 1); localStorage.setItem(`tz_bag_${driver.id}`, JSON.stringify(pedidosBipados)); renderizarBipados(); }
+    function limparBipados() { pedidosBipados = []; localStorage.removeItem(`tz_bag_${driver.id}`); renderizarBipados(); }
 
     async function otimizarRotaVroom() {
       if (pedidosBipados.length === 0) return;
       const btn = document.getElementById('btn-otimizar-vroom');
       btn.disabled = true; btn.innerText = "⏳ Calculando melhor rota VROOM...";
-
       let dLat = driver.lat_loja, dLng = driver.lng_loja;
-      try {
-        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3000 }));
-        dLat = pos.coords.latitude; dLng = pos.coords.longitude;
-      } catch (e) {}
+      try { const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3000 })); dLat = pos.coords.latitude; dLng = pos.coords.longitude; } catch (e) {}
 
       try {
-        const res = await apiLogistica('driver_otimizar_vroom', {
-          pedido_ids: pedidosBipados.map(p => p.id),
-          driver_lat: dLat, driver_lng: dLng
-        });
+        const res = await apiLogistica('driver_otimizar_vroom', { pedido_ids: pedidosBipados.map(p => p.id), driver_lat: dLat, driver_lng: dLng });
         if (res.status === 'success') {
-          geometriaRota = res.geometria || '';
-          localStorage.setItem(`tz_geom_${driver.id}`, geometriaRota);
-          entregasAtivas = res.entregas || [];
-          pedidosBipados = [];
-          localStorage.removeItem(`tz_bag_${driver.id}`);
-          renderizarBipados();
-          falar(`Rota otimizada com ${entregasAtivas.length} entregas! Boa viagem!`);
-          mostrarToast("🚀 Rota VROOM pronta! Clientes avisados.");
-          fecharScanner();
-          mudarAbaMoto('entregas');
-          renderizarEntregasAtivas();
-        } else {
-          alert(res.message || "Não foi possível otimizar.");
-        }
+          geometriaRota = res.geometria || ''; localStorage.setItem(`tz_geom_${driver.id}`, geometriaRota);
+          entregasAtivas = res.entregas || []; pedidosBipados = []; localStorage.removeItem(`tz_bag_${driver.id}`);
+          renderizarBipados(); falar(`Rota otimizada com ${entregasAtivas.length} entregas! Boa viagem!`);
+          mostrarToast("🚀 Rota VROOM pronta! Clientes avisados."); fecharScanner(); mudarAbaMoto('entregas'); renderizarEntregasAtivas();
+        } else alert(res.message || "Não foi possível otimizar.");
       } catch (e) { alert("Erro ao chamar VROOM."); }
       finally { btn.disabled = false; btn.innerHTML = `<span>🚀</span> <span>Otimizar Melhor Rota (VROOM) &amp; Sair!</span>`; }
     }
 
-    // =========================================================
-    // ENTREGAS ATIVAS & COBRANÇA NA ENTREGA
-    // =========================================================
     async function carregarMinhasEntregas() {
       try {
         const res = await apiLogistica('driver_meus_pedidos');
         if (res.status === 'success') {
-          entregasAtivas = res.entregas || [];
-          geometriaRota = localStorage.getItem(`tz_geom_${driver.id}`) || geometriaRota;
+          entregasAtivas = res.entregas || []; geometriaRota = localStorage.getItem(`tz_geom_${driver.id}`) || geometriaRota;
           renderizarEntregasAtivas();
         }
       } catch (e) {}
@@ -589,50 +535,40 @@
     function renderizarEntregasAtivas() {
       document.getElementById('count-entregas-tab').innerText = entregasAtivas.length;
       const box = document.getElementById('lista-entregas-ativas');
-
       if (entregasAtivas.length === 0) {
-        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-brand-card rounded-3xl border border-dashed border-slate-300 dark:border-brand-border">Você não possui entregas na rua agora. Vá na aba <strong>Bipar</strong> para carregar novos pedidos!</div>`;
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-brand-card rounded-3xl border border-dashed border-orange-200 dark:border-brand-border">Você não possui entregas na rua agora. Vá na aba <strong>Bipar</strong> para carregar novos pedidos!</div>`;
         return;
       }
 
       box.innerHTML = entregasAtivas.map((p, idx) => {
-        const ehPrimeira = idx === 0;
-        const pag = String(p.forma_pagamento || 'PIX').toLowerCase();
+        const ehPrimeira = idx === 0, pag = String(p.forma_pagamento || 'PIX').toLowerCase();
         const precisaCobrar = pag.includes('dinheiro') || pag.includes('cart') || pag.includes('na entrega');
         const waNum = String(p.whatsapp || '').replace(/\D/g, '');
         const waLink = waNum.length >= 10 ? `https://wa.me/${waNum.length <= 11 ? '55' + waNum : waNum}` : '';
 
         return `
-          <div class="bg-white dark:bg-brand-card rounded-3xl p-4 shadow-xl border-2 ${ehPrimeira ? 'border-orange-500' : 'border-slate-200 dark:border-brand-border'} space-y-3">
+          <div class="bg-white dark:bg-brand-card rounded-3xl p-4 shadow-lg border-2 ${ehPrimeira ? 'border-brand-red' : 'border-orange-100 dark:border-brand-border'} space-y-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="bg-orange-600 text-white font-black text-xs px-2.5 py-1 rounded-xl">PARADA #${p.ordem_entrega || (idx + 1)}</span>
+                <span class="btn-delivery text-white font-black text-xs px-2.5 py-1 rounded-xl shadow-sm">PARADA #${p.ordem_entrega || (idx + 1)}</span>
                 <span class="text-xs font-mono text-slate-400">Pedido #${p.id}</span>
               </div>
               ${waLink ? `<a href="${waLink}" target="_blank" class="bg-[#25D366]/15 text-[#15803d] dark:text-[#4ade80] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💬 Zap Cliente</a>` : ''}
             </div>
-
             <div>
               <h4 class="font-black text-base">${escapeHtml(p.nome_cliente)}</h4>
               <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mt-0.5">📍 ${escapeHtml(p.endereco_entrega)}</p>
-              <p class="text-xs text-slate-400 mt-1 font-mono whitespace-pre-line">${escapeHtml(p.itens)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono whitespace-pre-line">${escapeHtml(p.itens)}</p>
             </div>
-
-            <div class="p-3 rounded-2xl text-xs font-black ${precisaCobrar ? 'bg-amber-500/15 border border-amber-500/40 text-amber-500' : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-500'}">
-              ${precisaCobrar
-                ? `💵 COBRAR NA ENTREGA: ${formatarMoeda(p.total)} (${escapeHtml(p.forma_pagamento)})${Number(p.troco_para) > 0 ? ` • Levar troco p/ ${formatarMoeda(p.troco_para)}` : ''}`
-                : `✅ JÁ PAGO / ${escapeHtml(p.forma_pagamento || 'PIX')} (${formatarMoeda(p.total)})`
-              }
+            <div class="p-3 rounded-2xl text-xs font-black ${precisaCobrar ? 'bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400'}">
+              ${precisaCobrar ? `💵 COBRAR NA ENTREGA: ${formatarMoeda(p.total)} (${escapeHtml(p.forma_pagamento)})${Number(p.troco_para) > 0 ? ` • Levar troco p/ ${formatarMoeda(p.troco_para)}` : ''}` : `✅ JÁ PAGO / ${escapeHtml(p.forma_pagamento || 'PIX')} (${formatarMoeda(p.total)})`}
             </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="abrirNav3D(${p.id})" class="col-span-2 bg-orange-600 hover:bg-orange-500 text-white font-black py-3 rounded-xl text-xs shadow active:scale-95 transition">🧭 Navegar GPS 3D</button>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="abrirNav3D(${p.id})" class="col-span-2 btn-delivery text-white font-black py-3 rounded-xl text-xs shadow active:scale-95 transition">🧭 GPS 3D</button>
               <a href="waze://?ll=${p.latitude},${p.longitude}&navigate=yes" class="bg-cyan-600 text-white font-black py-3 rounded-xl text-xs flex items-center justify-center">🚗 Waze</a>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}" target="_blank" class="bg-emerald-600 text-white font-black py-3 rounded-xl text-xs flex items-center justify-center">🗺️ Maps</a>
             </div>
-
-            <button onclick="concluirEntrega(${p.id})" class="w-full bg-brand-green hover:bg-emerald-600 text-white font-black py-3.5 rounded-xl text-sm shadow-md active:scale-95 transition">
-              ✅ Confirmar Entrega
-            </button>
+            <button onclick="concluirEntrega(${p.id})" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-xl text-sm shadow-md active:scale-95 transition">✅ Confirmar Entrega</button>
           </div>
         `;
       }).join('');
@@ -645,79 +581,85 @@
         if (res.status === 'success') {
           entregasAtivas = entregasAtivas.filter(p => p.id !== pedidoId);
           renderizarEntregasAtivas();
-          falar("Entrega concluída!");
-          mostrarToast(`✅ Pedido #${pedidoId} entregue!`);
+          if (!document.getElementById('aba-moto-mapa').classList.contains('hidden')) desenharMapa2D();
+          falar("Entrega concluída!"); mostrarToast(`✅ Pedido #${pedidoId} entregue!`);
         }
       } catch (e) { alert("Erro ao concluir entrega."); }
     }
 
-    // =========================================================
-    // MAPA 2D DA ROTA (LEAFLET) & NAVEGADOR 3D (MAPLIBRE GL)
-    // =========================================================
     function decodePolyline(str) {
       if (!str) return [];
       let index = 0, lat = 0, lng = 0, coords = [], shift = 0, result = 0, byte = null, dlat, dlng;
       while (index < str.length) {
         byte = null; shift = 0; result = 0;
         do { byte = str.charCodeAt(index++) - 63; result |= (byte & 0x1f) << shift; shift += 5; } while (byte >= 0x20);
-        dlat = ((result & 1) ? ~(result >> 1) : (result >> 1)); lat += dlat;
-        shift = result = 0;
+        dlat = ((result & 1) ? ~(result >> 1) : (result >> 1)); lat += dlat; shift = result = 0;
         do { byte = str.charCodeAt(index++) - 63; result |= (byte & 0x1f) << shift; shift += 5; } while (byte >= 0x20);
-        dlng = ((result & 1) ? ~(result >> 1) : (result >> 1)); lng += dlng;
-        coords.push([lat / 1e5, lng / 1e5]);
+        dlng = ((result & 1) ? ~(result >> 1) : (result >> 1)); lng += dlng; coords.push([lat / 1e5, lng / 1e5]);
       }
       return coords;
     }
 
     function desenharMapa2D() {
-      const c = document.getElementById('mapa-entregador-2d');
-      if (!c) return;
+      const c = document.getElementById('mapa-entregador-2d'); if (!c) return;
       const lat0 = Number(driver?.lat_loja) || -24.1815, lng0 = Number(driver?.lng_loja) || -46.7880;
       if (!mapa2d) {
-        mapa2d = L.map('mapa-entregador-2d').setView([lat0, lng0], 13);
+        mapa2d = L.map('mapa-entregador-2d').setView([lat0, lng0], 14);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapa2d);
         camada2d = L.featureGroup().addTo(mapa2d);
       }
-      mapa2d.invalidateSize();
+      setTimeout(() => mapa2d.invalidateSize(), 150);
       camada2d.clearLayers();
 
       if (driver?.lat_loja && driver?.lng_loja) {
-        L.marker([Number(driver.lat_loja), Number(driver.lng_loja)]).bindPopup('🏪 Loja').addTo(camada2d);
+        const iconeLoja = L.divIcon({ className: 'pin-loja', html: `<div style="background:#2563eb;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);font-size:15px;">🏪</div>`, iconSize: [32,32], iconAnchor: [16,16] });
+        L.marker([Number(driver.lat_loja), Number(driver.lng_loja)], { icon: iconeLoja }).bindPopup('🏪 Loja').addTo(camada2d);
       }
       entregasAtivas.forEach((p, idx) => {
         if (!p.latitude || !p.longitude) return;
-        const icone = L.divIcon({ className: 'pin-stop', html: `<div style="background:#ea580c;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:12px;">#${p.ordem_entrega || idx+1}</div>`, iconSize: [28,28], iconAnchor: [14,14] });
+        const icone = L.divIcon({ className: 'pin-stop', html: `<div style="background:#EA1D2C;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;font-weight:900;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,0.5);">#${p.ordem_entrega || idx+1}</div>`, iconSize: [30,30], iconAnchor: [15,15] });
         L.marker([Number(p.latitude), Number(p.longitude)], { icon: icone }).bindPopup(`<b>#${p.id} - ${escapeHtml(p.nome_cliente)}</b><br>${escapeHtml(p.endereco_entrega)}`).addTo(camada2d);
       });
       if (geometriaRota) {
         const pts = decodePolyline(geometriaRota);
-        if (pts.length > 1) L.polyline(pts, { color: '#38bdf8', weight: 5 }).addTo(camada2d);
+        if (pts.length > 1) L.polyline(pts, { color: '#FF6B00', weight: 5 }).addTo(camada2d);
       }
-      if (camada2d.getLayers().length > 0) mapa2d.fitBounds(camada2d.getBounds(), { padding: [35, 35] });
+      if (camada2d.getLayers().length > 0) mapa2d.fitBounds(camada2d.getBounds(), { padding: [50, 50] });
+
+      const cardProx = document.getElementById('mapa-card-proxima');
+      if (entregasAtivas.length > 0) {
+        const prox = entregasAtivas[0];
+        document.getElementById('mapa-prox-badge').innerText = `PARADA #${prox.ordem_entrega || 1} • PEDIDO #${prox.id}`;
+        document.getElementById('mapa-prox-valor').innerText = formatarMoeda(prox.total);
+        document.getElementById('mapa-prox-cliente').innerText = prox.nome_cliente || 'Cliente';
+        document.getElementById('mapa-prox-end').innerText = prox.endereco_entrega || '';
+        cardProx.classList.remove('hidden');
+      } else {
+        cardProx.classList.add('hidden');
+      }
     }
 
+    function abrirNav3DAtual() { if (entregasAtivas.length > 0) abrirNav3D(entregasAtivas[0].id); }
+
     async function abrirNav3D(pedidoId) {
-      const p = entregasAtivas.find(x => x.id === pedidoId);
-      if (!p) return;
+      const p = entregasAtivas.find(x => x.id === pedidoId); if (!p) return;
       entregaNavAtual = p;
       document.getElementById('tela-nav-3d').classList.remove('hidden');
       document.getElementById('nav-badge-parada').innerText = `PARADA #${p.ordem_entrega || '1'} • PEDIDO #${p.id}`;
       document.getElementById('nav-cliente').innerText = p.nome_cliente || 'Cliente';
       document.getElementById('nav-endereco').innerText = p.endereco_entrega || '';
-      document.getElementById('nav-cobranca').innerHTML = `<span class="text-xs font-black text-amber-400">${escapeHtml(p.forma_pagamento || 'PIX')}</span><br><span class="text-sm font-black font-mono text-emerald-400">${formatarMoeda(p.total)}</span>`;
+      document.getElementById('nav-cobranca').innerHTML = `<span class="text-xs font-black text-orange-400">${escapeHtml(p.forma_pagamento || 'PIX')}</span><br><span class="text-sm font-black font-mono text-emerald-400">${formatarMoeda(p.total)}</span>`;
 
       if (mapa3d) { mapa3d.remove(); mapa3d = null; }
       mapa3d = new maplibregl.Map({
-        container: 'mapa-nav-3d',
-        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-        center: [Number(p.longitude) || -46.78, Number(p.latitude) || -24.18],
-        zoom: 16.5, pitch: 45, attributionControl: false
+        container: 'mapa-nav-3d', style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        center: [Number(p.longitude) || -46.78, Number(p.latitude) || -24.18], zoom: 16.5, pitch: 45, attributionControl: false
       });
 
       mapa3d.on('load', async () => {
         mapa3d.addSource('rota-3d', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
-        mapa3d.addLayer({ id: 'rota-3d-line', type: 'line', source: 'rota-3d', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#38bdf8', 'line-width': 8 } });
-        new maplibregl.Marker({ color: '#ea580c' }).setLngLat([Number(p.longitude), Number(p.latitude)]).addTo(mapa3d);
+        mapa3d.addLayer({ id: 'rota-3d-line', type: 'line', source: 'rota-3d', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FF6B00', 'line-width': 8 } });
+        new maplibregl.Marker({ color: '#EA1D2C' }).setLngLat([Number(p.longitude), Number(p.latitude)]).addTo(mapa3d);
 
         navigator.geolocation.getCurrentPosition(async (pos) => {
           const sLat = pos.coords.latitude, sLng = pos.coords.longitude;
@@ -742,11 +684,9 @@
       document.getElementById('nav-vel').innerText = vel;
       if (!marcadorCarro3d) {
         const el = document.createElement('div');
-        el.innerHTML = `<div style="width:26px;height:26px;border-radius:50%;background:#00a884;border:3px solid #fff;box-shadow:0 0 14px #00a884;"></div>`;
+        el.innerHTML = `<div style="width:26px;height:26px;border-radius:50%;background:#EA1D2C;border:3px solid #fff;box-shadow:0 0 14px #FF6B00;"></div>`;
         marcadorCarro3d = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(mapa3d);
-      } else {
-        marcadorCarro3d.setLngLat([lng, lat]);
-      }
+      } else marcadorCarro3d.setLngLat([lng, lat]);
       mapa3d.easeTo({ center: [lng, lat], bearing: hdg || 0, pitch: 45, duration: 700 });
     }
 
@@ -758,18 +698,13 @@
 
     async function concluirEntregaPeloNav() {
       if (!entregaNavAtual) return;
-      const id = entregaNavAtual.id;
-      await concluirEntrega(id);
-      fecharNav3D();
+      const id = entregaNavAtual.id; await concluirEntrega(id); fecharNav3D();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      mudarIdioma(lang);
-      atualizarInstalarBtn();
+      mudarIdioma(lang); atualizarInstalarBtn();
       const saved = localStorage.getItem('testazap_driver');
-      if (saved) {
-        try { entrarNoApp(JSON.parse(saved)); } catch (e) { localStorage.removeItem('testazap_driver'); }
-      }
+      if (saved) { try { entrarNoApp(JSON.parse(saved)); } catch (e) { localStorage.removeItem('testazap_driver'); } }
     });
   </script>
 </body>
