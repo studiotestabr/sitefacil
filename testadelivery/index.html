@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TestaDelivery — Venda no WhatsApp sem Pagar 27% de Comissão + App do Motoboy</title>
-  <meta name="description" content="Sistema completo de Delivery próprio: IA atende no WhatsApp, joga no Kanban da Cozinha, imprime comanda com QR Code e entrega ao motoboy rota VROOM com GPS ao vivo.">
-  <meta name="theme-color" content="#ea1d2c">
+  <title>TestaDelivery — Venda no WhatsApp com IA, Cozinha Kanban e Motoboys com GPS</title>
+  <meta name="description" content="A máquina de vendas para delivery próprio: IA atende no WhatsApp, calcula frete por KM, comanda com QR Code, App do Motoboy com rota VROOM e GPS ao vivo.">
+  <meta name="theme-color" content="#EA1D2C">
 
-  <!-- Mesmo Favicon do App -->
+  <!-- Favicon do App -->
   <link rel="icon" type="image/png" sizes="192x192" href="./app/icon-192.png">
   <link rel="apple-touch-icon" href="./app/icon-192.png">
 
+  <!-- Tipografia Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,12 +27,14 @@
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
           },
           colors: {
-            deliv: {
+            brand: {
               red: '#EA1D2C',
+              redHover: '#D31422',
               orange: '#FF6B00',
-              cream: '#FFFDF9',
-              soft: '#FFF4EE',
-              dark: '#1E293B'
+              cream: '#FAF7F2',
+              card: '#FFFFFF',
+              dark: '#0F172A',
+              text: '#334155'
             }
           }
         }
@@ -41,286 +44,380 @@
 
   <style>
     body {
-      background-color: #FFFDF9;
-      color: #1E293B;
+      background-color: #FAF7F2;
+      color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
-    .hero-bg-light {
+    .hero-glow-light {
       background:
-        radial-gradient(circle at 85% 15%, rgba(255, 107, 0, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 10% 30%, rgba(234, 29, 44, 0.09) 0%, transparent 45%),
-        #FFFDF9;
+        radial-gradient(circle at 80% 10%, rgba(255, 107, 0, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 15% 25%, rgba(234, 29, 44, 0.08) 0%, transparent 40%),
+        #FAF7F2;
     }
-    .btn-delivery {
+    .btn-gradient-delivery {
       background: linear-gradient(135deg, #EA1D2C 0%, #FF6B00 100%);
     }
-    .btn-delivery:hover {
-      background: linear-gradient(135deg, #D31523 0%, #E85D00 100%);
+    .btn-gradient-delivery:hover {
+      background: linear-gradient(135deg, #D31422 0%, #E85D00 100%);
     }
-    .wa-light-pattern {
-      background-color: #EFEAE2;
-      background-image: radial-gradient(#DCD4C8 1px, transparent 1px);
-      background-size: 18px 18px;
+    .food-card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    @keyframes floatSoft {
+    .food-card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 35px -10px rgba(234, 29, 44, 0.15);
+    }
+    @keyframes floatApp {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-7px); }
     }
     .animate-float {
-      animation: floatSoft 4s ease-in-out infinite;
+      animation: floatApp 4s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="font-sans antialiased overflow-x-hidden selection:bg-deliv-red selection:text-white">
+<body class="font-sans antialiased overflow-x-hidden selection:bg-brand-red selection:text-white">
 
   <!-- ========================================================= -->
-  <!-- BARRA SUPERIOR CLARA E VIBRANTE -->
+  <!-- NAVBAR PREMIUM CLARA -->
   <!-- ========================================================= -->
-  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-orange-100 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 py-3 flex items-center justify-between">
       <a href="#" class="flex items-center gap-3 group">
-        <img src="./app/icon-192.png" alt="Logo TestaDelivery" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="h-10 w-10 rounded-xl object-cover shadow-md border border-orange-200 group-hover:scale-105 transition">
-        <div class="hidden h-10 w-10 rounded-xl btn-delivery text-white flex items-center justify-center shadow-md font-black text-lg">🛵</div>
+        <img src="./app/icon-192.png" alt="TestaDelivery" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="h-11 w-11 rounded-2xl object-cover shadow-md border border-orange-200 group-hover:scale-105 transition">
+        <div class="hidden h-11 w-11 rounded-2xl btn-gradient-delivery text-white flex items-center justify-center text-xl shadow-md font-black">🛵</div>
         <div>
-          <span class="text-lg font-black tracking-tight text-slate-900 block leading-none">Testa<span class="text-deliv-red">Delivery</span></span>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-deliv-orange">Pedidos IA &amp; Frota GPS</span>
+          <span class="text-xl font-black tracking-tight text-slate-900 block leading-none">Testa<span class="text-brand-red">Delivery</span></span>
+          <span class="text-[10px] font-black uppercase tracking-widest text-brand-orange">Zap IA • Cozinha • Motoboys</span>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
-        <a href="#comparativo" class="hover:text-deliv-red transition">Por que sair das taxas?</a>
-        <a href="#como-funciona" class="hover:text-deliv-red transition">Do Zap à Entrega</a>
-        <a href="#calculadora" class="hover:text-deliv-red transition">Calculadora</a>
-        <a href="#precos" class="hover:text-deliv-red transition">Planos</a>
-        <a href="#faq" class="hover:text-deliv-red transition">Dúvidas</a>
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-bold text-slate-600">
+        <a href="#como-funciona" class="hover:text-brand-red transition">Como Funciona</a>
+        <a href="#cardapios" class="hover:text-brand-red transition">Seu Segmento</a>
+        <a href="#motoboy-app" class="hover:text-brand-red transition">App do Entregador</a>
+        <a href="#calculadora" class="hover:text-brand-red transition">Calculadora de Taxas</a>
+        <a href="#precos" class="hover:text-brand-red transition">Planos</a>
+        <a href="#faq" class="hover:text-brand-red transition">Dúvidas</a>
       </nav>
 
-      <div class="flex items-center gap-2.5">
-        <a href="./app/" class="hidden sm:inline-flex text-xs font-bold text-slate-600 hover:text-deliv-red px-3 py-2 transition">
+      <div class="flex items-center gap-3">
+        <a href="./app/" class="hidden sm:inline-flex text-xs font-extrabold text-slate-700 hover:text-brand-red px-3 py-2 transition">
           Entrar na Loja
         </a>
-        <a href="./app/" class="btn-delivery text-white text-xs font-extrabold px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-red-500/25 transition active:scale-95 flex items-center gap-1.5">
+        <a href="./app/" class="btn-gradient-delivery text-white text-xs font-black px-5 py-3 rounded-2xl shadow-lg shadow-red-500/25 transition active:scale-95 flex items-center gap-2">
           <span>Testar 3 Dias Grátis</span>
-          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
       </div>
     </div>
   </header>
 
   <!-- ========================================================= -->
-  <!-- (A) ATENÇÃO: HERO CLARO DE ALTA CONVERSÃO -->
+  <!-- (A) ATENÇÃO: HERO IMPACTANTE COM FOTOS REAIS E MOCKUP VIVO -->
   <!-- ========================================================= -->
-  <section class="hero-bg-light pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6 overflow-hidden">
-    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+  <section class="hero-glow-light pt-8 pb-16 lg:pt-16 lg:pb-24 px-4 sm:px-6 overflow-hidden">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
       
-      <!-- Copy Esquerda -->
+      <!-- Lado Esquerdo: Mensagem Persuasiva AIDA -->
       <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
-        <div class="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-deliv-red px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-deliv-red animate-ping"></span>
-          <span>0% DE COMISSÃO • FEITO PARA DELIVERY PRÓPRIO</span>
+        <div class="inline-flex items-center gap-2.5 bg-red-50 border border-red-200 text-brand-red px-4 py-2 rounded-full text-xs font-black shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-red animate-ping"></span>
+          <span>PARE DE PAGAR ATÉ 27% DE COMISSÃO POR PEDIDO</span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-[1.12]">
-          Chega de dar <span class="text-deliv-red underline decoration-orange-300 decoration-4 underline-offset-4">até 27% de cada venda</span> para aplicativos de entrega.
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.08]">
+          O seu Delivery com <span class="text-brand-red underline decoration-brand-orange decoration-4 underline-offset-4">100% do lucro</span>, sem taxa abusiva e sem atraso no Zap.
         </h1>
 
-        <p class="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-          Com o <strong class="text-slate-900">TestaDelivery</strong>, sua IA atende dezenas de clientes no WhatsApp ao mesmo tempo, manda direto para o <strong class="text-slate-900">Kanban da Cozinha</strong>, imprime a <strong class="text-slate-900">comanda com QR Code</strong> e dá ao seu motoboy rota inteligente com <strong class="text-slate-900">GPS ao vivo</strong>.
+        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+          Transforme seu WhatsApp em uma máquina de vendas com <strong class="text-slate-900">Inteligência Artificial que atende áudios em 3 segundos</strong>, manda os pedidos direto pro <strong class="text-slate-900">Kanban da Cozinha</strong>, imprime a <strong class="text-slate-900">comanda com QR Code</strong> e entrega ao seu motoboy um <strong class="text-slate-900">App com rota otimizada e GPS ao vivo</strong>.
         </p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
-          <a href="./app/" class="w-full sm:w-auto btn-delivery text-white font-black text-sm sm:text-base px-7 py-4 rounded-2xl shadow-xl shadow-red-500/30 transition active:scale-95 flex items-center justify-center gap-2">
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+          <a href="./app/" class="w-full sm:w-auto btn-gradient-delivery text-white font-black text-base px-8 py-4 rounded-2xl shadow-xl shadow-red-500/30 transition active:scale-95 flex items-center justify-center gap-2.5">
             <span>🔥 Começar 3 Dias Grátis Agora</span>
             <i data-lucide="arrow-right" class="w-5 h-5"></i>
           </a>
           <a href="#calculadora" class="w-full sm:w-auto bg-white hover:bg-orange-50 text-slate-800 border-2 border-orange-200 font-bold text-sm px-6 py-4 rounded-2xl transition flex items-center justify-center gap-2 shadow-sm">
-            <i data-lucide="calculator" class="w-4 h-4 text-deliv-orange"></i>
-            <span>Calcular Minha Economia</span>
+            <i data-lucide="calculator" class="w-4 h-4 text-brand-orange"></i>
+            <span>Ver Quanto Economizo</span>
           </a>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-slate-500 font-semibold">
-          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Sem cartão de crédito</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> App do Motoboy incluso</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> R$ 39,90/mês nos 3 primeiros meses</span>
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-3 text-xs text-slate-500 font-bold">
+          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Sem taxa por pedido</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> App do Motoboy incluso</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> R$ 39,90/mês nos 3 primeiros meses</span>
         </div>
       </div>
 
-      <!-- Showcase Visual Direita (WhatsApp Claro + Comanda QR + GPS Motoboy) -->
-      <div class="lg:col-span-6 flex justify-center relative">
-        <div class="relative w-full max-w-[410px]">
+      <!-- Lado Direito: Composição Visual com Comida Real + Mockup WhatsApp + Card GPS -->
+      <div class="lg:col-span-6 relative flex justify-center">
+        
+        <!-- Foto Culinária de Fundo (Pizza Artesanal) -->
+        <div class="absolute -top-10 -right-6 w-48 sm:w-60 h-48 sm:h-60 rounded-3xl overflow-hidden shadow-2xl border-4 border-white rotate-6 hidden sm:block opacity-90">
+          <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=700&q=80" alt="Pizza Deliciosa" class="w-full h-full object-cover">
+        </div>
+
+        <!-- Foto Culinária de Fundo (Hambúrguer Gourmet) -->
+        <div class="absolute -bottom-8 -left-6 w-40 sm:w-52 h-40 sm:h-52 rounded-3xl overflow-hidden shadow-2xl border-4 border-white -rotate-6 hidden sm:block opacity-90">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80" alt="Burger Artesanal" class="w-full h-full object-cover">
+        </div>
+
+        <!-- Smartphone Central com Atendimento Claro -->
+        <div class="relative z-10 w-full max-w-[340px] bg-white border-[7px] border-slate-900 rounded-[2.6rem] shadow-2xl overflow-hidden">
           
-          <!-- Card Flutuante 1 (Superior Direito): Cozinha & QR -->
-          <div class="hidden sm:flex animate-float absolute -top-5 -right-4 z-20 bg-white border-2 border-orange-300 rounded-2xl p-3 shadow-xl items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-orange-100 text-deliv-orange flex items-center justify-center shrink-0">
-              <i data-lucide="qr-code" class="w-6 h-6"></i>
-            </div>
-            <div class="text-left">
-              <span class="text-[10px] font-black uppercase text-deliv-orange block">Comanda #152 Impressa</span>
-              <p class="text-xs font-extrabold text-slate-900">QR Code TZ-152 pronto</p>
-              <p class="text-[10px] text-slate-500">Frete OSRM: R$ 7,50 (2.1 km)</p>
-            </div>
-          </div>
-
-          <!-- Celular WhatsApp Simulado (Visual Claro) -->
-          <div class="bg-white border-[6px] border-slate-900 rounded-[2.4rem] shadow-2xl overflow-hidden max-w-[330px] mx-auto">
-            <div class="bg-[#008069] px-4 py-3 flex items-center gap-3 text-white">
-              <div class="w-9 h-9 rounded-full bg-white text-deliv-red font-black flex items-center justify-center text-lg shadow">🍕</div>
-              <div>
-                <h4 class="text-xs font-bold">Pizzaria Bella • Atendimento IA</h4>
-                <p class="text-[10px] text-emerald-100 font-medium">● Online agora (responde em 3s)</p>
+          <!-- Card de Rastreio GPS Flutuante no Topo do Celular -->
+          <div class="animate-float mx-3 mt-3 bg-slate-900 text-white rounded-2xl p-3 shadow-xl border border-cyan-400 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl shrink-0">🛵</div>
+            <div class="min-w-0 text-left">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-[10px] font-black uppercase text-cyan-300 tracking-wider">GPS AO VIVO • MOTO 02</span>
               </div>
-            </div>
-
-            <div class="wa-light-pattern p-3.5 space-y-2.5 text-[11px] leading-relaxed text-slate-800">
-              <div class="flex justify-end">
-                <div class="bg-[#D9FDD3] px-3 py-2 rounded-2xl rounded-tr-none max-w-[85%] shadow-sm">
-                  Boa noite! Quero 1 Pizza Calabresa G com borda de catupiry e 1 Coca 2L. Rua das Flores, 240.
-                </div>
-              </div>
-
-              <div class="flex justify-start">
-                <div class="bg-white px-3 py-2 rounded-2xl rounded-tl-none max-w-[90%] shadow-sm">
-                  Boa noite! 🍕 Hoje estamos <strong>sem catupiry</strong>. Posso mandar com <strong>borda de cheddar</strong> ou tradicional?
-                </div>
-              </div>
-
-              <div class="flex justify-end">
-                <div class="bg-[#D9FDD3] px-3 py-2 rounded-2xl rounded-tr-none max-w-[75%] shadow-sm">
-                  Tradicional mesmo! Pago no PIX.
-                </div>
-              </div>
-
-              <div class="flex justify-start">
-                <div class="bg-white px-3 py-2.5 rounded-2xl rounded-tl-none max-w-[92%] shadow-sm border-l-4 border-deliv-orange">
-                  ✅ <strong>Pedido #152 confirmado!</strong><br>
-                  🍕 1x Calabresa G + 🥤 1x Coca 2L<br>
-                  📍 Rua das Flores, 240<br>
-                  🛵 Já te aviso quando o motoboy sair!
-                </div>
-              </div>
+              <p class="text-xs font-black truncate">Entrega #148 • A caminho (42 km/h)</p>
+              <p class="text-[10px] text-slate-300">Chega em 6 min • Frete R$ 7,50</p>
             </div>
           </div>
 
-          <!-- Card Flutuante 2 (Inferior Esquerdo): Motoboy GPS -->
-          <div class="animate-float -mt-6 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-6 z-20 bg-white border-2 border-emerald-500 rounded-2xl p-3 shadow-2xl flex items-center gap-3 max-w-[290px] mx-auto">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">🛵</div>
-            <div class="text-left min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-black uppercase text-emerald-600">● GPS Ao Vivo</span>
-                <span class="text-[10px] font-bold text-slate-400">42 km/h</span>
-              </div>
-              <p class="text-xs font-extrabold text-slate-900 truncate">João bipou 4 entregas (VROOM)</p>
-              <p class="text-[10px] text-slate-500 truncate">Parada #1 concluída • +R$ 74,90 no Caixa</p>
+          <!-- Topo WhatsApp -->
+          <div class="bg-[#008069] px-4 py-2.5 mt-2 flex items-center gap-2.5 text-white">
+            <div class="w-8 h-8 rounded-full bg-white text-brand-red font-black flex items-center justify-center text-sm shadow">🍕</div>
+            <div class="min-w-0 text-left">
+              <h4 class="text-xs font-bold truncate">Pizzaria Bella • IA de Pedidos</h4>
+              <p class="text-[9px] text-emerald-100 font-semibold">● Online agora (atende em 3s)</p>
             </div>
           </div>
 
+          <!-- Mensagens Claras do WhatsApp -->
+          <div class="bg-[#EFEAE2] p-3.5 space-y-2.5 text-[11px] leading-relaxed text-slate-800 text-left">
+            <div class="flex justify-end">
+              <div class="bg-[#D9FDD3] px-3 py-2 rounded-2xl rounded-tr-none max-w-[85%] shadow-sm">
+                Boa noite! Manda 1 Pizza Calabresa G e 1 Coca 2L na Av. Paulista, 1500. Aceita PIX?
+              </div>
+            </div>
+
+            <div class="flex justify-start">
+              <div class="bg-white px-3 py-2 rounded-2xl rounded-tl-none max-w-[90%] shadow-sm border-l-4 border-brand-orange">
+                Boa noite! 🍕 Com certeza! O frete até a <strong>Av. Paulista, 1500</strong> deu <strong>R$ 6,00</strong>.<br>
+                💰 Total: <strong>R$ 69,90</strong><br>
+                Chave PIX: <code>11999998888</code>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <div class="bg-[#D9FDD3] px-3 py-1.5 rounded-2xl rounded-tr-none max-w-[75%] shadow-sm">
+                PIX feito! Manda pra cá!
+              </div>
+            </div>
+
+            <div class="flex justify-start">
+              <div class="bg-white px-3 py-2.5 rounded-2xl rounded-tl-none max-w-[92%] shadow-sm border-l-4 border-brand-red">
+                ✅ <strong>Comanda impressa na Cozinha!</strong><br>
+                🛵 O motoboy já bipou seu pedido e está a caminho com GPS ao vivo!
+              </div>
+            </div>
+          </div>
         </div>
+
       </div>
 
     </div>
   </section>
 
   <!-- ========================================================= -->
-  <!-- (I) INTERESSE: COMPARATIVO CLARO (APPS DE TAXA VS TESTADELIVERY) -->
+  <!-- BARRA DE VANTAGENS RÁPIDAS -->
   <!-- ========================================================= -->
-  <section id="comparativo" class="py-16 px-4 sm:px-6 bg-deliv-soft border-y border-orange-100">
-    <div class="max-w-5xl mx-auto space-y-10">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
-        <span class="text-xs font-black uppercase tracking-widest text-deliv-red">A Conta Que Todo Dono de Delivery Precisa Fazer</span>
-        <h2 class="text-2xl sm:text-4xl font-black text-slate-900">Por que ficar refém de aplicativo caro se você pode ter sua própria máquina?</h2>
+  <section class="py-8 bg-white border-y border-orange-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+      <div class="space-y-1">
+        <span class="text-3xl font-black text-brand-red">0%</span>
+        <p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Comissão sobre Vendas</p>
+        <p class="text-[11px] text-slate-500">Todo o dinheiro das pizzas e lanches é 100% seu.</p>
+      </div>
+      <div class="space-y-1">
+        <span class="text-3xl font-black text-brand-orange">3s</span>
+        <p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Tempo de Resposta IA</p>
+        <p class="text-[11px] text-slate-500">Atende 50 clientes ao mesmo tempo na sexta à noite.</p>
+      </div>
+      <div class="space-y-1">
+        <span class="text-3xl font-black text-emerald-600">VROOM</span>
+        <p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rotas sem Retorno</p>
+        <p class="text-[11px] text-slate-500">O motoboy gasta menos gasolina e entrega 30% mais rápido.</p>
+      </div>
+      <div class="space-y-1">
+        <span class="text-3xl font-black text-cyan-600">GPS Live</span>
+        <p class="text-xs font-bold text-slate-800 uppercase tracking-wider">Frota no Mapa</p>
+        <p class="text-[11px] text-slate-500">Você sabe exatamente onde cada pedido está na rua.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- (I) INTERESSE: OS 4 PILARES DA FUSÃO LOGÍSTICA -->
+  <!-- ========================================================= -->
+  <section id="como-funciona" class="py-20 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto space-y-16">
+      
+      <div class="text-center space-y-3 max-w-3xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest text-brand-red">Engenharia Completa de Ponta a Ponta</span>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">O único sistema que une o WhatsApp, a Cozinha e a Moto do Entregador.</h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Chega de usar um sistema para cardápio, outro para imprimir e ficar ligando pro motoboy no escuro para saber onde ele está.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Lado Ruim -->
-        <div class="bg-white border border-slate-200 rounded-3xl p-7 space-y-4 opacity-90">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-red-100 text-deliv-red flex items-center justify-center"><i data-lucide="x-circle" class="w-6 h-6"></i></div>
-            <div>
-              <h3 class="font-black text-lg text-slate-900">Apps de Marketplace</h3>
-              <p class="text-xs text-slate-500">Você vende muito, mas o lucro some</p>
-            </div>
-          </div>
-          <ul class="space-y-3 text-xs sm:text-sm text-slate-600 pt-2">
-            <li class="flex items-start gap-2.5"><span class="text-red-500 font-black">✕</span><span>Comem <strong>12% a 27% de cada pedido</strong> (inclusive em cima da sua entrega!).</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-red-500 font-black">✕</span><span>Mostram seu concorrente com promoção bem embaixo do seu cardápio.</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-red-500 font-black">✕</span><span>No WhatsApp manual, cliente espera 15 min por resposta e desiste.</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-red-500 font-black">✕</span><span>Você não sabe onde seu motoboy está nem qual ordem de entrega gasta menos gasolina.</span></li>
+      <!-- Pilar 1: IA que fecha o pedido e ouve áudios -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-6 sm:p-10 rounded-3xl border border-orange-100 shadow-sm food-card-hover">
+        <div class="lg:col-span-6 space-y-4 text-left">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-black">🤖</div>
+          <span class="text-xs font-black uppercase tracking-widest text-emerald-600 block">Pilar 01 • Atendimento 24h</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">IA que ouve áudios, tira dúvidas e nunca vende o que acabou.</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Seu cliente mandou áudio no WhatsApp com barulho de fundo? O TestaDelivery transcreve na hora, entende o sabor, tamanho e adicionais. Se o queijo ou bacon acabar no meio da noite, você clica em "Esgotado" e a IA já para de oferecer imediatamente.
+          </p>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Atendimento imediato sem filas mesmo com 40 clientes chamando</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Calcula a taxa de frete por KM real automaticamente pelo OSRM</li>
           </ul>
         </div>
+        <div class="lg:col-span-6 rounded-2xl overflow-hidden shadow-lg border-2 border-orange-100 max-h-80">
+          <img src="https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=900&q=80" alt="Cliente pedindo pelo celular" class="w-full h-full object-cover">
+        </div>
+      </div>
 
-        <!-- Lado TestaDelivery -->
-        <div class="bg-white border-2 border-deliv-orange rounded-3xl p-7 space-y-4 shadow-xl shadow-orange-500/10 relative">
-          <span class="absolute -top-3 right-6 btn-delivery text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow">Seu Próprio Império</span>
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-orange-100 text-deliv-orange flex items-center justify-center"><i data-lucide="crown" class="w-6 h-6"></i></div>
-            <div>
-              <h3 class="font-black text-lg text-slate-900">TestaDelivery + Frota GPS</h3>
-              <p class="text-xs text-emerald-600 font-bold">100% do faturamento no seu bolso</p>
-            </div>
-          </div>
-          <ul class="space-y-3 text-xs sm:text-sm text-slate-700 pt-2 font-medium">
-            <li class="flex items-start gap-2.5"><span class="text-emerald-500 font-black">✓</span><span><strong>Zero comissão por pedido!</strong> Venda R$ 5 mil ou R$ 80 mil pelo mesmo valor fixo.</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-emerald-500 font-black">✓</span><span><strong>Atendimento IA em 3 segundos</strong> no seu WhatsApp (lê áudios e respeita itens em falta).</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-emerald-500 font-black">✓</span><span><strong>Kanban da Cozinha + Comanda com QR Code</strong> impressa na hora.</span></li>
-            <li class="flex items-start gap-2.5"><span class="text-emerald-500 font-black">✓</span><span><strong>App PWA do Motoboy incluso:</strong> bipa o QR Code, ordena a rota no VROOM e mostra o GPS ao vivo no seu painel!</span></li>
+      <!-- Pilar 2: Kanban de Cozinha + Comanda Térmica com QR Code -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-6 sm:p-10 rounded-3xl border border-orange-100 shadow-sm food-card-hover">
+        <div class="lg:col-span-6 order-2 lg:order-1 rounded-2xl overflow-hidden shadow-lg border-2 border-orange-100 max-h-80">
+          <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=900&q=80" alt="Cozinha de restaurante preparando pedido" class="w-full h-full object-cover">
+        </div>
+        <div class="lg:col-span-6 order-1 lg:order-2 space-y-4 text-left">
+          <div class="w-12 h-12 rounded-2xl bg-red-100 text-brand-red flex items-center justify-center text-2xl font-black">🔥</div>
+          <span class="text-xs font-black uppercase tracking-widest text-brand-red block">Pilar 02 • Agilidade na Produção</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">Kanban com alarme sonoro e comanda com QR Code impresso.</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Assim que a IA fecha o pedido, o alarme toca na sua cozinha. O pedido aparece no Kanban em colunas claras (Precificação, Pagamento, Na Cozinha, Saiu para Entrega). Imprima a comanda térmica com 1 clique contendo itens, troco e um <strong>QR Code único de expedição</strong>.
+          </p>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-red"></i> Zero confusão de pedidos trocados no balcão</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-red"></i> Impressão padrão para qualquer impressora térmica (58mm e 80mm)</li>
           </ul>
         </div>
       </div>
+
+      <!-- Pilar 3: App PWA do Entregador com Bipagem e Roteirização VROOM -->
+      <div id="motoboy-app" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-6 sm:p-10 rounded-3xl border border-orange-100 shadow-sm food-card-hover">
+        <div class="lg:col-span-6 space-y-4 text-left">
+          <div class="w-12 h-12 rounded-2xl bg-orange-100 text-brand-orange flex items-center justify-center text-2xl font-black">📦</div>
+          <span class="text-xs font-black uppercase tracking-widest text-brand-orange block">Pilar 03 • Logística do Entregador</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">O Motoboy bipa as comandas na câmera e ganha a rota pronta no VROOM.</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Seu motoboy não precisa ficar digitando endereço no Waze um por um. Ele abre o App dele no celular, bipa o QR Code de 4 pacotes na bag e toca em "Otimizar Rota". O motor viário organiza a sequência exata de paradas sem fazer ziguezague e avisa cada cliente no WhatsApp que a moto saiu!
+          </p>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-orange"></i> Destaque gigante na tela: <strong>"JÁ PAGO"</strong> vs <strong>"COBRAR NA ENTREGA + TROCO"</strong></li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-orange"></i> Navegador nativo 3D na tela com alerta de radares e economia de bateria</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-6 rounded-2xl overflow-hidden shadow-lg border-2 border-orange-100 max-h-80">
+          <img src="https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=900&q=80" alt="Entregador com bag térmica na moto" class="w-full h-full object-cover">
+        </div>
+      </div>
+
+      <!-- Pilar 4: Rastreamento GPS ao Vivo da Frota + Caixa Automático -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-6 sm:p-10 rounded-3xl border border-orange-100 shadow-sm food-card-hover">
+        <div class="lg:col-span-6 order-2 lg:order-1 rounded-2xl overflow-hidden shadow-lg border-2 border-orange-100 max-h-80">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80" alt="Restaurante operando com controle total" class="w-full h-full object-cover">
+        </div>
+        <div class="lg:col-span-6 order-1 lg:order-2 space-y-4 text-left">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-2xl font-black">🗺️</div>
+          <span class="text-xs font-black uppercase tracking-widest text-cyan-600 block">Pilar 04 • Gestão Visual &amp; Financeira</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">Veja suas motos andando no mapa ao vivo e tenha o caixa fechado sem furo.</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Abra a aba "Motoboys GPS" no seu computador ou celular e veja onde cada entregador está em tempo real, qual velocidade e quais entregas faltam. Assim que ele confirma a entrega na porta do cliente, o dinheiro entra automático no seu Caixa por PIX, Cartão ou Dinheiro.
+          </p>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-500"></i> Nunca mais fique sem saber onde seu entregador está</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyan-500"></i> Relatório de faturamento diário, semanal e mensal com gráficos limpos</li>
+          </ul>
+        </div>
+      </div>
+
     </div>
   </section>
 
   <!-- ========================================================= -->
-  <!-- FLUXO EM 4 ETAPAS (DO PEDIDO À ENTREGA) -->
+  <!-- CARDÁPIOS PRONTOS COM FOTOGRAFIAS REAIS -->
   <!-- ========================================================= -->
-  <section id="como-funciona" class="py-16 px-4 sm:px-6 bg-white">
-    <div class="max-w-6xl mx-auto space-y-10">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
-        <span class="text-xs font-black uppercase tracking-widest text-deliv-orange">Operação Profissional</span>
-        <h2 class="text-2xl sm:text-4xl font-black text-slate-900">Tudo integrado do balcão até a casa do cliente</h2>
+  <section id="cardapios" class="py-16 px-4 sm:px-6 bg-white border-y border-orange-100">
+    <div class="max-w-7xl mx-auto space-y-12">
+      <div class="text-center space-y-3 max-w-2xl mx-auto">
+        <span class="text-xs font-black uppercase tracking-widest text-brand-orange">Feito para Todos os Sabores</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-slate-900">Cardápios completos que a IA já sabe vender</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Ao criar sua conta, selecione seu ramo e o sistema já monta seus produtos iniciais com fotos e regras de atendimento:</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="bg-[#FFFDF9] border border-orange-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i data-lucide="message-square-text" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold text-base text-slate-900">1. Pedido no Zap IA</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">O cliente manda texto ou áudio. A IA mostra seu cardápio, avisa o que está esgotado, confirma o endereço e fecha o pagamento.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Card 1: Pizzaria -->
+        <div class="bg-[#FFFDF9] rounded-3xl border border-orange-200 overflow-hidden shadow-md food-card-hover text-left flex flex-col">
+          <div class="h-44 w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80" alt="Pizzaria" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">Pizzarias</span>
+          </div>
+          <div class="p-5 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-base text-slate-900">Pizzarias &amp; Esfiharias</h4>
+              <p class="text-xs text-slate-600 mt-1">Sabores, bordas recheadas, adicionais e controle de ingredientes esgotados.</p>
+            </div>
+            <p class="text-[11px] font-bold text-brand-red pt-2 border-t border-orange-100">✔ Modelo Pronto Incluso</p>
+          </div>
         </div>
 
-        <div class="bg-[#FFFDF9] border border-orange-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-red-100 text-deliv-red flex items-center justify-center"><i data-lucide="printer" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold text-base text-slate-900">2. Cozinha &amp; Comanda QR</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">O alarme toca no seu painel. Você calcula o frete por KM em 1 clique e imprime a comanda térmica já com QR Code exclusivo.</p>
+        <!-- Card 2: Hamburgueria -->
+        <div class="bg-[#FFFDF9] rounded-3xl border border-orange-200 overflow-hidden shadow-md food-card-hover text-left flex flex-col">
+          <div class="h-44 w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Hamburgueria" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 bg-orange-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">Lanches</span>
+          </div>
+          <div class="p-5 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-base text-slate-900">Hamburguerias &amp; Lanches</h4>
+              <p class="text-xs text-slate-600 mt-1">Ponto da carne, combos com batata frita, maionese artesanal e refrigerante lata.</p>
+            </div>
+            <p class="text-[11px] font-bold text-brand-orange pt-2 border-t border-orange-100">✔ Modelo Pronto Incluso</p>
+          </div>
         </div>
 
-        <div class="bg-[#FFFDF9] border border-orange-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-orange-100 text-deliv-orange flex items-center justify-center"><i data-lucide="scan-qr-code" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold text-base text-slate-900">3. Bipagem &amp; Rota VROOM</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">O motoboy abre o App dele, bipa as comandas que vai levar e o sistema ordena as paradas pela rota mais curta — avisando os clientes no Zap.</p>
+        <!-- Card 3: Sushi -->
+        <div class="bg-[#FFFDF9] rounded-3xl border border-orange-200 overflow-hidden shadow-md food-card-hover text-left flex flex-col">
+          <div class="h-44 w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80" alt="Sushi" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 bg-slate-900 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">Oriental</span>
+          </div>
+          <div class="p-5 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-base text-slate-900">Sushi &amp; Comida Japonesa</h4>
+              <p class="text-xs text-slate-600 mt-1">Combinados, temakis, adicionais de shoyu, hashi e aviso de tempo de preparo.</p>
+            </div>
+            <p class="text-[11px] font-bold text-slate-800 pt-2 border-t border-orange-100">✔ Modelo Pronto Incluso</p>
+          </div>
         </div>
 
-        <div class="bg-[#FFFDF9] border border-orange-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center"><i data-lucide="map-pinned" class="w-6 h-6"></i></div>
-          <h3 class="font-extrabold text-base text-slate-900">4. GPS ao Vivo &amp; Caixa</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">Acompanhe cada moto andando no mapa da loja em tempo real. Entregou? O pedido fecha e já entra direto no seu Caixa Financeiro.</p>
+        <!-- Card 4: Marmitaria / Almoço -->
+        <div class="bg-[#FFFDF9] rounded-3xl border border-orange-200 overflow-hidden shadow-md food-card-hover text-left flex flex-col">
+          <div class="h-44 w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" alt="Churrasco e Marmitas" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow">Almoço</span>
+          </div>
+          <div class="p-5 space-y-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-base text-slate-900">Marmitarias &amp; Espetinhos</h4>
+              <p class="text-xs text-slate-600 mt-1">Tamanhos P, M, G, cardápio do dia rotativo e despacho de dezenas de marmitas na hora.</p>
+            </div>
+            <p class="text-[11px] font-bold text-amber-600 pt-2 border-t border-orange-100">✔ Modelo Pronto Incluso</p>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- SEGMENTOS -->
-  <section class="py-12 px-4 sm:px-6 bg-deliv-soft border-y border-orange-100">
-    <div class="max-w-5xl mx-auto text-center space-y-6">
-      <h3 class="text-xl sm:text-2xl font-black text-slate-900">Modelos prontos para você começar em 3 minutos:</h3>
-      <div class="flex flex-wrap justify-center gap-2.5 text-xs font-bold text-slate-700">
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍕 Pizzarias &amp; Esfiharias</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍔 Hamburguerias &amp; Lanches</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍺 Adegas &amp; Bebidas</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍱 Marmitarias &amp; Restaurantes</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍣 Sushi &amp; Temakeria</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🍧 Açaí &amp; Docerias</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🛒 Água, Gás &amp; Mercado</span>
-        <span class="bg-white border border-orange-200 px-4 py-2 rounded-full shadow-sm">🐾 Pet Shop &amp; Rações</span>
       </div>
     </div>
   </section>
@@ -328,150 +425,160 @@
   <!-- ========================================================= -->
   <!-- (D) DESEJO: CALCULADORA DE ECONOMIA CONTRA TAXAS -->
   <!-- ========================================================= -->
-  <section id="calculadora" class="py-16 px-4 sm:px-6 bg-white">
+  <section id="calculadora" class="py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FAF7F2] to-white">
     <div class="max-w-5xl mx-auto">
-      <div class="bg-gradient-to-br from-orange-50 via-white to-red-50 border-2 border-orange-200 rounded-3xl p-6 sm:p-10 shadow-xl">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div class="space-y-5">
-            <span class="text-xs font-black uppercase tracking-widest text-deliv-red">Calculadora de Lucro Real</span>
-            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Quanto dinheiro está saindo do seu caixa todo mês?</h2>
-            
-            <div class="space-y-4 pt-2">
+      <div class="bg-white border-2 border-red-200 rounded-[2.5rem] p-7 sm:p-12 shadow-2xl relative overflow-hidden">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5 text-left">
+            <div class="inline-flex items-center gap-2 bg-red-100 text-deliv-red px-3 py-1 rounded-full text-xs font-black uppercase">
+              Simulador de Lucro no Bolso
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">
+              Veja quanto dinheiro os apps de entrega estão arrancando do seu negócio:
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600">Arraste os controles para simular suas vendas atuais:</p>
+
+            <div class="space-y-5 pt-3">
               <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span class="text-slate-700">Venda mensal em aplicativos com taxa:</span>
-                  <span id="calc-fat-lbl" class="text-deliv-red font-mono text-sm">R$ 10.000</span>
+                <div class="flex justify-between text-xs font-black mb-2">
+                  <span class="text-slate-700">Faturamento mensal em apps de entrega:</span>
+                  <span id="calc-fat-lbl" class="text-brand-red font-mono text-base">R$ 15.000</span>
                 </div>
-                <input type="range" id="calc-fat" min="2000" max="50000" step="1000" value="10000" oninput="atualizarCalcDelivery()" class="w-full accent-deliv-red cursor-pointer">
+                <input type="range" id="calc-fat" min="3000" max="80000" step="1000" value="15000" oninput="atualizarCalcDelivery()" class="w-full accent-deliv-red cursor-pointer h-2 bg-slate-200 rounded-lg">
               </div>
 
               <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span class="text-slate-700">Taxa média cobrada por eles (%):</span>
-                  <span id="calc-taxa-lbl" class="text-deliv-orange font-mono text-sm">23%</span>
+                <div class="flex justify-between text-xs font-black mb-2">
+                  <span class="text-slate-700">Comissão média que eles cobram (%):</span>
+                  <span id="calc-taxa-lbl" class="text-brand-orange font-mono text-base">23%</span>
                 </div>
-                <input type="range" id="calc-taxa" min="10" max="30" step="1" value="23" oninput="atualizarCalcDelivery()" class="w-full accent-deliv-orange cursor-pointer">
+                <input type="range" id="calc-taxa" min="12" max="30" step="1" value="23" oninput="atualizarCalcDelivery()" class="w-full accent-deliv-orange cursor-pointer h-2 bg-slate-200 rounded-lg">
               </div>
             </div>
           </div>
 
-          <div class="bg-white border-2 border-red-200 rounded-2xl p-6 text-center space-y-3 shadow-lg">
-            <p class="text-xs font-bold uppercase text-slate-500">Você entrega de graça em comissões:</p>
-            <div id="calc-economia-mes" class="text-4xl sm:text-5xl font-black text-deliv-red font-mono">R$ 2.300/mês</div>
-            <p class="text-xs text-deliv-orange font-extrabold" id="calc-economia-ano">São R$ 27.600 por ano fora do seu bolso!</p>
-            <p class="text-xs text-slate-600 leading-relaxed pt-1">
-              No <strong class="text-slate-900">TestaDelivery</strong> você paga apenas <strong class="text-emerald-600">R$ 39,90/mês</strong> (valor fixo) e fica com <strong class="text-slate-900">100% do lucro de cada pedido</strong>.
-            </p>
-            <div class="pt-2">
-              <a href="./app/" class="inline-flex w-full justify-center btn-delivery text-white font-black text-xs uppercase tracking-wider py-3.5 rounded-xl transition shadow-lg">
-                Economizar Esse Dinheiro Agora →
-              </a>
+          <div class="lg:col-span-5 bg-gradient-to-br from-red-50 to-orange-50 border-2 border-red-200 rounded-3xl p-6 sm:p-7 text-center space-y-4 shadow-lg">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Comissões pagas todo mês:</span>
+            <div id="calc-economia-mes" class="text-4xl sm:text-5xl font-black text-brand-red font-mono tracking-tight leading-none">R$ 3.450/mês</div>
+            <div class="p-2.5 rounded-xl bg-white border border-red-200 text-xs font-extrabold text-brand-orange" id="calc-economia-ano">
+              São R$ 41.400 jogados fora por ano!
             </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              No <strong class="text-slate-900">TestaDelivery</strong> você paga apenas o valor fixo (<strong class="text-emerald-600 font-bold">R$ 39,90/mês</strong>) e não perde nem 1 centavo das suas pizzas e lanches.
+            </p>
+            <a href="./app/" class="block w-full btn-gradient-delivery text-white font-black text-xs uppercase tracking-wider py-4 rounded-xl shadow-lg transition active:scale-95">
+              Parar de Pagar Comissão Agora →
+            </a>
           </div>
         </div>
+
       </div>
     </div>
   </section>
 
   <!-- ========================================================= -->
-  <!-- (A) AÇÃO: OFERTA IRRESISTÍVEL -->
+  <!-- (A) AÇÃO: PLANO CLARO & DIRETO -->
   <!-- ========================================================= -->
-  <section id="precos" class="py-16 sm:py-20 px-4 sm:px-6 hero-bg-light border-t border-orange-100">
+  <section id="precos" class="py-16 sm:py-24 px-4 sm:px-6 bg-white border-t border-orange-100">
     <div class="max-w-xl mx-auto text-center space-y-8">
+      
       <div class="space-y-2">
-        <span class="text-xs font-black uppercase tracking-widest text-deliv-red">Oferta Especial de Lançamento</span>
-        <h2 class="text-3xl sm:text-4xl font-black text-slate-900">Loja + Cozinha + Motoboys por menos que 1 pizza</h2>
-        <p class="text-xs sm:text-sm text-slate-600">Teste 3 dias completos no seu delivery sem cadastrar cartão de crédito.</p>
+        <span class="text-xs font-black uppercase tracking-widest text-brand-red">Comece Hoje Mesmo</span>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900">Tudo incluso por menos que 1 lanche por mês</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Teste 3 dias completos na sua loja. Se não gostar, não paga nada.</p>
       </div>
 
-      <div class="bg-white border-2 border-deliv-red rounded-3xl shadow-2xl overflow-hidden">
-        <div class="btn-delivery text-white py-3 px-4 text-xs font-black uppercase tracking-wider">
+      <div class="bg-[#FFFDF9] border-2 border-deliv-red rounded-3xl shadow-2xl overflow-hidden relative">
+        <div class="btn-gradient-delivery text-white py-3 px-4 text-xs font-black uppercase tracking-wider">
           🎁 3 Dias Grátis + Desconto nos 3 Primeiros Meses
         </div>
 
-        <div class="p-7 sm:p-9 space-y-6">
+        <div class="p-8 sm:p-10 space-y-6">
           <div class="space-y-1">
             <p class="text-xs text-slate-400 line-through">De R$ 199,90/mês por apenas:</p>
             <div class="flex items-baseline justify-center gap-1">
-              <span class="text-lg font-bold text-slate-500">R$</span>
+              <span class="text-xl font-black text-slate-600">R$</span>
               <span class="text-6xl font-black text-slate-900 tracking-tight">39,90</span>
               <span class="text-sm font-bold text-slate-500">/mês</span>
             </div>
-            <p class="text-xs font-extrabold text-emerald-600 pt-1">Nos 3 primeiros meses! (Apenas R$ 1,33 por dia)</p>
-            <p class="text-[11px] text-slate-500">A partir do 4º mês: R$ 89,90/mês via PIX automático. Sem fidelidade.</p>
+            <p class="text-xs font-extrabold text-emerald-600 pt-1">Nos 3 primeiros meses! (R$ 1,33 por dia)</p>
+            <p class="text-[11px] text-slate-500">A partir do 4º mês: R$ 89,90/mês no PIX automático. Zero fidelidade.</p>
           </div>
 
-          <ul class="space-y-2.5 text-left text-xs sm:text-sm text-slate-700 border-y border-slate-100 py-5 font-medium">
-            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span><strong>0% de comissão</strong> sobre as vendas do seu Delivery</span></li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>Atendente IA 24h no seu WhatsApp (lê áudios e fecha pedidos)</span></li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>Kanban de Cozinha com alarme + Comanda Térmica c/ QR Code</span></li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>Cálculo de frete por KM real + <strong>App PWA do Motoboy incluso</strong></span></li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>Rastreamento GPS ao vivo dos motoboys + Caixa Financeiro</span></li>
+          <ul class="space-y-3 text-left text-xs sm:text-sm text-slate-700 border-y border-orange-200 py-6 font-semibold">
+            <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span><strong>0% de comissão por pedido</strong> (o lucro é 100% seu)</span></li>
+            <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span>Atendente IA no WhatsApp (atende texto e áudios com simpatia)</span></li>
+            <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span>Kanban de Cozinha com alarme + Comanda Térmica com QR Code</span></li>
+            <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span>Frete por KM real no OSRM + <strong>App PWA do Motoboy incluso</strong></span></li>
+            <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span>Mapa ao vivo da frota no painel do lojista + Caixa Financeiro</span></li>
           </ul>
 
-          <a href="./app/" class="w-full btn-delivery text-white font-black text-sm sm:text-base py-4 px-6 rounded-2xl shadow-xl shadow-red-500/30 transition active:scale-95 flex items-center justify-center gap-2">
-            <span>🚀 Criar Minha Conta Grátis (3 Dias)</span>
+          <a href="./app/" class="w-full btn-gradient-delivery text-white font-black text-base py-4 px-6 rounded-2xl shadow-xl shadow-red-500/30 transition active:scale-95 flex items-center justify-center gap-2">
+            <span>🚀 Ativar 3 Dias Grátis no Meu Delivery</span>
             <i data-lucide="arrow-right" class="w-5 h-5"></i>
           </a>
 
           <p class="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
-            Conexão direta no mesmo celular (Código 8 dígitos) ou PC (QR Code).
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            Não pedimos cartão de crédito para iniciar o teste.
           </p>
         </div>
       </div>
+
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="py-14 px-4 sm:px-6 bg-deliv-soft border-t border-orange-100">
+  <section id="faq" class="py-16 px-4 sm:px-6 bg-[#FAF7F2] border-t border-orange-100">
     <div class="max-w-3xl mx-auto space-y-6">
       <h2 class="text-2xl sm:text-3xl font-black text-center text-slate-900">Perguntas Frequentes</h2>
 
-      <div class="space-y-3 text-xs sm:text-sm">
-        <details class="bg-white border border-orange-100 rounded-2xl p-4 cursor-pointer group shadow-sm" open>
+      <div class="space-y-3.5 text-xs sm:text-sm">
+        <details class="bg-white border border-orange-200 rounded-2xl p-5 cursor-pointer group shadow-sm" open>
           <summary class="font-bold text-slate-900 flex justify-between items-center list-none">
-            <span>Vocês cobram alguma porcentagem por pedido vendido?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-deliv-red group-open:rotate-180 transition"></i>
+            <span>Vocês cobram porcentagem ou taxa sobre os pedidos?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-brand-red group-open:rotate-180 transition"></i>
           </summary>
-          <p class="text-slate-600 mt-2.5 leading-relaxed text-xs">Zero! Não cobramos comissão por venda. Você paga apenas a assinatura mensal fixa (R$ 39,90 nos 3 primeiros meses e R$ 89,90 a partir do 4º mês) e todo o faturamento dos seus pedidos vai 100% para você.</p>
+          <p class="text-slate-600 mt-3 leading-relaxed">Não! Zero comissão. Não importa se você vende R$ 5.000 ou R$ 80.000 no mês, sua mensalidade é sempre fixa (R$ 39,90 nos 3 primeiros meses e R$ 89,90 a partir do 4º mês).</p>
         </details>
 
-        <details class="bg-white border border-orange-100 rounded-2xl p-4 cursor-pointer group shadow-sm">
+        <details class="bg-white border border-orange-200 rounded-2xl p-5 cursor-pointer group shadow-sm">
           <summary class="font-bold text-slate-900 flex justify-between items-center list-none">
-            <span>Como funciona o App do Entregador? Preciso pagar separado?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-deliv-red group-open:rotate-180 transition"></i>
+            <span>Como o motoboy usa o aplicativo? Preciso pagar a mais por ele?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-brand-red group-open:rotate-180 transition"></i>
           </summary>
-          <p class="text-slate-600 mt-2.5 leading-relaxed text-xs">Já vem incluso no plano! Você cadastra quantos motoboys quiser no painel, envia o link com o PIN de acesso pelo Zap e pronto: ele bipa os QR Codes das comandas impressas, recebe a rota ordenada sem voltar atrás e você acompanha a moto ao vivo no mapa da loja.</p>
+          <p class="text-slate-600 mt-3 leading-relaxed">Já está 100% incluso no seu plano! No seu painel da loja você cadastra o WhatsApp do motoboy e um PIN de 4 dígitos. Ele acessa pelo link, bipa o QR Code das comandas e recebe a rota inteligente no VROOM.</p>
         </details>
 
-        <details class="bg-white border border-orange-100 rounded-2xl p-4 cursor-pointer group shadow-sm">
+        <details class="bg-white border border-orange-200 rounded-2xl p-5 cursor-pointer group shadow-sm">
           <summary class="font-bold text-slate-900 flex justify-between items-center list-none">
-            <span>Se acabar algum produto na noite, a IA para de vender na hora?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-deliv-red group-open:rotate-180 transition"></i>
+            <span>Consigo conectar o WhatsApp usando o mesmo celular do restaurante?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-brand-red group-open:rotate-180 transition"></i>
           </summary>
-          <p class="text-slate-600 mt-2.5 leading-relaxed text-xs">Sim! Basta clicar no botão para marcar o item como "Esgotado" ou escrever no quadro de Avisos Urgentes (ex: acabou catupiry). A IA atualiza imediatamente e não vende o item em falta.</p>
+          <p class="text-slate-600 mt-3 leading-relaxed">Sim! O TestaDelivery possui pareamento direto por Código de 8 dígitos (para conectar no mesmo celular sem precisar de câmera para escanear QR Code), além do QR Code padrão para computador.</p>
         </details>
 
-        <details class="bg-white border border-orange-100 rounded-2xl p-4 cursor-pointer group shadow-sm">
+        <details class="bg-white border border-orange-200 rounded-2xl p-5 cursor-pointer group shadow-sm">
           <summary class="font-bold text-slate-900 flex justify-between items-center list-none">
-            <span>Consigo conectar meu WhatsApp usando o mesmo celular da loja?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-deliv-red group-open:rotate-180 transition"></i>
+            <span>E se faltar algum ingrediente ou bebida na hora do pico?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-brand-red group-open:rotate-180 transition"></i>
           </summary>
-          <p class="text-slate-600 mt-2.5 leading-relaxed text-xs">Sim! O painel possui pareamento direto por Código de 8 dígitos (para conectar no mesmo aparelho sem precisar de câmera) além do QR Code tradicional.</p>
+          <p class="text-slate-600 mt-3 leading-relaxed">Basta 1 clique no painel para desligar o item (ou escrever no quadro de Avisos Urgentes). A IA para de vender na mesma hora e oferece alternativas para o cliente.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <footer class="py-10 px-4 sm:px-6 border-t border-orange-100 bg-white text-center space-y-4">
-    <div class="flex items-center justify-center gap-2.5">
-      <img src="./app/icon-192.png" alt="TestaDelivery" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="h-8 w-8 rounded-lg object-cover border border-orange-200">
-      <div class="hidden h-8 w-8 rounded-lg btn-delivery text-white flex items-center justify-center text-sm font-black">🛵</div>
-      <span class="font-black text-sm text-slate-900">Testa<span class="text-deliv-red">Delivery</span> &amp; Logística</span>
+  <!-- FOOTER CLARO -->
+  <footer class="py-12 px-4 sm:px-6 border-t border-orange-200 bg-white text-center space-y-4">
+    <div class="flex items-center justify-center gap-3">
+      <img src="./app/icon-192.png" alt="TestaDelivery" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="h-8 w-8 rounded-xl object-cover border border-orange-200">
+      <div class="hidden h-8 w-8 rounded-xl btn-gradient-delivery text-white flex items-center justify-center text-sm font-black">🛵</div>
+      <span class="font-black text-base text-slate-900">Testa<span class="text-brand-red">Delivery</span> &amp; Logística</span>
     </div>
     <p class="text-xs text-slate-500">
-      © 2026 TestaDelivery — Desenvolvido por <a href="https://studiotesta.com.br" target="_blank" class="text-deliv-red font-bold hover:underline">STUDIOTESTA</a>
+      © 2026 TestaDelivery — Desenvolvido por <a href="https://studiotesta.com.br" target="_blank" class="text-brand-red font-bold hover:underline">STUDIOTESTA</a>
     </p>
   </footer>
 
@@ -479,7 +586,7 @@
     lucide.createIcons();
 
     function atualizarCalcDelivery() {
-      const fat = parseInt(document.getElementById('calc-fat').value || 10000, 10);
+      const fat = parseInt(document.getElementById('calc-fat').value || 15000, 10);
       const taxa = parseInt(document.getElementById('calc-taxa').value || 23, 10);
       const perdaMes = Math.round(fat * (taxa / 100));
       const perdaAno = perdaMes * 12;
