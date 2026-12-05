@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TestaZap Delivery - Cardápio, Cozinha, Motoboys & IA</title>
+  <title>TestaDelivery - Cardápio, Cozinha, Motoboys &amp; IA</title>
   
   <meta name="description" content="Gestão completa de Delivery com WhatsApp IA, Kanban de Cozinha, Impressão com QR Code, Roteirização VROOM e Rastreamento GPS ao Vivo.">
-  <meta name="theme-color" content="#00a884">
+  <meta name="theme-color" content="#EA1D2C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TestaZap Delivery">
+  <meta name="apple-mobile-web-app-title" content="TestaDelivery">
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -31,8 +31,8 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('[TestaZap Delivery PWA] SW ativo:', reg.scope))
-        .catch(err => console.warn('[TestaZap Delivery PWA] Erro SW:', err));
+        .then(reg => console.log('[TestaDelivery PWA] SW ativo:', reg.scope))
+        .catch(err => console.warn('[TestaDelivery PWA] Erro SW:', err));
     }
   </script>
 
@@ -58,18 +58,18 @@
           },
           colors: {
             wa: {
-              bgDark: '#0c1317',
-              panelDark: '#111b21',
-              sidebarDark: '#202c33',
-              borderDark: '#222d34',
-              hoverDark: '#2a3942',
-              green: '#00a884',
-              greenDark: '#008069',
-              bgLight: '#efeae2',
+              bgDark: '#0f1117',
+              panelDark: '#161b22',
+              sidebarDark: '#1c2128',
+              borderDark: '#2d333b',
+              hoverDark: '#262c36',
+              green: '#EA1D2C',      /* Vermelho Delivery Oficial */
+              greenDark: '#C81422',  /* Vermelho Delivery Hover */
+              bgLight: '#FAF7F2',    /* Creme claro Delivery */
               panelLight: '#ffffff',
-              sidebarLight: '#f0f2f5',
-              borderLight: '#e9edef',
-              hoverLight: '#f5f6f6'
+              sidebarLight: '#FFF5F0',
+              borderLight: '#F3E5DC',
+              hoverLight: '#FFF0E6'
             }
           }
         }
@@ -80,13 +80,13 @@
   <style>
     body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     .wa-bg-pattern-dark {
-      background-color: #0b141a;
-      background-image: radial-gradient(#182229 1px, transparent 1px);
+      background-color: #0f1117;
+      background-image: radial-gradient(#21262d 1px, transparent 1px);
       background-size: 24px 24px;
     }
     .wa-bg-pattern-light {
-      background-color: #efeae2;
-      background-image: radial-gradient(#dfd8cd 1px, transparent 1px);
+      background-color: #FAF7F2;
+      background-image: radial-gradient(#F0E4DA 1px, transparent 1px);
       background-size: 24px 24px;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -103,8 +103,8 @@
     }
 
     .menu-item.active-menu {
-      background-color: rgba(0, 168, 132, 0.12);
-      border-left: 3px solid #00a884;
+      background-color: rgba(234, 29, 44, 0.08);
+      border-left: 3px solid #EA1D2C;
     }
 
     @media print {
@@ -130,10 +130,11 @@
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-5 my-auto">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <img src="./icon-192.png" alt="TestaZap" class="h-11 w-11 rounded-xl object-cover shadow-md border border-black/10 dark:border-white/10">
+          <img src="./icon-192.png" alt="TestaDelivery" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="h-11 w-11 rounded-xl object-cover shadow-md border border-orange-200 dark:border-white/10">
+          <div class="hidden h-11 w-11 rounded-xl bg-wa-green text-white flex items-center justify-center text-xl shadow-md">🛵</div>
           <div>
-            <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">TestaZap</h1>
-            <p class="text-xs text-wa-green mt-1 font-semibold" data-i18n="brand_sub">Delivery &amp; Logística IA</p>
+            <h1 class="text-xl font-extrabold tracking-tight leading-none text-neutral-900 dark:text-white">Testa<span class="text-wa-green">Delivery</span></h1>
+            <p class="text-xs text-orange-500 mt-1 font-bold" data-i18n="brand_sub">Pedidos IA &amp; Frota GPS</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -153,7 +154,7 @@
       </div>
 
       <div class="text-center space-y-1">
-        <h2 id="auth-titulo" class="text-lg font-bold" data-i18n="auth_title">Acesse sua Conta</h2>
+        <h2 id="auth-titulo" class="text-lg font-bold" data-i18n="auth_title">Acesse sua Loja</h2>
         <p class="text-xs text-neutral-500" data-i18n="auth_sub">Pedidos IA, Cozinha, Motoboys com GPS e Caixa</p>
       </div>
 
@@ -223,7 +224,7 @@
 
 
   <!-- ========================================================= -->
-  <!-- TELA 3: PAINEL PRINCIPAL LOJISTA DELIVERY (PWA) -->
+  <!-- TELA 3: PAINEL PRINCIPAL LOJISTA DELIVERY (CORES DELIVERY) -->
   <!-- ========================================================= -->
   <div id="tela-painel" class="hidden h-full w-full flex overflow-hidden select-none">
     
@@ -232,9 +233,10 @@
       
       <header class="sidebar-header h-[68px] px-4 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark">
         <div class="sidebar-only-expanded flex items-center space-x-3 min-w-0">
-          <img id="sidebar-logo-img" src="./icon-192.png" alt="Logo" onclick="document.getElementById('input-upload-logo').click()" class="h-10 w-10 rounded-xl object-cover shadow-md flex-shrink-0 cursor-pointer border border-black/10 dark:border-white/10" title="Alterar logotipo">
+          <img id="sidebar-logo-img" src="./icon-192.png" alt="Logo" onerror="this.classList.add('hidden'); document.getElementById('sidebar-logo-fb').classList.remove('hidden');" onclick="document.getElementById('input-upload-logo').click()" class="h-10 w-10 rounded-xl object-cover shadow-md flex-shrink-0 cursor-pointer border border-orange-200 dark:border-white/10" title="Alterar logotipo">
+          <div id="sidebar-logo-fb" onclick="document.getElementById('input-upload-logo').click()" class="hidden h-10 w-10 rounded-xl bg-wa-green text-white flex items-center justify-center text-lg font-black shadow-md flex-shrink-0 cursor-pointer">🛵</div>
           <div class="min-w-0">
-            <h1 id="sidebar-empresa-nome" class="font-bold text-[15px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaZap</h1>
+            <h1 id="sidebar-empresa-nome" class="font-bold text-[15px] tracking-tight text-neutral-900 dark:text-white leading-snug truncate">TestaDelivery</h1>
             <p id="badge-top-status" class="text-[11px] text-neutral-500 font-semibold flex items-center gap-1.5">
               <span class="h-2 w-2 rounded-full bg-amber-500"></span> Desconectado
             </p>
@@ -258,12 +260,12 @@
       </header>
 
       <!-- Banner Status do Plano -->
-      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="sidebar-only-expanded px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/20 transition">
-        <div class="flex items-center gap-2 text-xs font-semibold text-wa-greenDark dark:text-wa-green">
+      <div onclick="mudarAba('assinatura')" id="banner-plano-sidebar" class="sidebar-only-expanded px-4 py-2 bg-wa-green/10 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between cursor-pointer hover:bg-wa-green/15 transition">
+        <div class="flex items-center gap-2 text-xs font-semibold text-wa-green">
           <i data-lucide="crown" class="w-4 h-4"></i>
           <span id="texto-validade-plano">...</span>
         </div>
-        <span class="text-[10px] font-bold uppercase underline text-wa-greenDark dark:text-wa-green" data-i18n="btn_subscribe">Assinar</span>
+        <span class="text-[10px] font-bold uppercase underline text-wa-green" data-i18n="btn_subscribe">Assinar</span>
       </div>
 
       <!-- Barra PWA -->
@@ -271,7 +273,7 @@
         <button onclick="instalarPWA()" id="btn-instalar-pwa-sidebar" class="btn-instalar-pwa hidden flex-1 bg-wa-green hover:bg-wa-greenDark text-white text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
           <i data-lucide="download" class="w-3.5 h-3.5"></i> <span data-i18n="btn_install_app">Instalar App</span>
         </button>
-        <button onclick="solicitarPermissaoNotificacoes(true)" id="btn-notificacoes-sidebar" class="flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+        <button onclick="solicitarPermissaoNotificacoes(true)" id="btn-notificacoes-sidebar" class="flex-1 bg-orange-500/15 hover:bg-orange-500/25 text-orange-700 dark:text-orange-400 border border-orange-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
           <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> <span id="txt-btn-notif">Ativar Notificações</span>
         </button>
       </div>
@@ -287,48 +289,44 @@
       <!-- Lista de Módulos Laterais -->
       <div class="flex-1 overflow-y-auto no-scrollbar divide-y divide-wa-borderLight/60 dark:divide-wa-borderDark/60">
         
-        <!-- Módulo 1: Kanban Delivery & Cozinha -->
         <div id="menu-item-pedidos" onclick="mudarAba('pedidos')" title="Cozinha & Pedidos (Kanban)" class="menu-item active-menu p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-10 w-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 relative">
+          <div class="h-10 w-10 rounded-full bg-red-500/10 text-wa-green flex items-center justify-center flex-shrink-0 relative">
             <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
             <span id="alarm-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
           </div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_orders">Cozinha &amp; Pedidos (Kanban)</h2>
-              <span id="badge-pedidos-count" class="text-[10px] bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold">0</span>
+              <span id="badge-pedidos-count" class="text-[10px] bg-red-500/15 text-wa-green px-2 py-0.5 rounded-full font-bold">0</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_orders_sub">Frete OSRM, preparo e comanda QR</p>
           </div>
         </div>
 
-        <!-- Módulo 2: Frota & Rastreamento GPS ao Vivo -->
         <div id="menu-item-frota" onclick="mudarAba('frota')" title="Motoboys & GPS ao Vivo" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-10 w-10 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center flex-shrink-0">
+          <div class="h-10 w-10 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center flex-shrink-0">
             <i data-lucide="map-pinned" class="w-5 h-5"></i>
           </div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_fleet">Motoboys &amp; GPS ao Vivo</h2>
-              <span id="badge-motoboys-ativos" class="text-[10px] bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 px-2 py-0.5 rounded-full font-bold">0</span>
+              <span id="badge-motoboys-ativos" class="text-[10px] bg-orange-500/15 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full font-bold">0</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_fleet_sub">Mapa em tempo real e app entregador</p>
           </div>
         </div>
 
-        <!-- Módulo 3: Cardápio, Loja & Frete -->
         <div id="menu-item-servicos" onclick="mudarAba('servicos')" title="Cardápio, Faltas & Taxa Entrega" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-10 w-10 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
+          <div class="h-10 w-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="badge-dollar-sign" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_menu">Cardápio, Faltas &amp; Frete</h2>
-              <span class="text-[10px] text-purple-500 font-semibold">Itens</span>
+              <span class="text-[10px] text-amber-600 font-semibold">Itens</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_menu_sub">Pratos, bebidas, esgotados e taxa KM</p>
           </div>
         </div>
 
-        <!-- Módulo 4: Financeiro -->
         <div id="menu-item-financeiro" onclick="mudarAba('financeiro')" title="Painel Financeiro & Caixa" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-10 w-10 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
@@ -340,9 +338,8 @@
           </div>
         </div>
 
-        <!-- Módulo 5: WhatsApp Conexão -->
         <div id="menu-item-conexao" onclick="mudarAba('conexao')" title="Conectar WhatsApp" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-10 w-10 rounded-full bg-green-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
+          <div class="h-10 w-10 rounded-full bg-green-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_wa">Conectar WhatsApp</h2>
@@ -352,7 +349,6 @@
           </div>
         </div>
 
-        <!-- Módulo 6: IA Persona -->
         <div id="menu-item-agente" onclick="mudarAba('agente')" title="Personalidade da IA Delivery" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-10 w-10 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
@@ -364,7 +360,6 @@
           </div>
         </div>
 
-        <!-- Módulo 7: Simulador -->
         <div id="menu-item-simulador" onclick="mudarAba('simulador')" title="Simulador ao Vivo" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-10 w-10 rounded-full bg-indigo-500/10 text-indigo-500 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square-dashed" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
@@ -376,13 +371,12 @@
           </div>
         </div>
 
-        <!-- Módulo 8: Assinatura -->
         <div id="menu-item-assinatura" onclick="mudarAba('assinatura')" title="Assinatura & PIX" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
-          <div class="h-10 w-10 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
+          <div class="h-10 w-10 rounded-full bg-rose-500/10 text-wa-green flex items-center justify-center flex-shrink-0"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_sub">Assinatura &amp; PIX</h2>
-              <span id="badge-preco-menu" class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">R$ 39,90</span>
+              <span id="badge-preco-menu" class="text-[10px] text-wa-green font-semibold">R$ 39,90</span>
             </div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_sub_sub">Renove o seu plano mensal</p>
           </div>
@@ -390,23 +384,23 @@
 
       </div>
 
-      <!-- MENU FLUTUANTE DE CONTA (ESTILO CHATGPT) -->
+      <!-- MENU FLUTUANTE DE CONTA -->
       <div id="menu-conta-flutuante" class="hidden fixed md:absolute bottom-[68px] left-3 w-64 bg-wa-panelLight dark:bg-[#232f37] border border-wa-borderLight dark:border-[#32414b] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-xs">
         <div class="px-3 py-2.5 flex items-center gap-2.5 border-b border-wa-borderLight dark:border-white/10">
-          <div id="conta-popup-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden">TZ</div>
+          <div id="conta-popup-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 overflow-hidden">TD</div>
           <div class="min-w-0 flex-1">
             <p id="conta-popup-nome" class="font-bold text-neutral-900 dark:text-white truncate">Loja</p>
             <p id="conta-popup-email" class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">---</p>
           </div>
         </div>
         <button onclick="toggleMenuConta(false); mudarAba('assinatura');" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> <span>Assinatura &amp; Plano</span>
+          <i data-lucide="sparkles" class="w-4 h-4 text-orange-500"></i> <span>Assinatura &amp; Plano</span>
         </button>
         <button onclick="toggleMenuConta(false); abrirModalPerfilEmpresa();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
           <i data-lucide="building-2" class="w-4 h-4 text-wa-green"></i> <span>Perfil &amp; Endereço da Loja</span>
         </button>
         <button onclick="toggleMenuConta(false); mudarAba('frota');" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
-          <i data-lucide="bike" class="w-4 h-4 text-cyan-500"></i> <span>Motoboys &amp; GPS ao Vivo</span>
+          <i data-lucide="bike" class="w-4 h-4 text-orange-500"></i> <span>Motoboys &amp; GPS ao Vivo</span>
         </button>
         <button onclick="toggleMenuConta(false); toggleTheme();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-white/10 transition text-left font-medium">
           <i data-lucide="contrast" class="w-4 h-4 text-neutral-400"></i> <span>Alternar Tema Claro/Escuro</span>
@@ -421,7 +415,7 @@
       <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark border-t border-wa-borderLight dark:border-wa-borderDark">
         <button onclick="toggleMenuConta()" id="btn-conta-sidebar" title="Perfil da Loja & Configurações" class="sidebar-account-btn w-full px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-black/5 dark:hover:bg-white/5 transition">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div id="conta-btn-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm overflow-hidden">TZ</div>
+            <div id="conta-btn-avatar" class="h-8 w-8 rounded-full bg-wa-green text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm overflow-hidden">TD</div>
             <div class="sidebar-only-expanded text-left min-w-0">
               <p id="conta-btn-nome" class="text-xs font-bold text-neutral-900 dark:text-white truncate leading-tight">Minha Loja</p>
               <p id="conta-btn-sub" class="text-[10px] text-neutral-500 truncate leading-tight">Editar loja e endereço</p>
@@ -435,7 +429,7 @@
     <!-- ÁREA CENTRAL -->
     <main id="painel-main" class="hidden md:flex flex-1 flex-col bg-wa-bgLight dark:bg-wa-bgDark relative overflow-hidden wa-bg-pattern-light dark:wa-bg-pattern-dark">
       
-      <header class="h-[68px] px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10">
+      <header class="h-[68px] px-4 md:px-6 flex items-center justify-between bg-wa-sidebarLight dark:bg-wa-sidebarDark border-b border-wa-borderLight dark:border-wa-borderDark z-10 shrink-0">
         <div class="flex items-center space-x-3">
           <button onclick="voltarMenuMobile()" class="md:hidden p-2 -ml-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" title="Voltar">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -458,8 +452,9 @@
         </div>
       </header>
 
-      <div class="flex-1 overflow-y-auto p-4 md:p-6">
-        <div class="w-full">
+      <!-- Container Principal (Alterna padding normal vs Fullscreen 100% na aba Frota) -->
+      <div id="main-content-wrapper" class="flex-1 overflow-y-auto p-4 md:p-6 relative">
+        <div id="main-inner-wrapper" class="w-full">
 
           <!-- ========================================== -->
           <!-- ABA 1: KANBAN DELIVERY & COZINHA -->
@@ -473,7 +468,7 @@
                 <p class="text-xs text-neutral-500">Arraste entre colunas ou imprima a comanda com <strong>QR Code</strong> pro motoboy bipar.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button onclick="mudarAba('frota')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <button onclick="mudarAba('frota')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                   <i data-lucide="map-pinned" class="w-4 h-4"></i> Ver Motoboys ao Vivo
                 </button>
                 <button onclick="abrirModalPedidoManual()" class="px-4 py-2 rounded-xl bg-wa-green hover:bg-wa-greenDark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
@@ -483,7 +478,6 @@
             </div>
 
             <div class="flex gap-4 overflow-x-auto pb-4 min-h-[calc(100vh-230px)] select-none">
-              <!-- Coluna 1 -->
               <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-amber-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'aguardando_precificacao')">
                 <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-amber-500/10 rounded-t-2xl flex items-center justify-between">
@@ -495,7 +489,6 @@
                 <div id="col-aguardando_precificacao" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
               </div>
 
-              <!-- Coluna 2 -->
               <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-blue-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'aguardando_pagamento')">
                 <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-blue-500/10 rounded-t-2xl flex items-center justify-between">
@@ -507,31 +500,28 @@
                 <div id="col-aguardando_pagamento" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
               </div>
 
-              <!-- Coluna 3 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-purple-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
+              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-orange-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'em_separacao')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-purple-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-orange-500/10 rounded-t-2xl flex items-center justify-between">
+                  <span class="font-bold text-xs text-orange-600 dark:text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
                     <i data-lucide="flame" class="w-4 h-4"></i> 3. Na Cozinha / Separação
                   </span>
-                  <span id="badge-count-separacao" class="bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                  <span id="badge-count-separacao" class="bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
                 </div>
                 <div id="col-em_separacao" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
               </div>
 
-              <!-- Coluna 4 -->
-              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-cyan-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
+              <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-red-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'saiu_entrega')">
-                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-cyan-500/10 rounded-t-2xl flex items-center justify-between">
-                  <span class="font-bold text-xs text-cyan-600 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-red-500/10 rounded-t-2xl flex items-center justify-between">
+                  <span class="font-bold text-xs text-wa-green uppercase tracking-wider flex items-center gap-1.5">
                     <i data-lucide="bike" class="w-4 h-4"></i> 4. Saiu para Entrega
                   </span>
-                  <span id="badge-count-entrega" class="bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                  <span id="badge-count-entrega" class="bg-red-500/20 text-wa-green text-xs font-black px-2 py-0.5 rounded-full">0</span>
                 </div>
                 <div id="col-saiu_entrega" class="p-3 flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-300px)]"></div>
               </div>
 
-              <!-- Coluna 5 -->
               <div class="kanban-col bg-wa-panelLight dark:bg-wa-panelDark border border-emerald-500/30 rounded-2xl flex flex-col shrink-0 shadow-lg"
                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'concluido')">
                 <div class="p-3.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-emerald-500/10 rounded-t-2xl flex items-center justify-between">
@@ -547,53 +537,61 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 2: FROTA & RASTREAMENTO GPS AO VIVO -->
+          <!-- ABA 2: MAPA EM TELA CHEIA + CARD FLUTUANTE ENTREGADORES (MODELO FOTO 2) -->
           <!-- ========================================== -->
-          <section id="aba-frota" class="hidden space-y-5 max-w-6xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              
-              <!-- Mapa Ao Vivo (2 colunas) -->
-              <div class="lg:col-span-2 bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden flex flex-col">
-                <div class="p-4 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                    <h3 class="font-bold text-sm">Rastreamento GPS ao Vivo da Frota</h3>
-                  </div>
-                  <div class="flex items-center gap-2 text-[11px]">
-                    <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-500 font-bold">🏪 Loja</span>
-                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">🛵 Motoboy</span>
-                    <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">📦 Entregas</span>
-                    <button onclick="carregarFrotaAoVivo(true)" class="p-1.5 rounded-lg bg-wa-sidebarLight dark:bg-wa-sidebarDark hover:bg-black/10 transition" title="Atualizar mapa">
-                      <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                </div>
-                <div id="mapa-frota-delivery" class="w-full h-[380px] sm:h-[460px] z-10"></div>
+          <section id="aba-frota" class="hidden w-full h-full flex flex-col relative">
+            
+            <!-- Barra Superior de Ponta a Ponta -->
+            <div class="bg-wa-panelLight dark:bg-wa-panelDark px-4 py-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-sm">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-wa-green animate-ping"></span>
+                <h3 class="font-extrabold text-sm text-neutral-900 dark:text-white">Rastreamento GPS ao Vivo da Frota</h3>
               </div>
-
-              <!-- Lista e Cadastro de Motoboys (1 coluna) -->
-              <div class="bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark p-4 flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-sm">Meus Entregadores</h3>
-                    <button onclick="document.getElementById('modal-novo-motoboy').classList.remove('hidden')" class="bg-wa-green hover:bg-wa-greenDark text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
-                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Motoboy
-                    </button>
-                  </div>
-                  <p class="text-[11px] text-neutral-500">Cadastre o WhatsApp e um PIN de 4 dígitos para o entregador entrar no App PWA de Bipagem e Rota VROOM.</p>
-                  <div id="lista-motoboys" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
-                </div>
-
-                <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-[11px] space-y-1.5">
-                  <p class="font-bold text-cyan-600 dark:text-cyan-400">📲 Link do App PWA do Entregador:</p>
-                  <div class="flex gap-1.5">
-                    <input type="text" id="link-app-entregador" readonly class="flex-1 bg-white dark:bg-wa-sidebarDark px-2.5 py-1.5 rounded-lg text-[10px] font-mono border border-cyan-500/30">
-                    <button onclick="copiarLinkEntregador()" class="bg-cyan-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[10px]">Copiar</button>
-                  </div>
-                </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20">🏪 Loja</span>
+                <span class="px-2.5 py-1 rounded-lg bg-red-500/10 text-wa-green font-bold border border-red-500/20">🛵 Motoboy</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20">📦 Entregas</span>
+                <button onclick="toggleCardEntregadores()" class="px-2.5 py-1 rounded-lg bg-wa-green text-white font-bold flex items-center gap-1 shadow-sm" title="Mostrar / Ocultar lista de entregadores">
+                  <i data-lucide="users" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Entregadores</span>
+                </button>
+                <button onclick="carregarFrotaAoVivo(true)" class="p-1.5 rounded-lg bg-wa-sidebarLight dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark hover:bg-black/5 transition" title="Centralizar e atualizar mapa">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
-
             </div>
+
+            <!-- Mapa Ocupando 100% do Espaço Restante -->
+            <div class="relative flex-1 w-full min-h-0">
+              <div id="mapa-frota-delivery" class="w-full h-full z-10"></div>
+
+              <!-- Card Flutuante: Meus Entregadores (Canto Inferior Direito igual Foto 2) -->
+              <div id="card-flutuante-entregadores" class="absolute bottom-7 right-4 z-[450] w-[300px] sm:w-[340px] max-h-[75%] bg-wa-panelLight/95 dark:bg-wa-panelDark/95 backdrop-blur-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5 flex-1 min-h-0 flex flex-col">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-extrabold text-sm">Meus Entregadores</h3>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="document.getElementById('modal-novo-motoboy').classList.remove('hidden')" class="bg-wa-green hover:bg-wa-greenDark text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Motoboy
+                      </button>
+                      <button onclick="toggleCardEntregadores()" class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-neutral-400" title="Minimizar">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-neutral-500 leading-snug">Cadastre o WhatsApp e um PIN de 4 dígitos para o entregador entrar no App PWA.</p>
+                  <div id="lista-motoboys" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/30 text-[11px] space-y-1.5 shrink-0">
+                  <p class="font-bold text-orange-600 dark:text-orange-400">📲 Link do App PWA do Entregador:</p>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="link-app-entregador" readonly class="flex-1 bg-white dark:bg-wa-sidebarDark px-2.5 py-1.5 rounded-lg text-[10px] font-mono border border-orange-500/30">
+                    <button onclick="copiarLinkEntregador()" class="bg-wa-green hover:bg-wa-greenDark text-white px-3 py-1.5 rounded-lg font-bold text-[10px]">Copiar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </section>
 
 
@@ -609,13 +607,12 @@
                 <textarea id="obs-dia" rows="2" placeholder="Ex: Hoje estamos sem catupiry, sem bacon e sem Coca-Cola 2L." class="w-full bg-white dark:bg-wa-sidebarDark p-3 rounded-lg border border-amber-500/30 text-xs focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
-              <!-- Endereço da Loja & Taxas OSRM -->
-              <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 space-y-3">
+              <div class="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 space-y-3">
                 <div class="flex items-center justify-between">
-                  <label class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase flex items-center gap-1.5">
+                  <label class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase flex items-center gap-1.5">
                     <i data-lucide="map-pin" class="w-4 h-4"></i> Endereço de Saída (Para Frete OSRM &amp; Rota VROOM)
                   </label>
-                  <button type="button" onclick="geocodificarEnderecoLoja('cardapio')" class="text-[11px] bg-blue-600 text-white px-2.5 py-1 rounded-lg font-bold">📍 Localizar GPS</button>
+                  <button type="button" onclick="geocodificarEnderecoLoja('cardapio')" class="text-[11px] bg-wa-green hover:bg-wa-greenDark text-white px-2.5 py-1 rounded-lg font-bold">📍 Localizar GPS</button>
                 </div>
                 <input type="text" id="loja-endereco" placeholder="Ex: Av. Paulista, 1000 - Bela Vista, São Paulo - SP" class="w-full bg-white dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -698,7 +695,7 @@
               </div>
               <div class="bg-wa-panelLight dark:bg-wa-panelDark p-5 rounded-2xl shadow-lg border border-wa-borderLight dark:border-wa-borderDark">
                 <p class="text-xs text-neutral-500 font-semibold uppercase">Saldo Líquido</p>
-                <h3 id="fin-saldo-liquido" class="text-2xl font-extrabold text-wa-green mt-1">R$ 0,00</h3>
+                <h3 id="fin-saldo-liquido" class="text-2xl font-extrabold text-emerald-500 mt-1">R$ 0,00</h3>
               </div>
             </div>
 
@@ -766,7 +763,7 @@
                   <div id="codigo-resultado" class="hidden w-full space-y-4">
                     <p class="text-xs font-semibold text-wa-green animate-pulse">● Cole este código no seu WhatsApp:</p>
                     <div id="pairing-code-display" class="text-3xl sm:text-4xl font-black font-mono tracking-[0.22em] text-neutral-900 dark:text-white bg-white dark:bg-wa-panelDark py-4 px-5 rounded-2xl border-2 border-wa-green shadow-inner select-all">---- ----</div>
-                    <button type="button" onclick="copiarCodigoPareamento()" class="w-full sm:w-auto mx-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow">
+                    <button type="button" onclick="copiarCodigoPareamento()" class="w-full sm:w-auto mx-auto bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow">
                       <i data-lucide="copy" class="w-4 h-4"></i> Copiar Código
                     </button>
                   </div>
@@ -792,10 +789,10 @@
             </div>
 
             <div id="painel-conectado" class="hidden w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-8 rounded-2xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark text-center space-y-5">
-              <div class="h-20 w-20 bg-wa-green/10 text-wa-green rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">✓</div>
+              <div class="h-20 w-20 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto text-3xl font-bold shadow-inner">✓</div>
               <div>
                 <h3 id="nome-instancia-conectada" class="text-2xl font-bold">Loja Conectada</h3>
-                <p class="text-sm text-wa-green font-semibold mt-1">● WhatsApp Ativo e Recebendo Pedidos</p>
+                <p class="text-sm text-emerald-500 font-semibold mt-1">● WhatsApp Ativo e Recebendo Pedidos</p>
               </div>
               <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
                 <button onclick="mudarAba('pedidos')" class="bg-wa-green hover:bg-wa-greenDark text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-md transition">Ver Pedidos Kanban →</button>
@@ -817,7 +814,7 @@
 
               <div class="p-4 rounded-xl bg-wa-sidebarLight dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                  <img id="agente-logo-preview" src="./icon-192.png" alt="Logo" class="h-14 w-14 rounded-xl object-cover flex-shrink-0 shadow-sm border border-black/10 dark:border-white/10">
+                  <img id="agente-logo-preview" src="./icon-192.png" alt="Logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23EA1D2C%22/><text x=%2250%25%22 y=%2255%25%22 font-size=%2250%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>🛵</text></svg>'" class="h-14 w-14 rounded-xl object-cover flex-shrink-0 shadow-sm border border-orange-200 dark:border-white/10">
                   <div>
                     <h4 class="text-sm font-bold">Logotipo da Loja</h4>
                     <p class="text-[11px] text-neutral-500">Aparece no painel e no cabeçalho das comandas</p>
@@ -826,11 +823,11 @@
                 <button onclick="document.getElementById('input-upload-logo').click()" class="px-4 py-2 rounded-lg bg-wa-green hover:bg-wa-greenDark text-white text-xs font-semibold transition shadow-sm whitespace-nowrap">Alterar Logo</button>
               </div>
 
-              <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 space-y-2">
-                <label class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Segmento do Delivery:</label>
+              <div class="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 space-y-2">
+                <label class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase">Segmento do Delivery:</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                   <select id="ai-nicho" class="flex-1 bg-white dark:bg-wa-sidebarDark px-4 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-wa-green"></select>
-                  <button onclick="aplicarModeloNicho(true)" type="button" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition whitespace-nowrap shadow-sm">✨ Aplicar Modelo Pronto</button>
+                  <button onclick="aplicarModeloNicho(true)" type="button" class="px-4 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition whitespace-nowrap shadow-sm">✨ Aplicar Modelo Pronto</button>
                 </div>
               </div>
 
@@ -878,7 +875,7 @@
               <div class="flex items-center justify-between pb-3 border-b border-wa-borderLight dark:border-wa-borderDark">
                 <div>
                   <h3 class="font-bold text-sm">Simulador com IA Real</h3>
-                  <p class="text-[11px] text-wa-green">Online • Lendo seu Cardápio e Faltas de Hoje</p>
+                  <p class="text-[11px] text-emerald-500 font-semibold">Online • Lendo seu Cardápio e Faltas de Hoje</p>
                 </div>
                 <button onclick="limparChatSimulador()" class="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition">Limpar chat</button>
               </div>
@@ -906,26 +903,26 @@
                 ⚠️ Seu período gratuito ou mensalidade expirou! Pague via PIX abaixo para liberar o sistema.
               </div>
               <div class="space-y-2">
-                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-greenDark dark:text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
+                <span id="assinatura-badge-plano" class="px-3 py-1 rounded-full bg-wa-green/10 text-wa-green text-xs font-bold uppercase">Oferta Boas-Vindas (1º de 3 meses)</span>
                 <div class="flex items-baseline justify-center gap-1 pt-2">
                   <span class="text-sm text-neutral-500">R$</span>
                   <span id="assinatura-valor-destaque" class="text-4xl font-extrabold text-neutral-900 dark:text-white">39,90</span>
                   <span class="text-sm text-neutral-500">/mês</span>
                 </div>
-                <p id="assinatura-subinfo-promo" class="text-xs text-wa-greenDark dark:text-wa-green font-semibold">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
+                <p id="assinatura-subinfo-promo" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Nos 3 primeiros meses! Após o 3º mês, R$ 89,90/mês.</p>
                 <p id="assinatura-vencimento-info" class="text-xs text-neutral-500">---</p>
               </div>
               <button onclick="gerarPixMensalidade()" id="btn-gerar-pix" class="w-full bg-wa-green hover:bg-wa-greenDark text-white py-3.5 rounded-xl text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
                 <i data-lucide="qr-code" class="w-5 h-5"></i> Gerar PIX Agora
               </button>
               <div id="area-pix-gerado" class="hidden space-y-4 pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
-                <p class="text-xs font-semibold text-wa-green animate-pulse">● Aguardando confirmação automática...</p>
+                <p class="text-xs font-semibold text-emerald-500 animate-pulse">● Aguardando confirmação automática...</p>
                 <img id="pix-qrcode-img" src="" class="hidden w-52 h-52 mx-auto rounded-xl bg-white p-2 shadow-md">
                 <div class="space-y-2 text-left">
                   <label class="text-[11px] font-semibold uppercase text-neutral-500">PIX Copia e Cola:</label>
                   <div class="flex gap-2">
                     <input type="text" id="pix-copia-cola-input" readonly class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg text-xs font-mono border border-wa-borderLight dark:border-wa-borderDark">
-                    <button onclick="copiarPix()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">Copiar</button>
+                    <button onclick="copiarPix()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition">Copiar</button>
                   </div>
                 </div>
               </div>
@@ -942,7 +939,6 @@
   <!-- MODAIS DO DELIVERY -->
   <!-- ========================================================= -->
 
-  <!-- MODAL: ALERTA NOVO PEDIDO -->
   <div id="modal-novo-pedido-alert" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
     <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 w-full max-w-md rounded-2xl shadow-2xl p-6 text-center space-y-4">
       <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center mx-auto border border-red-500/40">
@@ -962,17 +958,14 @@
     </div>
   </div>
 
-  <!-- MODAL: PRECIFICAÇÃO & FRETE OSRM -->
   <div id="modal-precificar-pedido" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
         <h3 class="font-bold text-base">Precificar Pedido &amp; Calcular Frete</h3>
         <button onclick="fecharModalPrecificar()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      
       <input type="hidden" id="precificar-order-id">
       <input type="hidden" id="precificar-endereco-val">
-      
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-semibold text-neutral-500 uppercase mb-1">Cliente / Endereço:</label>
@@ -983,7 +976,6 @@
           <label class="block font-semibold text-neutral-500 uppercase mb-1">Itens do Pedido:</label>
           <textarea id="precificar-itens-raw" rows="3" readonly class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono text-amber-600 dark:text-amber-400"></textarea>
         </div>
-        
         <div class="grid grid-cols-2 gap-3 items-end">
           <div>
             <label class="block font-semibold text-neutral-500 uppercase mb-1">Subtotal Itens (R$):</label>
@@ -992,20 +984,17 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="font-semibold text-neutral-500 uppercase">Frete (R$):</label>
-              <button type="button" onclick="calcularFreteNoModal('precificar')" id="btn-calc-frete-prec" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded font-bold">⚡ Auto OSRM</button>
+              <button type="button" onclick="calcularFreteNoModal('precificar')" id="btn-calc-frete-prec" class="text-[10px] bg-orange-500 hover:bg-orange-600 text-white px-2 py-0.5 rounded font-bold">⚡ Auto OSRM</button>
             </div>
             <input type="number" step="0.01" id="precificar-frete" onkeyup="atualizarTotalPrecificar()" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
           </div>
         </div>
-
-        <p id="precificar-osrm-info" class="hidden text-[11px] text-blue-500 font-semibold text-center"></p>
-
+        <p id="precificar-osrm-info" class="hidden text-[11px] text-orange-500 font-semibold text-center"></p>
         <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-xl border border-wa-borderLight dark:border-wa-borderDark text-center">
           <span class="text-neutral-500 block">Total Geral:</span>
           <span id="precificar-total-geral" class="text-2xl font-black text-emerald-500 font-mono">R$ 0,00</span>
         </div>
       </div>
-
       <div class="flex gap-2 justify-end pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
         <button onclick="fecharModalPrecificar()" class="px-4 py-2 rounded-xl text-neutral-500 text-xs font-semibold">Cancelar</button>
         <button onclick="salvarPrecificacaoPedido()" class="bg-wa-green hover:bg-wa-greenDark text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5">
@@ -1015,7 +1004,6 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVO PEDIDO MANUAL -->
   <div id="modal-pedido-manual" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
@@ -1029,7 +1017,7 @@
         </div>
         <div class="flex gap-2">
           <input type="text" id="pman-endereco" placeholder="Endereço de Entrega (ou 'Balcão')" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-          <button type="button" onclick="calcularFreteNoModal('manual')" id="btn-calc-frete-man" class="bg-blue-600 hover:bg-blue-700 text-white px-3 rounded-lg font-bold whitespace-nowrap">⚡ Frete KM</button>
+          <button type="button" onclick="calcularFreteNoModal('manual')" id="btn-calc-frete-man" class="bg-orange-500 hover:bg-orange-600 text-white px-3 rounded-lg font-bold whitespace-nowrap">⚡ Frete KM</button>
         </div>
         <textarea id="pman-itens" rows="3" required placeholder="Itens (Ex: 1x Pizza Calabresa G, 1x Coca 2L)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono"></textarea>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1061,7 +1049,6 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVO MOTOBOY -->
   <div id="modal-novo-motoboy" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
@@ -1084,7 +1071,6 @@
     </div>
   </div>
 
-  <!-- MODAL: PERFIL & ENDEREÇO DA LOJA (DIRECTUS) -->
   <div id="modal-perfil-empresa" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
@@ -1094,16 +1080,14 @@
         </div>
         <button onclick="document.getElementById('modal-perfil-empresa').classList.add('hidden')" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div class="flex items-center gap-3.5 bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark">
-        <img id="perfil-logo-preview" src="./icon-192.png" alt="Logo" class="h-14 w-14 rounded-xl object-cover shadow border border-black/10 dark:border-white/10">
+        <img id="perfil-logo-preview" src="./icon-192.png" alt="Logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23EA1D2C%22/><text x=%2250%25%22 y=%2255%25%22 font-size=%2250%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>🛵</text></svg>'" class="h-14 w-14 rounded-xl object-cover shadow border border-orange-200 dark:border-white/10">
         <div class="flex-1 min-w-0">
           <p class="text-xs font-bold">Logotipo da Loja</p>
           <p class="text-[11px] text-neutral-500">Salvo direto no Directus</p>
         </div>
         <button type="button" onclick="document.getElementById('input-upload-logo').click()" class="px-3 py-1.5 rounded-lg bg-wa-green text-white text-xs font-bold">Trocar</button>
       </div>
-
       <form onsubmit="salvarPerfilEmpresa(event)" class="space-y-3 text-xs">
         <div>
           <label class="font-semibold text-neutral-500 uppercase">Nome da Loja / Restaurante:</label>
@@ -1122,7 +1106,7 @@
         <div>
           <div class="flex justify-between items-center">
             <label class="font-semibold text-neutral-500 uppercase">Endereço da Loja (Ponto de Partida):</label>
-            <button type="button" onclick="geocodificarEnderecoLoja('perfil')" class="text-[10px] text-blue-500 font-bold hover:underline">📍 Buscar GPS</button>
+            <button type="button" onclick="geocodificarEnderecoLoja('perfil')" class="text-[10px] text-orange-500 font-bold hover:underline">📍 Buscar GPS</button>
           </div>
           <input type="text" id="perfil-endereco-loja" placeholder="Rua, Número, Bairro, Cidade" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         </div>
@@ -1139,7 +1123,6 @@
     </div>
   </div>
 
-  <!-- MODAL ITEM CARDÁPIO -->
   <div id="modal-item-catalogo" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
@@ -1172,7 +1155,6 @@
     </div>
   </div>
 
-  <!-- MODAL NOVO FINANCEIRO -->
   <div id="modal-novo-financeiro" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
@@ -1203,7 +1185,7 @@
     </div>
   </div>
 
-  <!-- PAYWALL: BLOQUEIO TOTAL QUANDO O PLANO EXPIRA -->
+  <!-- PAYWALL -->
   <div id="modal-bloqueio-total" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center p-4">
     <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 rounded-3xl w-full max-w-md p-7 text-center space-y-5 shadow-2xl">
       <div class="w-16 h-16 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center mx-auto text-3xl border border-red-500/30">🔒</div>
@@ -1221,7 +1203,7 @@
   </div>
 
   <div id="print-receipt-section" class="hidden"></div>
-  <div id="toast-aviso" class="hidden fixed bottom-5 right-5 z-[90] bg-wa-panelDark text-white border-2 border-wa-green px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 max-w-xs"></div>
+  <div id="toast-aviso" class="hidden fixed bottom-5 right-5 z-[90] bg-neutral-900 text-white border-2 border-wa-green px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 max-w-xs"></div>
 
   <!-- ========================================================= -->
   <!-- SCRIPTS -->
@@ -1235,7 +1217,6 @@
     const N8N_WEBHOOK_PIX = "https://n8n.studiotesta.com.br/webhook/gerar-pix-testazap";
     const GOOGLE_CLIENT_ID = "283708407491-1m546uc7n1un4csfjmeph3j5gms93rgj.apps.googleusercontent.com";
 
-    // URL relativa automática para o PWA do Entregador (pasta ../entregador/)
     const URL_APP_ENTREGADOR = new URL('../entregador/', window.location.href).href;
 
     const ORDER_ALARM_URL = "https://raw.githubusercontent.com/studiotestabr/sitefacil/refs/heads/main/batatabeach/freesound_community-simple-ringtone-84595.mp3";
@@ -1269,111 +1250,28 @@
 
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-    // =========================================================
-    // BIBLIOTECA DE NICHOS DELIVERY
-    // =========================================================
     const NICHOS_DELIVERY = [
-      {
-        value: "Pizzaria / Delivery",
-        label: "🍕 Pizzaria / Esfiharia",
-        ai_nome: "Bia",
-        regras: "Atendemos Delivery e Balcão de Terça a Domingo, das 18h às 23h30.\nTempo médio de entrega: 40 a 55 min.\nAceitamos PIX, Cartão e Dinheiro (pergunte se precisa de troco).\nAo fechar o pedido, confirme sabores, borda, endereço completo e pagamento.",
-        itens: [
-          { id: 1, cat: "Lanches / Pizzas", nome: "Pizza Calabresa G (8 fatias)", preco: 49.90, desc: "Mussarela, calabresa fatiada e cebola", ativo: true },
-          { id: 2, cat: "Lanches / Pizzas", nome: "Pizza Frango c/ Catupiry G", preco: 54.90, desc: "Frango desfiado temperado e catupiry original", ativo: true },
-          { id: 3, cat: "Bebidas", nome: "Coca-Cola 2 Litros", preco: 14.00, desc: "Bem gelada", ativo: true }
-        ]
-      },
-      {
-        value: "Hamburgueria / Lanches / Delivery",
-        label: "🍔 Hamburgueria / Lanchonete",
-        ai_nome: "Léo",
-        regras: "Funcionamos todos os dias das 18h às 00h.\nPergunte o ponto da carne, adicionais e se deseja combo com batata e refri.\nTempo médio: 35 a 45 minutos.",
-        itens: [
-          { id: 1, cat: "Lanches / Pizzas", nome: "Smash Burger Duplo Bacon", preco: 32.90, desc: "2 blends 100g, cheddar, bacon crocante e maionese da casa", ativo: true },
-          { id: 2, cat: "Combos", nome: "Combo Burger + Batata P + Refri Lata", preco: 44.90, desc: "Serve 1 pessoa", ativo: true },
-          { id: 3, cat: "Porções / Acompanhamentos", nome: "Batata Frita Turbinada (Cheddar e Bacon)", preco: 26.00, desc: "Porção 400g", ativo: true }
-        ]
-      },
-      {
-        value: "Adega / Bebidas / Conveniência",
-        label: "🍺 Adega / Distribuidora de Bebidas / Tabacaria",
-        ai_nome: "Bruno",
-        regras: "Delivery gelado até 02h da manhã!\nProibida a venda de bebidas alcoólicas para menores de 18 anos.\nPergunte se precisa de gelo de coco/sabor ou carvão.",
-        itens: [
-          { id: 1, cat: "Combos", nome: "Combo Red Label + 5 Red Bull + Gelo", preco: 169.90, desc: "Garrafa 1L + 5 energéticos + gelo de coco", ativo: true },
-          { id: 2, cat: "Bebidas", nome: "Fardo Heineken Long Neck (6 un)", preco: 45.00, desc: "Trincando de gelada", ativo: true },
-          { id: 3, cat: "Bebidas", nome: "Água Mineral 1,5L / Gelo 4kg", preco: 12.00, desc: "Adicional", ativo: true }
-        ]
-      },
-      {
-        value: "Marmitaria / Restaurante / Pratos",
-        label: "🍱 Marmitaria / Restaurante / Almoço",
-        ai_nome: "Carla",
-        regras: "Entregamos almoço de Segunda a Sábado das 11h às 14h30.\nPergunte o tamanho da marmita (P, M, G) e se deseja retirar algum ingrediente (ex: sem cebola).",
-        itens: [
-          { id: 1, cat: "Lanches / Pizzas", nome: "Marmitex Executiva M (Bife Acebolado)", preco: 24.00, desc: "Arroz, feijão, bife acebolado, fritas e salada", ativo: true },
-          { id: 2, cat: "Lanches / Pizzas", nome: "Feijoada Completa G (Pote 750ml)", preco: 38.00, desc: "Acompanha arroz, couve, farofa e torresmo", ativo: true },
-          { id: 3, cat: "Bebidas", nome: "Suco Natural Laranja 500ml", preco: 10.00, desc: "Feito na hora", ativo: true }
-        ]
-      },
-      {
-        value: "Açaí / Sorveteria / Doceria",
-        label: "🍧 Açaí / Sorveteria / Confeitaria",
-        ai_nome: "Júlia",
-        regras: "Atendemos todos os dias das 13h às 22h30.\nSempre pergunte o tamanho do copo (300ml, 500ml, 700ml) e os acompanhamentos escolhidos.",
-        itens: [
-          { id: 1, cat: "Sobremesas", nome: "Copo Açaí 500ml Completo", preco: 24.90, desc: "Leite em pó, leite condensado, morango e granola", ativo: true },
-          { id: 2, cat: "Sobremesas", nome: "Barca de Açaí 1 Litro", preco: 48.00, desc: "Até 6 acompanhamentos à escolha", ativo: true }
-        ]
-      },
-      {
-        value: "Sushi / Comida Japonesa",
-        label: "🍣 Sushi / Temakeria / Comida Oriental",
-        ai_nome: "Kenji",
-        regras: "Atendemos de Terça a Domingo das 18h30 às 23h.\nSempre pergunte quantos hashis, shoyu e se deseja gengibre/wasabi.",
-        itens: [
-          { id: 1, cat: "Combos", nome: "Combinado Salmão 24 Peças", preco: 79.90, desc: "Sashimi, niguiri, uramaki e hot roll", ativo: true },
-          { id: 2, cat: "Lanches / Pizzas", nome: "Temaki Salmão Completo c/ Cream Cheese", preco: 34.00, desc: "Alga crocante", ativo: true }
-        ]
-      },
-      {
-        value: "Espetinho / Porções / Comida Caseira",
-        label: "🍢 Espetinhos / Porções / Pastelaria",
-        ai_nome: "Marcos",
-        regras: "Funcionamos de Quarta a Domingo das 18h às 23h30.\nConfirme sabores e se deseja molho extra.",
-        itens: [
-          { id: 1, cat: "Porções / Acompanhamentos", nome: "Porção Contrafilé c/ Fritas (500g)", preco: 64.90, desc: "Acompanha farofa e vinagrete", ativo: true },
-          { id: 2, cat: "Combos", nome: "Kit 5 Espetinhos Mistos + Mandioca", preco: 52.00, desc: "Carne, frango, linguiça e queijo coalho", ativo: true }
-        ]
-      },
-      {
-        value: "Mercado / Hortifruti / Água & Gás",
-        label: "🛒 Mercado / Água, Gás & Hortifruti Delivery",
-        ai_nome: "Ana",
-        regras: "Entregamos rápido das 08h às 20h.\nSempre confirme se tem troca de botijão/galão e qual o endereço completo (se é casa ou apartamento com bloco).",
-        itens: [
-          { id: 1, cat: "Lanches / Pizzas", nome: "Botijão de Gás P13 (Troca)", preco: 115.00, desc: "Entrega e instalação grátis na região", ativo: true },
-          { id: 2, cat: "Bebidas", nome: "Galão Água Mineral 20L (Troca)", preco: 16.00, desc: "Lacrado de fábrica", ativo: true }
-        ]
-      }
+      { value: "Pizzaria / Delivery", label: "🍕 Pizzaria / Esfiharia", ai_nome: "Bia", regras: "Atendemos Delivery e Balcão de Terça a Domingo, das 18h às 23h30.\nTempo médio de entrega: 40 a 55 min.\nAceitamos PIX, Cartão e Dinheiro (pergunte se precisa de troco).\nAo fechar o pedido, confirme sabores, borda, endereço completo e pagamento.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Pizza Calabresa G (8 fatias)", preco: 49.90, desc: "Mussarela, calabresa fatiada e cebola", ativo: true }, { id: 2, cat: "Lanches / Pizzas", nome: "Pizza Frango c/ Catupiry G", preco: 54.90, desc: "Frango desfiado temperado e catupiry original", ativo: true }, { id: 3, cat: "Bebidas", nome: "Coca-Cola 2 Litros", preco: 14.00, desc: "Bem gelada", ativo: true }] },
+      { value: "Hamburgueria / Lanches / Delivery", label: "🍔 Hamburgueria / Lanchonete", ai_nome: "Léo", regras: "Funcionamos todos os dias das 18h às 00h.\nPergunte o ponto da carne, adicionais e se deseja combo com batata e refri.\nTempo médio: 35 a 45 minutos.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Smash Burger Duplo Bacon", preco: 32.90, desc: "2 blends 100g, cheddar, bacon crocante e maionese da casa", ativo: true }, { id: 2, cat: "Combos", nome: "Combo Burger + Batata P + Refri Lata", preco: 44.90, desc: "Serve 1 pessoa", ativo: true }, { id: 3, cat: "Porções / Acompanhamentos", nome: "Batata Frita Turbinada", preco: 26.00, desc: "Porção 400g com cheddar e bacon", ativo: true }] },
+      { value: "Adega / Bebidas / Conveniência", label: "🍺 Adega / Distribuidora de Bebidas / Tabacaria", ai_nome: "Bruno", regras: "Delivery gelado até 02h da manhã!\nProibida a venda de bebidas alcoólicas para menores de 18 anos.\nPergunte se precisa de gelo de coco/sabor ou carvão.", itens: [{ id: 1, cat: "Combos", nome: "Combo Red Label + 5 Red Bull + Gelo", preco: 169.90, desc: "Garrafa 1L + 5 energéticos + gelo de coco", ativo: true }, { id: 2, cat: "Bebidas", nome: "Fardo Heineken Long Neck (6 un)", preco: 45.00, desc: "Trincando de gelada", ativo: true }, { id: 3, cat: "Bebidas", nome: "Água Mineral 1,5L / Gelo 4kg", preco: 12.00, desc: "Adicional", ativo: true }] },
+      { value: "Marmitaria / Restaurante / Pratos", label: "🍱 Marmitaria / Restaurante / Almoço", ai_nome: "Carla", regras: "Entregamos almoço de Segunda a Sábado das 11h às 14h30.\nPergunte o tamanho da marmita (P, M, G) e se deseja retirar algum ingrediente.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Marmitex Executiva M (Bife Acebolado)", preco: 24.00, desc: "Arroz, feijão, bife acebolado, fritas e salada", ativo: true }, { id: 2, cat: "Lanches / Pizzas", nome: "Feijoada Completa G (Pote 750ml)", preco: 38.00, desc: "Acompanha arroz, couve, farofa e torresmo", ativo: true }, { id: 3, cat: "Bebidas", nome: "Suco Natural Laranja 500ml", preco: 10.00, desc: "Feito na hora", ativo: true }] },
+      { value: "Açaí / Sorveteria / Doceria", label: "🍧 Açaí / Sorveteria / Confeitaria", ai_nome: "Júlia", regras: "Atendemos todos os dias das 13h às 22h30.\nSempre pergunte o tamanho do copo (300ml, 500ml, 700ml) e os acompanhamentos escolhidos.", itens: [{ id: 1, cat: "Sobremesas", nome: "Copo Açaí 500ml Completo", preco: 24.90, desc: "Leite em pó, leite condensado, morango e granola", ativo: true }, { id: 2, cat: "Sobremesas", nome: "Barca de Açaí 1 Litro", preco: 48.00, desc: "Até 6 acompanhamentos à escolha", ativo: true }] },
+      { value: "Sushi / Comida Japonesa", label: "🍣 Sushi / Temakeria / Comida Oriental", ai_nome: "Kenji", regras: "Atendemos de Terça a Domingo das 18h30 às 23h.\nSempre pergunte quantos hashis, shoyu e se deseja gengibre/wasabi.", itens: [{ id: 1, cat: "Combos", nome: "Combinado Salmão 24 Peças", preco: 79.90, desc: "Sashimi, niguiri, uramaki e hot roll", ativo: true }, { id: 2, cat: "Lanches / Pizzas", nome: "Temaki Salmão Completo c/ Cream Cheese", preco: 34.00, desc: "Alga crocante", ativo: true }] },
+      { value: "Espetinho / Porções / Comida Caseira", label: "🍢 Espetinhos / Porções / Pastelaria", ai_nome: "Marcos", regras: "Funcionamos de Quarta a Domingo das 18h às 23h30.\nConfirme sabores e se deseja molho extra.", itens: [{ id: 1, cat: "Porções / Acompanhamentos", nome: "Porção Contrafilé c/ Fritas (500g)", preco: 64.90, desc: "Acompanha farofa e vinagrete", ativo: true }, { id: 2, cat: "Combos", nome: "Kit 5 Espetinhos Mistos + Mandioca", preco: 52.00, desc: "Carne, frango, linguiça e queijo coalho", ativo: true }] },
+      { value: "Mercado / Hortifruti / Água & Gás", label: "🛒 Mercado / Água, Gás & Hortifruti Delivery", ai_nome: "Ana", regras: "Entregamos rápido das 08h às 20h.\nSempre confirme se tem troca de botijão/galão e qual o endereço completo.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Botijão de Gás P13 (Troca)", preco: 115.00, desc: "Entrega e instalação grátis na região", ativo: true }, { id: 2, cat: "Bebidas", nome: "Galão Água Mineral 20L (Troca)", preco: 16.00, desc: "Lacrado de fábrica", ativo: true }] }
     ];
 
     function popularSelectsNichos() {
       const html = NICHOS_DELIVERY.map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`).join('');
-      ['comp-nicho', 'ai-nicho'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-      });
+      ['comp-nicho', 'ai-nicho'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+    }
+    function getPresetNicho(nichoStr) { return NICHOS_DELIVERY.find(n => n.value === nichoStr) || NICHOS_DELIVERY[0]; }
+
+    function toggleCardEntregadores() {
+      const card = document.getElementById('card-flutuante-entregadores');
+      if (card) card.classList.toggle('hidden');
     }
 
-    function getPresetNicho(nichoStr) {
-      return NICHOS_DELIVERY.find(n => n.value === nichoStr) || NICHOS_DELIVERY[0];
-    }
-
-    // =========================================================
-    // SIDEBAR RETRÁTIL + CONTA FLUTUANTE + PERFIL EMPRESA
-    // =========================================================
     function aplicarEstadoSidebar() {
       const aside = document.getElementById('painel-sidebar');
       if (!aside) return;
@@ -1416,7 +1314,7 @@
       document.getElementById('perfil-lng-loja').value = usuarioLogado.lng_loja || '';
       document.getElementById('perfil-email').value = usuarioLogado.email || '';
       document.getElementById('perfil-instancia').value = usuarioLogado.instance_name || '';
-      document.getElementById('perfil-logo-preview').src = (usuarioLogado.logo_url && usuarioLogado.logo_url.trim() !== '') ? usuarioLogado.logo_url : './icon-192.png';
+      if (usuarioLogado.logo_url && usuarioLogado.logo_url.trim() !== '') document.getElementById('perfil-logo-preview').src = usuarioLogado.logo_url;
       document.getElementById('modal-perfil-empresa').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1428,34 +1326,22 @@
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(end)}`);
         const d = await res.json();
         if (d && d.length > 0) {
-          const lat = parseFloat(d[0].lat).toFixed(6);
-          const lng = parseFloat(d[0].lon).toFixed(6);
-          document.getElementById('loja-lat').value = lat;
-          document.getElementById('loja-lng').value = lng;
-          document.getElementById('perfil-lat-loja').value = lat;
-          document.getElementById('perfil-lng-loja').value = lng;
-          document.getElementById('loja-endereco').value = end;
-          document.getElementById('perfil-endereco-loja').value = end;
+          const lat = parseFloat(d[0].lat).toFixed(6), lng = parseFloat(d[0].lon).toFixed(6);
+          document.getElementById('loja-lat').value = lat; document.getElementById('loja-lng').value = lng;
+          document.getElementById('perfil-lat-loja').value = lat; document.getElementById('perfil-lng-loja').value = lng;
+          document.getElementById('loja-endereco').value = end; document.getElementById('perfil-endereco-loja').value = end;
           mostrarToast(`📍 GPS da Loja localizado: ${lat}, ${lng}`);
-        } else {
-          alert("Endereço não encontrado. Tente colocar Rua, Número e Cidade.");
-        }
-      } catch (e) {
-        alert("Erro ao consultar GPS do endereço.");
-      }
+        } else alert("Endereço não encontrado. Coloque Rua, Número e Cidade.");
+      } catch (e) { alert("Erro ao consultar GPS do endereço."); }
     }
 
     async function salvarPerfilEmpresa(e) {
       e.preventDefault();
       if (!usuarioLogado) return;
-      const btn = document.getElementById('btn-salvar-perfil');
-      const orig = btn.innerHTML;
+      const btn = document.getElementById('btn-salvar-perfil'), orig = btn.innerHTML;
       btn.disabled = true; btn.innerText = "Salvando no Directus...";
-
       const endLoja = document.getElementById('perfil-endereco-loja').value.trim();
-      if (endLoja && !document.getElementById('perfil-lat-loja').value) {
-        await geocodificarEnderecoLoja('perfil');
-      }
+      if (endLoja && !document.getElementById('perfil-lat-loja').value) await geocodificarEnderecoLoja('perfil');
 
       try {
         const res = await chamarApiSaas("salvar_configuracoes", {
@@ -1467,8 +1353,7 @@
           lng_loja: document.getElementById('perfil-lng-loja').value || null
         });
         if (res.status === "success" && res.user) {
-          usuarioLogado = res.user;
-          localStorage.setItem('testazap_user', JSON.stringify(res.user));
+          usuarioLogado = res.user; localStorage.setItem('testazap_user', JSON.stringify(res.user));
           atualizarTextosContaUI(res.user);
           document.getElementById('loja-endereco').value = res.user.endereco_loja || '';
           document.getElementById('loja-lat').value = res.user.lat_loja || '';
@@ -1476,17 +1361,14 @@
           document.getElementById('modal-perfil-empresa').classList.add('hidden');
           mostrarToast("✅ Loja atualizada no Directus!");
         }
-      } catch (err) {
-        alert("Erro ao salvar perfil da loja.");
-      } finally {
-        btn.disabled = false; btn.innerHTML = orig; lucide.createIcons();
-      }
+      } catch (err) { alert("Erro ao salvar perfil da loja."); }
+      finally { btn.disabled = false; btn.innerHTML = orig; lucide.createIcons(); }
     }
 
     function atualizarTextosContaUI(user) {
-      const emp = user.nome_empresa || 'TestaZap Delivery';
+      const emp = user.nome_empresa || 'TestaDelivery';
       const resp = user.nome_responsavel || user.email || '';
-      const initials = emp.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'TZ';
+      const initials = emp.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'TD';
       document.getElementById('sidebar-empresa-nome').innerText = emp;
       document.getElementById('conta-btn-nome').innerText = emp;
       document.getElementById('conta-btn-sub').innerText = resp;
@@ -1497,14 +1379,10 @@
       atualizarLogoNaTela(user.logo_url, initials);
     }
 
-    // =========================================================
-    // PWA & NOTIFICAÇÕES NATIVAS
-    // =========================================================
     window.addEventListener('pwa-pronto-para-instalar', () => atualizarBotoesInstalarPWA());
     window.addEventListener('appinstalled', () => {
-      window.pwaDeferredPrompt = null;
-      atualizarBotoesInstalarPWA();
-      mostrarToast('✅ TestaZap Delivery instalado!');
+      window.pwaDeferredPrompt = null; atualizarBotoesInstalarPWA();
+      mostrarToast('✅ TestaDelivery instalado!');
     });
 
     function atualizarBotoesInstalarPWA() {
@@ -1517,21 +1395,17 @@
       if (!window.pwaDeferredPrompt) return;
       window.pwaDeferredPrompt.prompt();
       const choice = await window.pwaDeferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        window.pwaDeferredPrompt = null;
-        atualizarBotoesInstalarPWA();
-      }
+      if (choice.outcome === 'accepted') { window.pwaDeferredPrompt = null; atualizarBotoesInstalarPWA(); }
     }
 
     function atualizarStatusBotaoNotificacao() {
-      const btn = document.getElementById('btn-notificacoes-sidebar');
-      const txt = document.getElementById('txt-btn-notif');
+      const btn = document.getElementById('btn-notificacoes-sidebar'), txt = document.getElementById('txt-btn-notif');
       if (!btn || !txt || !('Notification' in window)) return;
       if (Notification.permission === 'granted') {
-        btn.className = "flex-1 bg-wa-green/15 text-wa-greenDark dark:text-wa-green border border-wa-green/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        btn.className = "flex-1 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
         txt.innerText = "Alertas Ativos 🔔";
       } else {
-        btn.className = "flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
+        btn.className = "flex-1 bg-orange-500/15 hover:bg-orange-500/25 text-orange-700 dark:text-orange-400 border border-orange-500/40 text-[11px] font-bold px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5";
         txt.innerText = "Ativar Notificações";
       }
     }
@@ -1545,57 +1419,38 @@
 
     async function dispararNotificacaoPedido(p) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const opcoes = {
-        body: `Cliente: ${p.nome_cliente}\n${p.itens}\nTotal: ${formatarMoeda(p.total)}`,
-        icon: './icon-192.png',
-        badge: './icon-192.png',
-        vibrate: [200, 100, 200],
-        requireInteraction: true,
-        tag: `pedido-${p.id}`
-      };
-      try {
-        const reg = await navigator.serviceWorker?.ready;
-        if (reg?.showNotification) return await reg.showNotification(`🍔 Novo Pedido #${p.id}!`, opcoes);
-      } catch (e) {}
+      const opcoes = { body: `Cliente: ${p.nome_cliente}\n${p.itens}\nTotal: ${formatarMoeda(p.total)}`, icon: './icon-192.png', badge: './icon-192.png', vibrate: [200, 100, 200], requireInteraction: true, tag: `pedido-${p.id}` };
+      try { const reg = await navigator.serviceWorker?.ready; if (reg?.showNotification) return await reg.showNotification(`🍔 Novo Pedido #${p.id}!`, opcoes); } catch (e) {}
       try { new Notification(`🍔 Novo Pedido #${p.id}!`, opcoes); } catch (e) {}
     }
 
-    // =========================================================
-    // I18N, TEMA & UTILITÁRIOS
-    // =========================================================
     const I18N = {
-      'pt-BR': { brand_sub: 'Delivery & Logística IA', auth_title: 'Acesse sua Conta', auth_sub: 'Pedidos IA, Cozinha, Motoboys com GPS e Caixa', or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta', lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel', comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha seu segmento de Delivery e nós já montamos o cardápio inicial e a IA de pedidos.', comp_company: 'Nome da Loja / Restaurante:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:', comp_niche: 'Segmento do Delivery:', comp_btn: 'Começar 3 Dias Grátis Agora →', btn_subscribe: 'Assinar', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cozinha', tab_fleet: 'Motoboys GPS', tab_menu: 'Cardápio', tab_finance: 'Caixa', menu_orders: 'Cozinha & Pedidos (Kanban)', menu_orders_sub: 'Frete OSRM, preparo e comanda QR', menu_fleet: 'Motoboys & GPS ao Vivo', menu_fleet_sub: 'Mapa em tempo real e app entregador', menu_menu: 'Cardápio, Faltas & Frete', menu_menu_sub: 'Pratos, bebidas, esgotados e taxa KM', menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Vendas, despesas e repasse motoboy', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código ou QR Code seguro', menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma', menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Faça um pedido teste na IA', menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal' },
-      'en-US': { brand_sub: 'Delivery & Logistics AI', auth_title: 'Sign In', auth_sub: 'AI Orders, Kitchen Kanban, Driver GPS & Cashflow', or_email: 'or use email', btn_login: 'Sign In', btn_register: 'Sign Up', lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Panel', comp_title: 'Start 3-Day Free Trial!', comp_sub: 'Select your delivery niche and we set up your AI and menu.', comp_company: 'Store / Restaurant Name:', comp_whatsapp: 'WhatsApp / Phone:', comp_niche: 'Delivery Niche:', comp_btn: 'Start Free Trial →', btn_subscribe: 'Upgrade', btn_install_short: 'Install App', btn_install_app: 'Install App', tab_orders: 'Kitchen', tab_fleet: 'Live GPS', tab_menu: 'Menu', tab_finance: 'Cashflow', menu_orders: 'Kitchen & Orders (Kanban)', menu_orders_sub: 'OSRM freight, prep & QR ticket', menu_fleet: 'Drivers & Live GPS', menu_fleet_sub: 'Real-time map & driver app', menu_menu: 'Menu, Stock & Freight', menu_menu_sub: 'Items, out-of-stock & KM fee', menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Sales, expenses & charts', menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Pairing code or QR Code', menu_ai: 'AI Persona & Voice', menu_ai_sub: 'Rules, voice & language', menu_sim: 'Live Simulator', menu_sim_sub: 'Test AI order flow', menu_sub: 'Billing & Plan', menu_sub_sub: 'Renew monthly plan' },
-      'es-ES': { brand_sub: 'Delivery y Logística IA', auth_title: 'Accede a tu Cuenta', auth_sub: 'Pedidos IA, Cocina, Repartidores GPS y Caja', or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta', lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel', comp_title: '¡Activa 3 Días Gratis!', comp_sub: 'Elige tu rubro de Delivery y configuramos el menú e IA.', comp_company: 'Nombre del Restaurante / Tienda:', comp_whatsapp: 'WhatsApp / Teléfono:', comp_niche: 'Rubro de Delivery:', comp_btn: 'Empezar Gratis →', btn_subscribe: 'Suscribir', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cocina', tab_fleet: 'GPS En Vivo', tab_menu: 'Menú', tab_finance: 'Caja', menu_orders: 'Cocina y Pedidos (Kanban)', menu_orders_sub: 'Envío OSRM, cocina y ticket QR', menu_fleet: 'Repartidores y GPS', menu_fleet_sub: 'Mapa en vivo y app repartidor', menu_menu: 'Menú, Faltas y Envío', menu_menu_sub: 'Platos, agotados y tarifa KM', menu_finance: 'Finanzas y Caja', menu_finance_sub: 'Ventas, gastos y gráficos', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código o QR seguro', menu_ai: 'Personalidad y Voz', menu_ai_sub: 'Reglas, voz e idioma', menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba un pedido con la IA', menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual' }
+      'pt-BR': { brand_sub: 'Pedidos IA & Frota GPS', auth_title: 'Acesse sua Loja', auth_sub: 'Pedidos IA, Cozinha, Motoboys com GPS e Caixa', or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta', lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel', comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha seu segmento de Delivery e nós já montamos o cardápio inicial e a IA de pedidos.', comp_company: 'Nome da Loja / Restaurante:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:', comp_niche: 'Segmento do Delivery:', comp_btn: 'Começar 3 Dias Grátis Agora →', btn_subscribe: 'Assinar', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cozinha', tab_fleet: 'Motoboys GPS', tab_menu: 'Cardápio', tab_finance: 'Caixa', menu_orders: 'Cozinha & Pedidos (Kanban)', menu_orders_sub: 'Frete OSRM, preparo e comanda QR', menu_fleet: 'Motoboys & GPS ao Vivo', menu_fleet_sub: 'Mapa em tempo real e app entregador', menu_menu: 'Cardápio, Faltas & Frete', menu_menu_sub: 'Pratos, bebidas, esgotados e taxa KM', menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Vendas, despesas e repasse motoboy', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código ou QR Code seguro', menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma', menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Faça um pedido teste na IA', menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal' },
+      'en-US': { brand_sub: 'AI Orders & Live GPS', auth_title: 'Store Sign In', auth_sub: 'AI Orders, Kitchen Kanban, Driver GPS & Cashflow', or_email: 'or use email', btn_login: 'Sign In', btn_register: 'Sign Up', lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Panel', comp_title: 'Start 3-Day Free Trial!', comp_sub: 'Select your delivery niche and we set up your AI and menu.', comp_company: 'Store / Restaurant Name:', comp_whatsapp: 'WhatsApp / Phone:', comp_niche: 'Delivery Niche:', comp_btn: 'Start Free Trial →', btn_subscribe: 'Upgrade', btn_install_short: 'Install App', btn_install_app: 'Install App', tab_orders: 'Kitchen', tab_fleet: 'Live GPS', tab_menu: 'Menu', tab_finance: 'Cashflow', menu_orders: 'Kitchen & Orders (Kanban)', menu_orders_sub: 'OSRM freight, prep & QR ticket', menu_fleet: 'Drivers & Live GPS', menu_fleet_sub: 'Real-time map & driver app', menu_menu: 'Menu, Stock & Freight', menu_menu_sub: 'Items, out-of-stock & KM fee', menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Sales, expenses & charts', menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Pairing code or QR Code', menu_ai: 'AI Persona & Voice', menu_ai_sub: 'Rules, voice & language', menu_sim: 'Live Simulator', menu_sim_sub: 'Test AI order flow', menu_sub: 'Billing & Plan', menu_sub_sub: 'Renew monthly plan' },
+      'es-ES': { brand_sub: 'Pedidos IA y Flota GPS', auth_title: 'Accede a tu Tienda', auth_sub: 'Pedidos IA, Cocina, Repartidores GPS y Caja', or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta', lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel', comp_title: '¡Activa 3 Días Gratis!', comp_sub: 'Elige tu rubro de Delivery y configuramos el menú e IA.', comp_company: 'Nombre del Restaurante / Tienda:', comp_whatsapp: 'WhatsApp / Teléfono:', comp_niche: 'Rubro de Delivery:', comp_btn: 'Empezar Gratis →', btn_subscribe: 'Suscribir', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cocina', tab_fleet: 'GPS En Vivo', tab_menu: 'Menú', tab_finance: 'Caja', menu_orders: 'Cocina y Pedidos (Kanban)', menu_orders_sub: 'Envío OSRM, cocina y ticket QR', menu_fleet: 'Repartidores y GPS', menu_fleet_sub: 'Mapa en vivo y app repartidor', menu_menu: 'Menú, Faltas y Envío', menu_menu_sub: 'Platos, agotados y tarifa KM', menu_finance: 'Finanzas y Caja', menu_finance_sub: 'Ventas, gastos y gráficos', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código o QR seguro', menu_ai: 'Personalidad y Voz', menu_ai_sub: 'Reglas, voz e idioma', menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba un pedido con la IA', menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual' }
     };
 
     function mudarIdiomaUi(novo) {
-      langUi = novo || 'pt-BR';
-      localStorage.setItem('testazap_lang', langUi);
+      langUi = novo || 'pt-BR'; localStorage.setItem('testazap_lang', langUi);
       if (document.getElementById('select-lang-auth')) document.getElementById('select-lang-auth').value = langUi;
       if (document.getElementById('select-lang-painel')) document.getElementById('select-lang-painel').value = langUi;
       const d = I18N[langUi] || I18N['pt-BR'];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (d[k]) el.innerText = d[k];
-      });
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k]; });
     }
 
     if (localStorage.getItem('theme') === 'dark') {
       document.documentElement.classList.add('dark');
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#161b22');
     }
 
     function toggleTheme() {
       const html = document.documentElement;
       if (html.classList.contains('dark')) {
-        html.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f0f2f5');
+        html.classList.remove('dark'); localStorage.setItem('theme', 'light');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#EA1D2C');
       } else {
-        html.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111b21');
+        html.classList.add('dark'); localStorage.setItem('theme', 'dark');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#161b22');
       }
       if (!document.getElementById('aba-financeiro').classList.contains('hidden')) renderizarFinanceiro();
     }
@@ -1605,15 +1460,12 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function formatarMoeda(v) {
-      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
+    function formatarMoeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
     function mostrarToast(msg) {
       const el = document.getElementById('toast-aviso');
       if (!el) return;
-      el.innerText = msg;
-      el.classList.remove('hidden');
+      el.innerText = msg; el.classList.remove('hidden');
       setTimeout(() => el.classList.add('hidden'), 4500);
     }
 
@@ -1621,19 +1473,11 @@
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          user_id: usuarioLogado?.id || 0,
-          session_token: usuarioLogado?.session_token || "",
-          ...extra
-        })
+        body: JSON.stringify({ action, user_id: usuarioLogado?.id || 0, session_token: usuarioLogado?.session_token || "", ...extra })
       });
       const data = await res.json();
       if (data.code === 401) {
-        alert("Sessão expirada. Faça login novamente.");
-        localStorage.removeItem('testazap_user');
-        location.reload();
-        throw new Error("401");
+        alert("Sessão expirada. Faça login novamente."); localStorage.removeItem('testazap_user'); location.reload(); throw new Error("401");
       }
       return data;
     }
@@ -1641,13 +1485,9 @@
     const chamarApiSaas = (a, e = {}) => chamarApi(N8N_WEBHOOK_SAAS, a, e);
     const chamarApiLogistica = (a, e = {}) => chamarApi(N8N_WEBHOOK_LOGISTICA, a, e);
 
-    // =========================================================
-    // AUTH & SESSÃO
-    // =========================================================
     function parseJwt(token) {
       const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return JSON.parse(new TextDecoder('utf-8').decode(bytes));
     }
@@ -1657,9 +1497,7 @@
         const isDark = document.documentElement.classList.contains('dark');
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCallback });
         google.accounts.id.renderButton(document.getElementById("google-btn-container"), { theme: isDark ? "filled_black" : "outline", size: "large", width: 320, text: "continue_with", locale: langUi });
-      } else {
-        setTimeout(inicializarBotaoGoogle, 300);
-      }
+      } else setTimeout(inicializarBotaoGoogle, 300);
     }
 
     async function handleGoogleCallback(response) {
@@ -1682,30 +1520,22 @@
       if (modo === 'login') {
         bL.className = "flex-1 py-2 rounded-lg bg-wa-green text-white transition";
         bC.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
-        cN.classList.add('hidden'); document.getElementById('auth-nome').required = false;
-        bS.innerText = "Entrar no Painel";
+        cN.classList.add('hidden'); document.getElementById('auth-nome').required = false; bS.innerText = "Entrar no Painel";
       } else {
         bC.className = "flex-1 py-2 rounded-lg bg-wa-green text-white transition";
         bL.className = "flex-1 py-2 rounded-lg text-neutral-500 transition";
-        cN.classList.remove('hidden'); document.getElementById('auth-nome').required = true;
-        bS.innerText = "Criar Conta (3 Dias Grátis)";
+        cN.classList.remove('hidden'); document.getElementById('auth-nome').required = true; bS.innerText = "Criar Conta (3 Dias Grátis)";
       }
     }
 
     async function enviarAuthEmail(e) {
       e.preventDefault();
-      const btn = document.getElementById('btn-submit-auth');
-      const orig = btn.innerText; btn.disabled = true; btn.innerText = "...";
+      const btn = document.getElementById('btn-submit-auth'), orig = btn.innerText;
+      btn.disabled = true; btn.innerText = "...";
       try {
         const res = await fetch(N8N_WEBHOOK_SAAS, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: modoAuthAtual === 'login' ? 'auth_email_login' : 'auth_email_register',
-            email: document.getElementById('auth-email').value.trim(),
-            senha: document.getElementById('auth-senha').value.trim(),
-            nome: document.getElementById('auth-nome').value.trim(),
-            idioma: langUi
-          })
+          body: JSON.stringify({ action: modoAuthAtual === 'login' ? 'auth_email_login' : 'auth_email_register', email: document.getElementById('auth-email').value.trim(), senha: document.getElementById('auth-senha').value.trim(), nome: document.getElementById('auth-nome').value.trim(), idioma: langUi })
         });
         const data = await res.json();
         if (data.status === "success" && data.user) processarEntradaUsuario(data.user);
@@ -1716,23 +1546,17 @@
 
     function processarEntradaUsuario(user) {
       if (!user || !user.session_token) { localStorage.removeItem('testazap_user'); return; }
-      usuarioLogado = user;
-      localStorage.setItem('testazap_user', JSON.stringify(user));
+      usuarioLogado = user; localStorage.setItem('testazap_user', JSON.stringify(user));
       document.getElementById('tela-auth').classList.add('hidden');
-
       if (!user.cadastro_completo) {
         document.getElementById('tela-complemento').classList.remove('hidden');
         document.getElementById('tela-painel').classList.add('hidden');
       } else {
         document.getElementById('tela-complemento').classList.add('hidden');
         document.getElementById('tela-painel').classList.remove('hidden');
-        aplicarEstadoSidebar();
-        preencherPainelComDados(user);
-        iniciarPollingSeguro();
+        aplicarEstadoSidebar(); preencherPainelComDados(user); iniciarPollingSeguro();
       }
-      atualizarBotoesInstalarPWA();
-      atualizarStatusBotaoNotificacao();
-      lucide.createIcons();
+      atualizarBotoesInstalarPWA(); atualizarStatusBotaoNotificacao(); lucide.createIcons();
     }
 
     function atualizarPreviewSlug() {
@@ -1745,8 +1569,7 @@
       e.preventDefault();
       const btn = document.getElementById('btn-salvar-comp');
       btn.disabled = true; btn.innerText = "...";
-      const nicho = document.getElementById('comp-nicho').value;
-      const preset = getPresetNicho(nicho);
+      const nicho = document.getElementById('comp-nicho').value, preset = getPresetNicho(nicho);
       try {
         const data = await chamarApiSaas("completar_cadastro", {
           nome_empresa: document.getElementById('comp-empresa').value.trim(),
@@ -1781,23 +1604,21 @@
 
       carregarCatalogoDoBanco(user.tabela_precos);
       renderizarCatalogo();
-
       document.getElementById('fin-form-data').value = getHojeIsoLocal();
       verificarStatusPlano(user);
-
-      if (!planoExpirado) {
-        mudarAba('pedidos');
-        verificarStatusInicial(user.instance_name);
-      }
+      if (!planoExpirado) { mudarAba('pedidos'); verificarStatusInicial(user.instance_name); }
     }
 
-    function atualizarLogoNaTela(logoUrl, initials = 'TZ') {
+    function atualizarLogoNaTela(logoUrl, initials = 'TD') {
       const tem = logoUrl && logoUrl.trim() !== '';
-      const src = tem ? logoUrl : './icon-192.png';
-      ['sidebar-logo-img', 'agente-logo-preview', 'perfil-logo-preview'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = src;
-      });
+      const sideImg = document.getElementById('sidebar-logo-img');
+      const sideFb = document.getElementById('sidebar-logo-fb');
+      if (tem) {
+        if (sideImg) { sideImg.src = logoUrl; sideImg.classList.remove('hidden'); }
+        if (sideFb) sideFb.classList.add('hidden');
+        if (document.getElementById('agente-logo-preview')) document.getElementById('agente-logo-preview').src = logoUrl;
+        if (document.getElementById('perfil-logo-preview')) document.getElementById('perfil-logo-preview').src = logoUrl;
+      }
       ['conta-btn-avatar', 'conta-popup-avatar'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = tem ? `<img src="${logoUrl}" class="h-full w-full object-cover">` : initials;
@@ -1819,10 +1640,8 @@
           try {
             const res = await chamarApiSaas("salvar_logo", { logo_url: dataUrl });
             if (res.status === "success" && res.user) {
-              usuarioLogado = res.user;
-              localStorage.setItem('testazap_user', JSON.stringify(res.user));
-              atualizarTextosContaUI(res.user);
-              mostrarToast("✅ Logotipo salvo!");
+              usuarioLogado = res.user; localStorage.setItem('testazap_user', JSON.stringify(res.user));
+              atualizarTextosContaUI(res.user); mostrarToast("✅ Logotipo salvo!");
             }
           } finally { event.target.value = ""; }
         };
@@ -1832,15 +1651,10 @@
     }
 
     function verificarStatusPlano(user) {
-      const banner = document.getElementById('banner-plano-sidebar');
-      const txtVal = document.getElementById('texto-validade-plano');
-      const infoVenc = document.getElementById('assinatura-vencimento-info');
-      const alertaVenc = document.getElementById('alerta-vencido');
+      const banner = document.getElementById('banner-plano-sidebar'), txtVal = document.getElementById('texto-validade-plano');
+      const infoVenc = document.getElementById('assinatura-vencimento-info'), alertaVenc = document.getElementById('alerta-vencido');
       const paywall = document.getElementById('modal-bloqueio-total');
-
-      const mesesPagos = parseInt(user.meses_pagos || 0, 10);
-      const ehPromo = mesesPagos < 3;
-      const valorStr = ehPromo ? '39,90' : '89,90';
+      const mesesPagos = parseInt(user.meses_pagos || 0, 10), ehPromo = mesesPagos < 3, valorStr = ehPromo ? '39,90' : '89,90';
 
       document.getElementById('badge-preco-menu').innerText = `R$ ${valorStr}`;
       document.getElementById('assinatura-badge-plano').innerText = ehPromo ? `Oferta Boas-Vindas (${mesesPagos + 1}º de 3 meses)` : 'Plano Mensal Profissional';
@@ -1850,29 +1664,19 @@
       document.getElementById('paywall-valor').innerText = `R$ ${valorStr}`;
 
       if (!user.data_expiracao) {
-        txtVal.innerText = "Teste Grátis (3 dias)";
-        infoVenc.innerText = "Conta em período de avaliação";
-        planoExpirado = false;
-        paywall?.classList.add('hidden');
-        return;
+        txtVal.innerText = "Teste Grátis (3 dias)"; infoVenc.innerText = "Conta em avaliação"; planoExpirado = false;
+        paywall?.classList.add('hidden'); return;
       }
 
-      const expira = new Date(user.data_expiracao);
-      const diffMs = expira.getTime() - Date.now();
-      const dias = Math.ceil(diffMs / 86400000);
+      const expira = new Date(user.data_expiracao), diffMs = expira.getTime() - Date.now(), dias = Math.ceil(diffMs / 86400000);
       infoVenc.innerText = `Vencimento: ${expira.toLocaleDateString('pt-BR')} às ${expira.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
 
       if (diffMs <= 0) {
-        planoExpirado = true;
-        txtVal.innerText = "Plano Expirado • Bloqueado";
+        planoExpirado = true; txtVal.innerText = "Plano Expirado • Bloqueado";
         banner.className = "sidebar-only-expanded px-4 py-2 bg-red-500/20 border-b border-red-500/40 flex items-center justify-between cursor-pointer text-red-500 font-bold";
-        alertaVenc.classList.remove('hidden');
-        paywall?.classList.remove('hidden');
-        mudarAba('assinatura');
+        alertaVenc.classList.remove('hidden'); paywall?.classList.remove('hidden'); mudarAba('assinatura');
       } else {
-        planoExpirado = false;
-        alertaVenc.classList.add('hidden');
-        paywall?.classList.add('hidden');
+        planoExpirado = false; alertaVenc.classList.add('hidden'); paywall?.classList.add('hidden');
         txtVal.innerText = `${user.plano_status === 'ativo' ? 'Plano Ativo' : 'Teste Grátis'} • ${dias} dia(s)`;
       }
     }
@@ -1880,27 +1684,19 @@
     function fazerLogout() {
       if (!confirm("Sair da sua conta?")) return;
       clearInterval(intervalChecagem); clearInterval(intervalPolling); clearInterval(intervalFrota);
-      localStorage.removeItem('testazap_user');
-      location.reload();
+      localStorage.removeItem('testazap_user'); location.reload();
     }
 
     function voltarMenuMobile() {
-      document.getElementById('painel-sidebar').classList.remove('hidden');
-      document.getElementById('painel-sidebar').classList.add('flex');
-      document.getElementById('painel-main').classList.add('hidden');
-      document.getElementById('painel-main').classList.remove('flex');
+      document.getElementById('painel-sidebar').classList.remove('hidden'); document.getElementById('painel-sidebar').classList.add('flex');
+      document.getElementById('painel-main').classList.add('hidden'); document.getElementById('painel-main').classList.remove('flex');
     }
 
     function mudarAba(aba) {
-      if (planoExpirado && aba !== 'assinatura') {
-        alert("⚠️ Acesso expirado! Renove via PIX para liberar.");
-        aba = 'assinatura';
-      }
+      if (planoExpirado && aba !== 'assinatura') { alert("⚠️ Acesso expirado! Renove via PIX para liberar."); aba = 'assinatura'; }
       if (window.innerWidth < 768) {
-        document.getElementById('painel-sidebar').classList.add('hidden');
-        document.getElementById('painel-sidebar').classList.remove('flex');
-        document.getElementById('painel-main').classList.remove('hidden');
-        document.getElementById('painel-main').classList.add('flex');
+        document.getElementById('painel-sidebar').classList.add('hidden'); document.getElementById('painel-sidebar').classList.remove('flex');
+        document.getElementById('painel-main').classList.remove('hidden'); document.getElementById('painel-main').classList.add('flex');
       }
       ['pedidos', 'frota', 'servicos', 'financeiro', 'conexao', 'agente', 'simulador', 'assinatura'].forEach(a => {
         document.getElementById(`aba-${a}`)?.classList.add('hidden');
@@ -1908,6 +1704,17 @@
       });
       document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
       document.getElementById(`menu-item-${aba}`)?.classList.add('active-menu');
+
+      // FULLSCREEN TOTAL NA ABA FROTA (IGUAL FOTO 2)
+      const wrapper = document.getElementById('main-content-wrapper');
+      const inner = document.getElementById('main-inner-wrapper');
+      if (aba === 'frota') {
+        wrapper.className = "flex-1 overflow-hidden p-0 flex flex-col relative";
+        inner.className = "w-full h-full flex flex-col";
+      } else {
+        wrapper.className = "flex-1 overflow-y-auto p-4 md:p-6 relative";
+        inner.className = "w-full";
+      }
 
       ['pedidos', 'frota', 'servicos', 'financeiro'].forEach(p => {
         const pill = document.getElementById(`pill-${p}`);
@@ -1926,7 +1733,7 @@
         conexao: ["Conectar WhatsApp da Loja", "Pareamento por Código (mesmo celular) ou QR Code", "qr-code"],
         agente: ["Personalidade da IA Delivery", "Configure o tom de voz, modelo de cardápio e regras", "bot"],
         simulador: ["Simulador ao Vivo (IA Real)", "Simule pedidos pelo WhatsApp antes dos clientes", "message-square-dashed"],
-        assinatura: ["Assinatura Mensal TestaZap", "Pagamento automático via PIX (PushinPay)", "credit-card"]
+        assinatura: ["Assinatura Mensal TestaDelivery", "Pagamento automático via PIX (PushinPay)", "credit-card"]
       };
       if (metas[aba]) {
         document.getElementById('header-title').innerText = metas[aba][0];
@@ -1937,9 +1744,7 @@
       clearInterval(intervalFrota);
       if (aba === 'pedidos') carregarPedidosKanban();
       if (aba === 'frota') {
-        inicializarMapaFrota();
-        carregarEntregadores();
-        carregarFrotaAoVivo(true);
+        inicializarMapaFrota(); carregarEntregadores(); carregarFrotaAoVivo(true);
         intervalFrota = setInterval(() => carregarFrotaAoVivo(false), 6000);
       }
       if (aba === 'financeiro') carregarFinanceiro();
@@ -1948,15 +1753,9 @@
 
     function iniciarPollingSeguro() {
       clearInterval(intervalPolling);
-      intervalPolling = setInterval(() => {
-        if (!usuarioLogado || planoExpirado) return;
-        carregarPedidosKanban();
-      }, 7000);
+      intervalPolling = setInterval(() => { if (!usuarioLogado || planoExpirado) return; carregarPedidosKanban(); }, 7000);
     }
 
-    // =========================================================
-    // KANBAN COZINHA, FRETE OSRM & IMPRESSÃO TÉRMICA COM QR CODE
-    // =========================================================
     async function carregarPedidosKanban() {
       try {
         const res = await chamarApiSaas("get_active_orders");
@@ -1970,10 +1769,7 @@
             }
           });
           if (!initialOrdersLoaded) initialOrdersLoaded = true;
-          if (novoPedido) {
-            playIncomingOrderAlarm(novoPedido);
-            dispararNotificacaoPedido(novoPedido);
-          }
+          if (novoPedido) { playIncomingOrderAlarm(novoPedido); dispararNotificacaoPedido(novoPedido); }
           pedidosCache = orders;
           document.getElementById('badge-pedidos-count').innerText = orders.filter(p => p.status !== 'concluido').length;
           renderizarKanbanPedidos();
@@ -1995,8 +1791,7 @@
       pedidosCache.forEach(p => {
         const st = cols[p.status] ? p.status : 'aguardando_precificacao';
         counts[st]++;
-        const total = parseFloat(p.total || 0);
-        const qrCodeStr = p.codigo_bipagem || `TZ-${p.id}`;
+        const total = parseFloat(p.total || 0), qrCodeStr = p.codigo_bipagem || `TZ-${p.id}`;
         const waNum = String(p.whatsapp || '').replace(/\D/g, '');
         const waLink = waNum.length >= 10 ? `https://wa.me/${waNum.length <= 11 ? '55' + waNum : waNum}` : '';
 
@@ -2004,40 +1799,34 @@
         if (st === 'aguardando_precificacao') {
           acoesHtml = `<button onclick="abrirModalPrecificar(${p.id})" class="w-full bg-wa-green hover:bg-wa-greenDark text-white text-xs font-bold py-2 rounded-xl transition shadow flex items-center justify-center gap-1"><i data-lucide='calculator' class='w-3.5 h-3.5'></i> Precificar / Frete</button>`;
         } else if (st === 'aguardando_pagamento') {
-          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='qr-code' class='w-3.5 h-3.5 inline mr-1'></i>QR</button><button onclick="mudarStatusPedido(${p.id}, 'em_separacao')" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">➔ Cozinha</button></div>`;
+          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='qr-code' class='w-3.5 h-3.5 inline mr-1'></i>QR</button><button onclick="mudarStatusPedido(${p.id}, 'em_separacao')" class="bg-orange-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">➔ Cozinha</button></div>`;
         } else if (st === 'em_separacao') {
-          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Comanda QR</button><button onclick="mudarStatusPedido(${p.id}, 'saiu_entrega')" class="bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">➔ Despachar</button></div>`;
+          acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Comanda QR</button><button onclick="mudarStatusPedido(${p.id}, 'saiu_entrega')" class="bg-wa-green text-white px-3 py-1.5 rounded-lg text-xs font-bold">➔ Despachar</button></div>`;
         } else if (st === 'saiu_entrega') {
           acoesHtml = `<div class="flex gap-1.5"><button onclick="imprimirComandaTermica(${p.id})" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>QR</button><button onclick="mudarStatusPedido(${p.id}, 'concluido')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Entregue</button></div>`;
         } else {
           acoesHtml = `<button onclick="imprimirComandaTermica(${p.id})" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark py-1.5 rounded-lg text-[11px] font-bold"><i data-lucide='printer' class='w-3.5 h-3.5 inline mr-1'></i>Imprimir Recibo</button>`;
         }
 
-        const badgeRota = p.ordem_entrega ? `<span class="text-[10px] bg-cyan-500/15 text-cyan-500 px-1.5 py-0.5 rounded font-bold">Parada #${p.ordem_entrega}</span>` : '';
+        const badgeRota = p.ordem_entrega ? `<span class="text-[10px] bg-orange-500/15 text-orange-500 px-1.5 py-0.5 rounded font-bold">Parada #${p.ordem_entrega}</span>` : '';
         const pagInfo = p.forma_pagamento ? `<span class="text-[10px] font-semibold text-neutral-400">${escapeHtml(p.forma_pagamento)}${Number(p.troco_para) > 0 ? ` (Troco p/ ${formatarMoeda(p.troco_para)})` : ''}</span>` : '';
 
         const card = `
           <div id="order-card-${p.id}" draggable="true" ondragstart="handleDragStart(event, ${p.id})" ondragend="handleDragEnd(event)" class="bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark rounded-xl p-3 space-y-2 shadow-md cursor-grab active:cursor-grabbing hover:border-wa-green transition">
             <div class="flex justify-between items-start border-b border-wa-borderLight dark:border-wa-borderDark pb-1.5">
               <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] text-wa-green font-mono font-bold">${escapeHtml(qrCodeStr)}</span>
-                  ${badgeRota}
-                </div>
+                <div class="flex items-center gap-1.5"><span class="text-[10px] text-wa-green font-mono font-bold">${escapeHtml(qrCodeStr)}</span>${badgeRota}</div>
                 <h5 class="font-bold text-xs text-neutral-900 dark:text-white truncate max-w-[170px] mt-0.5">${escapeHtml(p.nome_cliente)}</h5>
               </div>
               <div class="flex items-center gap-1">
-                ${waLink ? `<a href="${waLink}" target="_blank" onclick="event.stopPropagation()" class="p-1 text-green-500 hover:bg-green-500/10 rounded" title="Conversar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></a>` : ''}
+                ${waLink ? `<a href="${waLink}" target="_blank" onclick="event.stopPropagation()" class="p-1 text-emerald-500 hover:bg-emerald-500/10 rounded" title="Conversar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></a>` : ''}
                 <button onclick="deletarPedido(${p.id})" class="text-neutral-400 hover:text-red-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <div class="text-[11px] space-y-1 text-neutral-500">
               <p class="truncate">📍 ${escapeHtml(p.endereco_entrega || 'Balcão')}</p>
               <div class="bg-white dark:bg-wa-panelDark p-2 rounded-lg font-mono text-[10px] text-amber-600 dark:text-amber-400 max-h-24 overflow-y-auto whitespace-pre-wrap">${escapeHtml(p.itens || '')}</div>
-              <div class="flex justify-between items-center pt-1">
-                ${pagInfo || '<span>Total:</span>'}
-                <span class="text-emerald-500 font-bold font-mono text-xs">${formatarMoeda(total)}</span>
-              </div>
+              <div class="flex justify-between items-center pt-1">${pagInfo || '<span>Total:</span>'}<span class="text-emerald-500 font-bold font-mono text-xs">${formatarMoeda(total)}</span></div>
             </div>
             <div class="pt-1">${acoesHtml}</div>
           </div>
@@ -2071,8 +1860,7 @@
     async function mudarStatusPedido(orderId, novoStatus) {
       const p = pedidosCache.find(i => i.id == orderId);
       if (!p || p.status === novoStatus) return;
-      p.status = novoStatus;
-      renderizarKanbanPedidos();
+      p.status = novoStatus; renderizarKanbanPedidos();
       try {
         await chamarApiSaas("update_order_status", { id: orderId, status: novoStatus });
         if (novoStatus === 'concluido') mostrarToast(`✅ Pedido #${orderId} concluído e lançado no Caixa!`);
@@ -2080,8 +1868,7 @@
     }
 
     function abrirModalPrecificar(id) {
-      const p = pedidosCache.find(i => i.id == id);
-      if (!p) return;
+      const p = pedidosCache.find(i => i.id == id); if (!p) return;
       document.getElementById('precificar-order-id').value = p.id;
       document.getElementById('precificar-cliente-nome').value = p.nome_cliente || 'Cliente';
       document.getElementById('precificar-endereco-val').value = p.endereco_entrega || '';
@@ -2093,7 +1880,6 @@
       atualizarTotalPrecificar();
       document.getElementById('modal-precificar-pedido').classList.remove('hidden');
     }
-
     function fecharModalPrecificar() { document.getElementById('modal-precificar-pedido').classList.add('hidden'); }
     function atualizarTotalPrecificar() {
       const sub = parseFloat(document.getElementById('precificar-subtotal').value || 0);
@@ -2102,18 +1888,11 @@
     }
 
     async function calcularFreteNoModal(modo) {
-      const destino = modo === 'precificar'
-        ? document.getElementById('precificar-endereco-val').value.trim()
-        : document.getElementById('pman-endereco').value.trim();
-
+      const destino = modo === 'precificar' ? document.getElementById('precificar-endereco-val').value.trim() : document.getElementById('pman-endereco').value.trim();
       if (!destino || destino.toLowerCase().includes('balc')) return alert("Informe um endereço de entrega válido.");
-      if (!usuarioLogado?.endereco_loja && !usuarioLogado?.lat_loja) {
-        return alert("Configure primeiro o Endereço da sua Loja na aba 'Cardápio' ou no Perfil para o OSRM calcular a distância!");
-      }
-
-      const btn = document.getElementById(modo === 'precificar' ? 'btn-calc-frete-prec' : 'btn-calc-frete-man');
-      const orig = btn.innerText; btn.disabled = true; btn.innerText = "⏳";
-
+      if (!usuarioLogado?.endereco_loja && !usuarioLogado?.lat_loja) return alert("Configure primeiro o Endereço da sua Loja na aba 'Cardápio' ou no Perfil.");
+      const btn = document.getElementById(modo === 'precificar' ? 'btn-calc-frete-prec' : 'btn-calc-frete-man'), orig = btn.innerText;
+      btn.disabled = true; btn.innerText = "⏳";
       try {
         const res = await chamarApiLogistica("calcular_frete_osrm", { destino });
         if (res.status === "success") {
@@ -2121,17 +1900,14 @@
             document.getElementById('precificar-frete').value = Number(res.valor_frete).toFixed(2);
             const info = document.getElementById('precificar-osrm-info');
             info.innerText = `🛵 Rota OSRM: ${res.distancia_km} km • ~${res.duracao_min} min • Frete ${formatarMoeda(res.valor_frete)}`;
-            info.classList.remove('hidden');
-            atualizarTotalPrecificar();
+            info.classList.remove('hidden'); atualizarTotalPrecificar();
           } else {
             document.getElementById('pman-frete').value = Number(res.valor_frete).toFixed(2);
             document.getElementById('pman-lat').value = res.destino_coords?.lat || '';
             document.getElementById('pman-lng').value = res.destino_coords?.lng || '';
             mostrarToast(`🛵 Distância: ${res.distancia_km} km • Frete ${formatarMoeda(res.valor_frete)}`);
           }
-        } else {
-          alert(res.message || "Endereço não encontrado no mapa.");
-        }
+        } else alert(res.message || "Endereço não encontrado.");
       } catch (e) { alert("Erro ao calcular rota no OSRM."); }
       finally { btn.disabled = false; btn.innerText = orig; }
     }
@@ -2142,57 +1918,39 @@
       const frete = parseFloat(document.getElementById('precificar-frete').value || 0);
       if (sub <= 0) return alert("Informe o subtotal.");
       await chamarApiSaas("save_order_pricing", { id, subtotal: sub, frete, total: sub + frete });
-      fecharModalPrecificar();
-      mostrarToast("✅ Preço salvo! Pedido movido para Aguardando PIX.");
-      carregarPedidosKanban();
+      fecharModalPrecificar(); mostrarToast("✅ Preço salvo! Pedido movido para Aguardando PIX."); carregarPedidosKanban();
     }
 
     function abrirModalPedidoManual() {
       ['pman-nome','pman-whats','pman-endereco','pman-itens','pman-subtotal','pman-lat','pman-lng'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('pman-frete').value = '0.00';
-      document.getElementById('pman-troco').value = '0';
+      document.getElementById('pman-frete').value = '0.00'; document.getElementById('pman-troco').value = '0';
       document.getElementById('modal-pedido-manual').classList.remove('hidden');
     }
 
     async function salvarPedidoManual(e) {
       e.preventDefault();
-      const sub = parseFloat(document.getElementById('pman-subtotal').value || 0);
-      const frete = parseFloat(document.getElementById('pman-frete').value || 0);
+      const sub = parseFloat(document.getElementById('pman-subtotal').value || 0), frete = parseFloat(document.getElementById('pman-frete').value || 0);
       await chamarApiSaas("add_order", {
-        nome_cliente: document.getElementById('pman-nome').value.trim(),
-        whatsapp: document.getElementById('pman-whats').value.trim(),
-        endereco_entrega: document.getElementById('pman-endereco').value.trim() || 'Balcão',
-        itens: document.getElementById('pman-itens').value.trim(),
-        subtotal: sub, frete, total: sub + frete,
-        forma_pagamento: document.getElementById('pman-pag').value,
+        nome_cliente: document.getElementById('pman-nome').value.trim(), whatsapp: document.getElementById('pman-whats').value.trim(),
+        endereco_entrega: document.getElementById('pman-endereco').value.trim() || 'Balcão', itens: document.getElementById('pman-itens').value.trim(),
+        subtotal: sub, frete, total: sub + frete, forma_pagamento: document.getElementById('pman-pag').value,
         troco_para: parseFloat(document.getElementById('pman-troco').value || 0),
-        latitude: document.getElementById('pman-lat').value || null,
-        longitude: document.getElementById('pman-lng').value || null,
-        status: 'em_separacao'
+        latitude: document.getElementById('pman-lat').value || null, longitude: document.getElementById('pman-lng').value || null, status: 'em_separacao'
       });
       document.getElementById('modal-pedido-manual').classList.add('hidden');
-      mostrarToast("✅ Pedido criado na Cozinha com QR Code!");
-      carregarPedidosKanban();
+      mostrarToast("✅ Pedido criado na Cozinha com QR Code!"); carregarPedidosKanban();
     }
 
     async function deletarPedido(id) {
       if (!confirm("Excluir este pedido?")) return;
-      await chamarApiSaas("delete_order", { id });
-      carregarPedidosKanban();
+      await chamarApiSaas("delete_order", { id }); carregarPedidosKanban();
     }
 
     function imprimirComandaTermica(orderId) {
-      const p = pedidosCache.find(i => i.id == orderId);
-      if (!p) return;
-      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0);
-      const emp = usuarioLogado?.nome_empresa || 'DELIVERY';
-      const codeVal = p.codigo_bipagem || `TZ-${p.id}`;
-
+      const p = pedidosCache.find(i => i.id == orderId); if (!p) return;
+      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0), emp = usuarioLogado?.nome_empresa || 'DELIVERY', codeVal = p.codigo_bipagem || `TZ-${p.id}`;
       let qrDataUrl = '';
-      if (window.QRious) {
-        const qr = new QRious({ value: codeVal, size: 140, level: 'M' });
-        qrDataUrl = qr.toDataURL();
-      }
+      if (window.QRious) qrDataUrl = new QRious({ value: codeVal, size: 140, level: 'M' }).toDataURL();
 
       document.getElementById('print-receipt-section').innerHTML = `
         <div style="width: 270px; font-size: 12px; font-family: monospace; line-height: 1.35; color: #000; background: #fff;">
@@ -2207,12 +1965,10 @@
             Endereço: <strong>${escapeHtml(p.endereco_entrega || 'Balcão')}</strong>
           </div>
           <div style="border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            <strong>ITENS:</strong><br>
-            ${escapeHtml(p.itens || '').replace(/\n/g, '<br>')}
+            <strong>ITENS:</strong><br>${escapeHtml(p.itens || '').replace(/\n/g, '<br>')}
           </div>
           <div style="border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-            Subtotal: ${formatarMoeda(sub)}<br>
-            Entrega: ${formatarMoeda(frete)}<br>
+            Subtotal: ${formatarMoeda(sub)}<br>Entrega: ${formatarMoeda(frete)}<br>
             Pag: ${escapeHtml(p.forma_pagamento || 'PIX')}${Number(p.troco_para) > 0 ? ` (Troco p/ ${formatarMoeda(p.troco_para)})` : ''}<br>
             <strong style="font-size: 14px;">TOTAL: ${formatarMoeda(sub + frete)}</strong>
           </div>
@@ -2233,7 +1989,6 @@
       document.getElementById('alarm-ping-dot').classList.remove('hidden');
       try { orderAlarmAudio.currentTime = 0; orderAlarmAudio.play().catch(()=>{}); } catch (e) {}
     }
-
     function stopIncomingOrderAlarm() {
       try { orderAlarmAudio.pause(); orderAlarmAudio.currentTime = 0; } catch (e) {}
       document.getElementById('modal-novo-pedido-alert').classList.add('hidden');
@@ -2241,19 +1996,18 @@
     }
 
     // =========================================================
-    // FROTA, MOTOBOYS & RASTREAMENTO GPS AO VIVO
+    // FROTA FULLSCREEN & RASTREAMENTO GPS AO VIVO
     // =========================================================
     function inicializarMapaFrota() {
       const container = document.getElementById('mapa-frota-delivery');
       if (!container) return;
-      const lat0 = Number(usuarioLogado?.lat_loja) || -24.1815;
-      const lng0 = Number(usuarioLogado?.lng_loja) || -46.7880;
+      const lat0 = Number(usuarioLogado?.lat_loja) || -24.1815, lng0 = Number(usuarioLogado?.lng_loja) || -46.7880;
       if (!mapaFrota) {
-        mapaFrota = L.map('mapa-frota-delivery').setView([lat0, lng0], 13);
+        mapaFrota = L.map('mapa-frota-delivery', { zoomControl: true }).setView([lat0, lng0], 14);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapaFrota);
         camadaFrota = L.featureGroup().addTo(mapaFrota);
       }
-      setTimeout(() => mapaFrota.invalidateSize(), 200);
+      setTimeout(() => mapaFrota.invalidateSize(), 250);
     }
 
     async function carregarEntregadores() {
@@ -2280,11 +2034,11 @@
         const waNum = String(m.whatsapp || '').replace(/\D/g, '');
         const msgMoto = encodeURIComponent(`Fala ${m.nome}! Acesse seu App de Entregas da *${usuarioLogado?.nome_empresa || 'Loja'}*:\n\n📲 Link: ${URL_APP_ENTREGADOR}\n📱 Seu WhatsApp: ${m.whatsapp}\n🔑 Seu PIN: ${m.pin_acesso}`);
         return `
-          <div class="p-3 rounded-xl bg-wa-sidebarLight/70 dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-wa-sidebarLight/80 dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark space-y-2 text-xs">
             <div class="flex justify-between items-start">
               <div>
                 <div class="flex items-center gap-1.5">
-                  <span class="h-2 w-2 rounded-full ${emRota ? 'bg-emerald-500 animate-ping' : 'bg-blue-500'}"></span>
+                  <span class="h-2 w-2 rounded-full ${emRota ? 'bg-wa-green animate-ping' : 'bg-blue-500'}"></span>
                   <strong class="text-sm">${escapeHtml(m.nome)}</strong>
                 </div>
                 <p class="text-[11px] text-neutral-500 font-mono">📱 ${escapeHtml(m.whatsapp)} • PIN: <b>${escapeHtml(m.pin_acesso)}</b></p>
@@ -2301,27 +2055,19 @@
 
     async function salvarNovoMotoboy(e) {
       e.preventDefault();
-      await chamarApiLogistica("add_entregador", {
-        nome: document.getElementById('moto-nome').value.trim(),
-        whatsapp: document.getElementById('moto-whats').value.trim(),
-        pin_acesso: document.getElementById('moto-pin').value.trim(),
-        veiculo: document.getElementById('moto-veiculo').value
-      });
+      await chamarApiLogistica("add_entregador", { nome: document.getElementById('moto-nome').value.trim(), whatsapp: document.getElementById('moto-whats').value.trim(), pin_acesso: document.getElementById('moto-pin').value.trim(), veiculo: document.getElementById('moto-veiculo').value });
       document.getElementById('modal-novo-motoboy').classList.add('hidden');
       ['moto-nome','moto-whats','moto-pin'].forEach(id => document.getElementById(id).value = '');
-      mostrarToast("✅ Motoboy cadastrado!");
-      carregarEntregadores();
+      mostrarToast("✅ Motoboy cadastrado!"); carregarEntregadores();
     }
 
     async function excluirEntregador(id) {
       if (!confirm("Remover este entregador?")) return;
-      await chamarApiLogistica("delete_entregador", { entregador_id: id });
-      carregarEntregadores();
+      await chamarApiLogistica("delete_entregador", { entregador_id: id }); carregarEntregadores();
     }
 
     function copiarLinkEntregador() {
-      const inp = document.getElementById('link-app-entregador');
-      inp.select(); navigator.clipboard.writeText(inp.value);
+      const inp = document.getElementById('link-app-entregador'); inp.select(); navigator.clipboard.writeText(inp.value);
       mostrarToast("✅ Link do App do Motoboy copiado!");
     }
 
@@ -2330,70 +2076,49 @@
       try {
         const res = await chamarApiLogistica("merchant_live_fleet");
         if (res.status !== "success") return;
-
         camadaFrota.clearLayers();
         const bounds = [];
 
-        // 1. Pino da Loja
         if (usuarioLogado?.lat_loja && usuarioLogado?.lng_loja) {
-          const cLoja = [Number(usuarioLogado.lat_loja), Number(usuarioLogado.lng_loja)];
-          bounds.push(cLoja);
-          const iconeLoja = L.divIcon({ className: 'pin-loja', html: `<div style="background:#2563eb;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.5);font-size:16px;">🏪</div>`, iconSize: [32,32], iconAnchor: [16,16] });
+          const cLoja = [Number(usuarioLogado.lat_loja), Number(usuarioLogado.lng_loja)]; bounds.push(cLoja);
+          const iconeLoja = L.divIcon({ className: 'pin-loja', html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.5);font-size:16px;">🏪</div>`, iconSize: [34,34], iconAnchor: [17,17] });
           L.marker(cLoja, { icon: iconeLoja }).bindPopup(`<strong>🏪 ${escapeHtml(usuarioLogado.nome_empresa)}</strong>`).addTo(camadaFrota);
         }
 
-        // 2. Pinos dos Motoboys ao vivo
         (res.entregadores || []).forEach(m => {
           if (!m.ultima_lat || !m.ultima_lng) return;
-          const pos = [Number(m.ultima_lat), Number(m.ultima_lng)];
-          bounds.push(pos);
-          const iconeMoto = L.divIcon({
-            className: 'pin-moto',
-            html: `<div style="background:#00a884;color:#fff;padding:4px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.6);font-weight:900;font-size:11px;white-space:nowrap;">🛵 ${escapeHtml(m.nome.split(' ')[0])}</div>`,
-            iconAnchor: [30, 14]
-          });
+          const pos = [Number(m.ultima_lat), Number(m.ultima_lng)]; bounds.push(pos);
+          const iconeMoto = L.divIcon({ className: 'pin-moto', html: `<div style="background:#EA1D2C;color:#fff;padding:4px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.6);font-weight:900;font-size:11px;white-space:nowrap;">🛵 ${escapeHtml(m.nome.split(' ')[0])}</div>`, iconAnchor: [30, 14] });
           const pingStr = m.ultimo_ping ? new Date(m.ultimo_ping).toLocaleTimeString('pt-BR') : '--';
           L.marker(pos, { icon: iconeMoto }).bindPopup(`<strong>🛵 ${escapeHtml(m.nome)}</strong><br>Velocidade: ${m.ultima_velocidade || 0} km/h<br>Último GPS: ${pingStr}`).addTo(camadaFrota);
         });
 
-        // 3. Pinos dos Pedidos em rota
         (res.pedidos_em_rota || []).forEach(p => {
           if (!p.latitude || !p.longitude) return;
-          const pos = [Number(p.latitude), Number(p.longitude)];
-          bounds.push(pos);
-          const iconePed = L.divIcon({
-            className: 'pin-ped',
-            html: `<div style="background:#f59e0b;color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(0,0,0,0.5);">#${p.ordem_entrega || p.id}</div>`,
-            iconSize: [26,26], iconAnchor: [13,13]
-          });
+          const pos = [Number(p.latitude), Number(p.longitude)]; bounds.push(pos);
+          const iconePed = L.divIcon({ className: 'pin-ped', html: `<div style="background:#f59e0b;color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(0,0,0,0.5);">#${p.ordem_entrega || p.id}</div>`, iconSize: [26,26], iconAnchor: [13,13] });
           L.marker(pos, { icon: iconePed }).bindPopup(`<strong>Pedido #${p.id} (Parada ${p.ordem_entrega || '-'})</strong><br>${escapeHtml(p.nome_cliente)}<br>${escapeHtml(p.endereco_entrega)}`).addTo(camadaFrota);
         });
 
-        if (ajustarZoom && bounds.length > 0) {
-          mapaFrota.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
-        }
+        if (ajustarZoom && bounds.length > 0) mapaFrota.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
       } catch (e) {}
     }
 
     // =========================================================
-    // CARDÁPIO, FINANCEIRO, WHATSAPP CÓDIGO/QR, SIMULADOR & PIX
+    // CARDÁPIO, FINANCEIRO, WHATSAPP, SIMULADOR & PIX
     // =========================================================
     function aplicarModeloNicho(confirmar = false) {
       const n = document.getElementById('ai-nicho').value;
       if (confirmar && !confirm(`Carregar cardápio modelo de "${n}"?`)) return;
       const p = getPresetNicho(n);
-      document.getElementById('ai-nome').value = p.ai_nome;
-      document.getElementById('ai-prompt').value = p.regras;
-      catalogoCache = JSON.parse(JSON.stringify(p.itens));
-      renderizarCatalogo();
+      document.getElementById('ai-nome').value = p.ai_nome; document.getElementById('ai-prompt').value = p.regras;
+      catalogoCache = JSON.parse(JSON.stringify(p.itens)); renderizarCatalogo();
       mostrarToast("✨ Cardápio modelo aplicado! Salve para atualizar a IA.");
     }
 
     function carregarItensModelo() {
       const p = getPresetNicho(document.getElementById('ai-nicho').value || usuarioLogado?.nicho || '');
-      catalogoCache = JSON.parse(JSON.stringify(p.itens));
-      renderizarCatalogo();
-      salvarTudoNoBanco('btn-salvar-precos', true);
+      catalogoCache = JSON.parse(JSON.stringify(p.itens)); renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
     }
 
     function carregarCatalogoDoBanco(raw) {
@@ -2418,7 +2143,7 @@
                 <h4 class="font-bold text-sm mt-1 ${ativo ? '' : 'line-through text-red-500'}">${escapeHtml(item.nome)}</h4>
                 ${item.desc ? `<p class="text-[11px] text-neutral-500">${escapeHtml(item.desc)}</p>` : ''}
               </div>
-              <span class="font-bold text-sm text-wa-green font-mono">${formatarMoeda(item.preco)}</span>
+              <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400 font-mono">${formatarMoeda(item.preco)}</span>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-wa-borderLight dark:border-wa-borderDark text-xs">
               <button onclick="alternarDisponivelItem(${item.id})" class="px-2.5 py-0.5 rounded text-[11px] font-bold ${ativo ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-500'}">${ativo ? '● Disponível' : '✕ Esgotado'}</button>
@@ -2440,15 +2165,12 @@
       const sel = document.getElementById('cat-item-cat'), inp = document.getElementById('cat-item-cat-custom');
       inp.classList.add('hidden'); inp.value = '';
       if (editId) {
-        const i = catalogoCache.find(x => x.id === editId);
-        if (!i) return;
+        const i = catalogoCache.find(x => x.id === editId); if (!i) return;
         document.getElementById('cat-item-id').value = i.id;
         if (Array.from(sel.options).some(o => o.value === i.cat)) sel.value = i.cat;
         else { sel.value = '__custom__'; inp.classList.remove('hidden'); inp.value = i.cat; }
-        document.getElementById('cat-item-nome').value = i.nome;
-        document.getElementById('cat-item-preco').value = i.preco;
-        document.getElementById('cat-item-desc').value = i.desc || '';
-        document.getElementById('cat-item-ativo').checked = i.ativo !== false;
+        document.getElementById('cat-item-nome').value = i.nome; document.getElementById('cat-item-preco').value = i.preco;
+        document.getElementById('cat-item-desc').value = i.desc || ''; document.getElementById('cat-item-ativo').checked = i.ativo !== false;
       } else {
         document.getElementById('cat-item-id').value = ''; sel.value = 'Lanches / Pizzas';
         ['cat-item-nome','cat-item-preco','cat-item-desc'].forEach(id => document.getElementById(id).value = '');
@@ -2460,14 +2182,7 @@
     function salvarItemCatalogo(e) {
       e.preventDefault();
       const idStr = document.getElementById('cat-item-id').value, selCat = document.getElementById('cat-item-cat').value;
-      const obj = {
-        id: idStr ? Number(idStr) : Date.now(),
-        cat: (selCat === '__custom__' ? document.getElementById('cat-item-cat-custom').value.trim() : selCat) || 'Geral',
-        nome: document.getElementById('cat-item-nome').value.trim(),
-        preco: parseFloat(document.getElementById('cat-item-preco').value || 0),
-        desc: document.getElementById('cat-item-desc').value.trim(),
-        ativo: document.getElementById('cat-item-ativo').checked
-      };
+      const obj = { id: idStr ? Number(idStr) : Date.now(), cat: (selCat === '__custom__' ? document.getElementById('cat-item-cat-custom').value.trim() : selCat) || 'Geral', nome: document.getElementById('cat-item-nome').value.trim(), preco: parseFloat(document.getElementById('cat-item-preco').value || 0), desc: document.getElementById('cat-item-desc').value.trim(), ativo: document.getElementById('cat-item-ativo').checked };
       if (idStr) { const idx = catalogoCache.findIndex(i => i.id === Number(idStr)); if (idx >= 0) catalogoCache[idx] = obj; }
       else catalogoCache.push(obj);
       document.getElementById('modal-item-catalogo').classList.add('hidden');
@@ -2475,23 +2190,16 @@
     }
 
     function alternarDisponivelItem(id) {
-      const idx = catalogoCache.findIndex(i => i.id === id);
-      if (idx < 0) return;
-      catalogoCache[idx].ativo = !catalogoCache[idx].ativo;
-      renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+      const idx = catalogoCache.findIndex(i => i.id === id); if (idx < 0) return;
+      catalogoCache[idx].ativo = !catalogoCache[idx].ativo; renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
     }
-
     function excluirItemCatalogo(id) {
       if (!confirm("Excluir item?")) return;
-      catalogoCache = catalogoCache.filter(i => i.id !== id);
-      renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+      catalogoCache = catalogoCache.filter(i => i.id !== id); renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
     }
 
     async function carregarFinanceiro() {
-      try {
-        const res = await chamarApiSaas("get_financeiro");
-        if (res.status === "success") { financeiroCache = res.items || []; renderizarFinanceiro(); }
-      } catch (e) {}
+      try { const res = await chamarApiSaas("get_financeiro"); if (res.status === "success") { financeiroCache = res.items || []; renderizarFinanceiro(); } } catch (e) {}
     }
 
     function mudarPeriodoFinanceiro(p) {
@@ -2505,8 +2213,7 @@
       const dSem = new Date(agora); dSem.setDate(dSem.getDate() - 6);
       const semIni = `${dSem.getFullYear()}-${String(dSem.getMonth()+1).padStart(2,'0')}-${String(dSem.getDate()).padStart(2,'0')}`;
       const filtrados = financeiroCache.filter(item => {
-        const dStr = String(item.data_movimento || '').slice(0, 10);
-        if (!dStr) return false;
+        const dStr = String(item.data_movimento || '').slice(0, 10); if (!dStr) return false;
         const [y, m] = dStr.split('-').map(Number);
         if (periodoFinAtual === 'dia') return dStr === hojeStr;
         if (periodoFinAtual === 'semana') return dStr >= semIni && dStr <= hojeStr;
@@ -2525,7 +2232,7 @@
       document.getElementById('fin-total-saidas').innerText = formatarMoeda(outT);
       const sEl = document.getElementById('fin-saldo-liquido');
       sEl.innerText = formatarMoeda(inT - outT);
-      sEl.className = `text-2xl font-extrabold mt-1 ${inT >= outT ? 'text-wa-green' : 'text-red-500'}`;
+      sEl.className = `text-2xl font-extrabold mt-1 ${inT >= outT ? 'text-emerald-500' : 'text-red-500'}`;
 
       document.getElementById('lista-financeiro').innerHTML = filtrados.length ? filtrados.map(f => `
         <div class="py-2.5 flex justify-between items-center gap-2">
@@ -2535,54 +2242,42 @@
 
       const labels = Object.keys(mD).reverse(), tC = document.documentElement.classList.contains('dark') ? '#9ca3af' : '#4b5563';
       if (chartBarrasInst) chartBarrasInst.destroy();
-      chartBarrasInst = new Chart(document.getElementById('grafico-barras'), { type: 'bar', data: { labels: labels.length ? labels : ['-'], datasets: [{ label: 'Entradas', data: labels.map(l => mD[l].in), backgroundColor: '#00a884', borderRadius: 4 }, { label: 'Saídas', data: labels.map(l => mD[l].out), backgroundColor: '#ef4444', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tC } } } } });
+      chartBarrasInst = new Chart(document.getElementById('grafico-barras'), { type: 'bar', data: { labels: labels.length ? labels : ['-'], datasets: [{ label: 'Entradas', data: labels.map(l => mD[l].in), backgroundColor: '#10b981', borderRadius: 4 }, { label: 'Saídas', data: labels.map(l => mD[l].out), backgroundColor: '#EA1D2C', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tC } } } } });
       const pL = Object.keys(mP);
       if (chartPagInst) chartPagInst.destroy();
-      chartPagInst = new Chart(document.getElementById('grafico-pagamentos'), { type: 'doughnut', data: { labels: pL.length ? pL : ['-'], datasets: [{ data: pL.length ? Object.values(mP) : [1], backgroundColor: ['#00a884','#3b82f6','#a855f7','#f59e0b'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tC } } } } });
+      chartPagInst = new Chart(document.getElementById('grafico-pagamentos'), { type: 'doughnut', data: { labels: pL.length ? pL : ['-'], datasets: [{ data: pL.length ? Object.values(mP) : [1], backgroundColor: ['#EA1D2C','#FF6B00','#10b981','#3b82f6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tC } } } } });
       lucide.createIcons();
     }
 
     async function salvarMovimentacaoFinanceira(e) {
       e.preventDefault();
       await chamarApiSaas("add_financeiro", { tipo: document.getElementById('fin-form-tipo').value, descricao: document.getElementById('fin-form-desc').value.trim(), categoria: document.getElementById('fin-form-cat').value.trim() || 'Geral', valor: parseFloat(document.getElementById('fin-form-valor').value || 0), data_movimento: document.getElementById('fin-form-data').value, forma_pagamento: document.getElementById('fin-form-pag').value });
-      document.getElementById('modal-novo-financeiro').classList.add('hidden');
-      carregarFinanceiro();
+      document.getElementById('modal-novo-financeiro').classList.add('hidden'); carregarFinanceiro();
     }
-
     async function deletarFinanceiro(id) {
       if (!confirm("Excluir lançamento?")) return;
-      await chamarApiSaas("delete_financeiro", { financeiro_id: id });
-      carregarFinanceiro();
+      await chamarApiSaas("delete_financeiro", { financeiro_id: id }); carregarFinanceiro();
     }
 
     async function salvarTudoNoBanco(idBtn, silencioso = false) {
       if (!usuarioLogado) return;
       const btn = document.getElementById(idBtn), orig = btn?.innerHTML;
       if (btn && !silencioso) { btn.disabled = true; btn.innerText = "..."; }
-
       const endLoja = document.getElementById('loja-endereco').value.trim();
       if (endLoja && !document.getElementById('loja-lat').value) await geocodificarEnderecoLoja('cardapio');
-
       try {
         const data = await chamarApiSaas("salvar_configuracoes", {
-          ai_nome: document.getElementById('ai-nome').value.trim(),
-          voice_id: document.getElementById('ai-voice').value,
-          idioma: document.getElementById('ai-idioma').value,
-          nicho: document.getElementById('ai-nicho').value,
-          regras_atendimento: document.getElementById('ai-prompt').value.trim(),
-          observacoes_dia: document.getElementById('obs-dia').value.trim(),
-          chave_pix: document.getElementById('pix-chave').value.trim(),
-          endereco_loja: endLoja,
-          lat_loja: document.getElementById('loja-lat').value || null,
-          lng_loja: document.getElementById('loja-lng').value || null,
+          ai_nome: document.getElementById('ai-nome').value.trim(), voice_id: document.getElementById('ai-voice').value,
+          idioma: document.getElementById('ai-idioma').value, nicho: document.getElementById('ai-nicho').value,
+          regras_atendimento: document.getElementById('ai-prompt').value.trim(), observacoes_dia: document.getElementById('obs-dia').value.trim(),
+          chave_pix: document.getElementById('pix-chave').value.trim(), endereco_loja: endLoja,
+          lat_loja: document.getElementById('loja-lat').value || null, lng_loja: document.getElementById('loja-lng').value || null,
           taxa_entrega_fixa: parseFloat(document.getElementById('loja-taxa-fixa').value || 5),
-          taxa_por_km: parseFloat(document.getElementById('loja-taxa-km').value || 2),
-          tabela_precos: JSON.stringify(catalogoCache)
+          taxa_por_km: parseFloat(document.getElementById('loja-taxa-km').value || 2), tabela_precos: JSON.stringify(catalogoCache)
         });
         if (data.status === "success" && data.user) {
           usuarioLogado = data.user; localStorage.setItem('testazap_user', JSON.stringify(data.user));
-          atualizarTextosContaUI(data.user);
-          if (!silencioso) mostrarToast("✅ Cardápio, Loja e IA salvos!");
+          atualizarTextosContaUI(data.user); if (!silencioso) mostrarToast("✅ Cardápio, Loja e IA salvos!");
         }
       } finally { if (btn && !silencioso) { btn.disabled = false; btn.innerHTML = orig; lucide.createIcons(); } }
     }
@@ -2599,7 +2294,6 @@
         chat.innerHTML += `<div class="flex items-start gap-2"><div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] whitespace-pre-wrap">${escapeHtml(d.reply || "...")}</div></div>`;
       } finally { inp.disabled = false; inp.focus(); chat.scrollTop = chat.scrollHeight; }
     }
-
     function limparChatSimulador() { document.getElementById('chat-messages').innerHTML = `<div class="p-3 text-neutral-400">Chat limpo.</div>`; }
 
     async function gerarPixMensalidade() {
@@ -2617,12 +2311,8 @@
         }
       } catch (e) { btn.disabled = false; btn.innerHTML = `Gerar PIX de R$ ${vStr}`; }
     }
-
     function copiarPix() { const i = document.getElementById('pix-copia-cola-input'); i.select(); navigator.clipboard.writeText(i.value); mostrarToast("✅ PIX copiado!"); }
 
-    // =========================================================
-    // CONEXÃO WHATSAPP (CÓDIGO + QR CODE)
-    // =========================================================
     function alternarModoConexao(modo) {
       const bC = document.getElementById('modo-conexao-codigo'), bQ = document.getElementById('modo-conexao-qrcode');
       const tC = document.getElementById('tab-conn-codigo'), tQ = document.getElementById('tab-conn-qrcode');
@@ -2639,8 +2329,7 @@
     }
 
     async function gerarConexaoWhatsApp(modo = 'codigo') {
-      const inst = document.getElementById('instanceName').value.trim().toLowerCase();
-      if (!inst) return;
+      const inst = document.getElementById('instanceName').value.trim().toLowerCase(); if (!inst) return;
       let num = '';
       if (modo === 'codigo') {
         num = (document.getElementById('wa-numero-pareamento').value || '').replace(/\D/g, '');
@@ -2658,8 +2347,7 @@
         if (d.status === 'open' || d.status === 'connected') return exibirTelaConectado(inst);
         if (modo === 'codigo') {
           if (d.pairingCode) {
-            const raw = String(d.pairingCode).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            pairingCodeAtualLimpo = raw;
+            const raw = String(d.pairingCode).replace(/[^a-zA-Z0-9]/g, '').toUpperCase(); pairingCodeAtualLimpo = raw;
             document.getElementById('pairing-code-display').innerText = raw.length === 8 ? `${raw.slice(0,4)}-${raw.slice(4)}` : d.pairingCode;
             cR.classList.remove('hidden'); iniciarVerificacaoStatus(inst);
           } else { cP.classList.remove('hidden'); alert("Não foi possível gerar o código. Tente pelo QR Code."); }
@@ -2672,8 +2360,7 @@
 
     function copiarCodigoPareamento() {
       if (!pairingCodeAtualLimpo) return;
-      navigator.clipboard.writeText(pairingCodeAtualLimpo);
-      mostrarToast("✅ Código copiado!");
+      navigator.clipboard.writeText(pairingCodeAtualLimpo); mostrarToast("✅ Código copiado!");
     }
 
     new MutationObserver(() => {
@@ -2709,15 +2396,14 @@
       document.getElementById('nome-instancia-conectada').innerText = usuarioLogado?.nome_empresa || inst;
       document.getElementById('btn-desconectar-header').classList.remove('hidden');
       document.getElementById('badge-status-conexao').innerText = "Conectado";
-      document.getElementById('badge-status-conexao').className = "text-[10px] text-wa-green font-semibold";
-      document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-wa-green animate-pulse"></span> Conectado`;
-      document.getElementById('badge-top-status').className = "text-[11px] text-wa-green font-semibold flex items-center gap-1.5";
+      document.getElementById('badge-status-conexao').className = "text-[10px] text-emerald-500 font-semibold";
+      document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span> Conectado`;
+      document.getElementById('badge-top-status').className = "text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5";
       lucide.createIcons();
     }
 
     async function desconectarInstancia() {
-      const inst = usuarioLogado?.instance_name;
-      if (!inst || !confirm(`Desconectar "${inst}"?`)) return;
+      const inst = usuarioLogado?.instance_name; if (!inst || !confirm(`Desconectar "${inst}"?`)) return;
       await fetch(N8N_WEBHOOK_QR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout_instance", instanceName: inst }) });
       location.reload();
     }
@@ -2725,21 +2411,14 @@
     function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      popularSelectsNichos();
-      mudarIdiomaUi(langUi);
-      atualizarBotoesInstalarPWA();
-      atualizarStatusBotaoNotificacao();
-      inicializarBotaoGoogle();
-
+      popularSelectsNichos(); mudarIdiomaUi(langUi); atualizarBotoesInstalarPWA(); atualizarStatusBotaoNotificacao(); inicializarBotaoGoogle();
       const uS = localStorage.getItem('testazap_user');
       if (uS) {
         try {
           processarEntradaUsuario(JSON.parse(uS));
           const sync = await chamarApiSaas("sincronizar_sessao");
           if (sync?.status === "success" && sync.user) {
-            usuarioLogado = sync.user;
-            localStorage.setItem('testazap_user', JSON.stringify(sync.user));
-            verificarStatusPlano(sync.user);
+            usuarioLogado = sync.user; localStorage.setItem('testazap_user', JSON.stringify(sync.user)); verificarStatusPlano(sync.user);
           }
         } catch (e) { localStorage.removeItem('testazap_user'); }
       }
