@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TestaDelivery - Central da Loja, Cozinha, Frota &amp; SOS</title>
+  <title>TestaDelivery - Cardápio, Cozinha, Motoboys &amp; IA</title>
   
-  <meta name="description" content="Gestão completa de Delivery próprio com WhatsApp IA, Cozinha Kanban, Frota com GPS ao Vivo e Alerta SOS de Emergência.">
+  <meta name="description" content="Gestão completa de Delivery com WhatsApp IA, Kanban de Cozinha, Impressão com QR Code, Roteirização VROOM e Rastreamento GPS ao Vivo.">
   <meta name="theme-color" content="#EA1D2C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Captura antecipada de instalação direta do PWA + registro SW -->
   <script>
@@ -36,11 +36,11 @@
     }
   </script>
 
-  <!-- Leaflet (Mapa GPS ao Vivo da Frota) -->
+  <!-- Leaflet (Mapa GPS ao Vivo dos Motoboys) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- QR Code Generator Vetorial (SVG puro para comanda térmica nítida) -->
+  <!-- QRCode SVG Vetorial (Garante impressão instantânea e nítida sem falhas) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -63,9 +63,9 @@
               sidebarDark: '#1c2128',
               borderDark: '#2d333b',
               hoverDark: '#262c36',
-              green: '#EA1D2C',      /* Vermelho Delivery Oficial */
-              greenDark: '#C81422',  /* Vermelho Delivery Hover */
-              bgLight: '#FAF7F2',    /* Fundo Creme Claro */
+              green: '#EA1D2C',
+              greenDark: '#C81422',
+              bgLight: '#FAF7F2',
               panelLight: '#ffffff',
               sidebarLight: '#FFF5F0',
               borderLight: '#F3E5DC',
@@ -105,14 +105,6 @@
     .menu-item.active-menu {
       background-color: rgba(234, 29, 44, 0.08);
       border-left: 3px solid #EA1D2C;
-    }
-
-    @keyframes pulseSosSiren {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 29, 44, 0.7); }
-      50% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(234, 29, 44, 0); }
-    }
-    .siren-active {
-      animation: pulseSosSiren 1.2s infinite;
     }
 
     @media print {
@@ -202,7 +194,7 @@
 
 
   <!-- ========================================================= -->
-  <!-- TELA 2: COMPLEMENTO DE CADASTRO -->
+  <!-- TELA 2: COMPLEMENTO DE CADASTRO DELIVERY -->
   <!-- ========================================================= -->
   <div id="tela-complemento" class="hidden h-full w-full flex items-center justify-center p-4 wa-bg-pattern-light dark:wa-bg-pattern-dark overflow-y-auto">
     <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-8 space-y-5 my-auto">
@@ -311,17 +303,17 @@
           </div>
         </div>
 
-        <div id="menu-item-frota" onclick="mudarAba('frota')" title="Motoboys & GPS ao Vivo" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition relative">
+        <div id="menu-item-frota" onclick="mudarAba('frota')" title="Motoboys & GPS ao Vivo" class="menu-item p-3.5 flex items-center gap-3 cursor-pointer hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition">
           <div class="h-10 w-10 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center flex-shrink-0 relative">
             <i data-lucide="map-pinned" class="w-5 h-5"></i>
-            <span id="sos-badge-dot" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-600 siren-active"></span>
+            <span id="sos-ping-dot" class="hidden absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
           </div>
           <div class="sidebar-only-expanded flex-1 min-w-0">
             <div class="flex justify-between items-baseline mb-0.5">
               <h2 class="font-semibold text-sm truncate" data-i18n="menu_fleet">Motoboys &amp; GPS ao Vivo</h2>
               <span id="badge-motoboys-ativos" class="text-[10px] bg-orange-500/15 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full font-bold">0</span>
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_fleet_sub">Mapa 100% tela cheia e emergência SOS</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate" data-i18n="menu_fleet_sub">Mapa em tempo real e app entregador</p>
           </div>
         </div>
 
@@ -461,7 +453,7 @@
         </div>
       </header>
 
-      <!-- Container Principal (Modo Fullscreen 100% no Mapa da Frota) -->
+      <!-- Container Principal -->
       <div id="main-content-wrapper" class="flex-1 overflow-y-auto p-4 md:p-6 relative">
         <div id="main-inner-wrapper" class="w-full">
 
@@ -546,11 +538,9 @@
 
 
           <!-- ========================================== -->
-          <!-- ABA 2: MAPA EM TELA CHEIA 100% + CARD FLUTUANTE ENTREGADORES -->
+          <!-- ABA 2: MAPA EM TELA CHEIA + CARD FLUTUANTE ENTREGADORES -->
           <!-- ========================================== -->
           <section id="aba-frota" class="hidden w-full h-full flex flex-col relative">
-            
-            <!-- Barra Superior de Ponta a Ponta -->
             <div class="bg-wa-panelLight dark:bg-wa-panelDark px-4 py-2.5 border-b border-wa-borderLight dark:border-wa-borderDark flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-sm">
               <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full bg-wa-green animate-ping"></span>
@@ -560,7 +550,6 @@
                 <span class="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold border border-blue-500/20">🏪 Loja</span>
                 <span class="px-2.5 py-1 rounded-lg bg-red-500/10 text-wa-green font-bold border border-red-500/20">🛵 Motoboy</span>
                 <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20">📦 Entregas</span>
-                <span id="indicador-sos-header" class="hidden px-2.5 py-1 rounded-lg bg-red-600 text-white font-black animate-pulse cursor-pointer" onclick="abrirAlertaSosAtivo()">🚨 ALERTA SOS ATIVO!</span>
                 <button onclick="toggleCardEntregadores()" class="px-2.5 py-1 rounded-lg bg-wa-green text-white font-bold flex items-center gap-1 shadow-sm" title="Mostrar / Ocultar lista de entregadores">
                   <i data-lucide="users" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Entregadores</span>
                 </button>
@@ -570,11 +559,9 @@
               </div>
             </div>
 
-            <!-- Mapa Ocupando 100% do Espaço Restante -->
             <div class="relative flex-1 w-full min-h-0">
               <div id="mapa-frota-delivery" class="w-full h-full z-10"></div>
 
-              <!-- Card Flutuante: Meus Entregadores (Canto Inferior Direito) -->
               <div id="card-flutuante-entregadores" class="absolute bottom-7 right-4 z-[450] w-[300px] sm:w-[340px] max-h-[75%] bg-wa-panelLight/95 dark:bg-wa-panelDark/95 backdrop-blur-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark p-4 flex flex-col justify-between space-y-3">
                 <div class="space-y-2.5 flex-1 min-h-0 flex flex-col">
                   <div class="flex items-center justify-between gap-2">
@@ -601,7 +588,6 @@
                 </div>
               </div>
             </div>
-
           </section>
 
 
@@ -617,15 +603,14 @@
                 <textarea id="obs-dia" rows="2" placeholder="Ex: Hoje estamos sem catupiry, sem bacon e sem Coca-Cola 2L." class="w-full bg-white dark:bg-wa-sidebarDark p-3 rounded-lg border border-amber-500/30 text-xs focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
-              <!-- Endereço da Loja & Frete IBGE -->
               <div class="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 space-y-3">
                 <div class="flex items-center justify-between">
                   <label class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase flex items-center gap-1.5">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i> Endereço de Saída (Base Oficial IBGE Nacional)
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> Endereço de Saída (Base Nacional IBGE + Frete OSRM)
                   </label>
-                  <button type="button" onclick="geocodificarEnderecoLoja('cardapio')" class="text-[11px] bg-wa-green hover:bg-wa-greenDark text-white px-2.5 py-1 rounded-lg font-bold">📍 Localizar GPS IBGE</button>
+                  <button type="button" onclick="geocodificarEnderecoLoja('cardapio')" id="btn-geo-cardapio" class="text-[11px] bg-wa-green hover:bg-wa-greenDark text-white px-3 py-1 rounded-lg font-bold">📍 Localizar GPS Exato</button>
                 </div>
-                <input type="text" id="loja-endereco" placeholder="Ex: Av. Jussara, 463 - Balneário Jussara, Mongaguá - SP" class="w-full bg-white dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs">
+                <input type="text" id="loja-endereco" placeholder="Ex: Avenida Jussara, 463, Balneário Jussara - Mongaguá" class="w-full bg-white dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>
                     <label class="text-[10px] text-neutral-500 font-bold uppercase">Taxa Fixa (R$):</label>
@@ -947,42 +932,42 @@
 
 
   <!-- ========================================================= -->
-  <!-- MODAL DE EMERGÊNCIA SOS DO MOTOBOY (ALERTA MÁXIMO NA LOJA) -->
+  <!-- MODAIS DO DELIVERY + RECEPTOR DE EMERGÊNCIA SOS DO MOTOBOY -->
   <!-- ========================================================= -->
-  <div id="modal-sos-alerta-loja" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-brand-card border-4 border-red-600 rounded-3xl p-6 text-center space-y-4 shadow-2xl siren-active">
-      <div class="w-16 h-16 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-3xl font-black border-2 border-red-300">
-        🚨
+
+  <!-- MODAL SOS MOTOBOY RECEBIDO NO PAINEL DA LOJA -->
+  <div id="modal-sos-alerta-loja" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[110] flex items-center justify-center hidden p-4">
+    <div class="bg-wa-panelLight dark:bg-wa-panelDark border-4 border-red-600 w-full max-w-md rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-red-600 text-white flex items-center justify-center mx-auto text-3xl animate-bounce shadow-lg">
+        🆘
       </div>
       <div>
-        <span class="text-[10px] font-black uppercase tracking-widest text-red-600 block">ALERTA DE EMERGÊNCIA DA FROTA</span>
-        <h3 id="sos-alerta-titulo" class="text-2xl font-black text-slate-900 dark:text-white mt-1">Acidente com Motoboy</h3>
-        <p id="sos-alerta-hora" class="text-xs text-slate-500 font-semibold mt-0.5">Agora às --:--</p>
+        <span class="text-[11px] font-black uppercase tracking-widest bg-red-600 text-white px-3 py-1 rounded-full">EMERGÊNCIA NA RUA</span>
+        <h3 id="sos-loja-titulo" class="font-extrabold text-xl text-neutral-900 dark:text-white mt-2">Motoboy acionou SOS!</h3>
+        <p id="sos-loja-sub" class="text-xs text-red-500 font-bold mt-1">Ocorrência: Acidente</p>
       </div>
-
-      <div class="bg-red-50 dark:bg-red-950/30 p-4 rounded-2xl border border-red-200 dark:border-red-900/50 text-left text-xs space-y-1.5 text-slate-700 dark:text-slate-200">
-        <p><strong>Entregador:</strong> <span id="sos-alerta-motoboy">João Silva</span></p>
-        <p><strong>Ocorrência:</strong> <span id="sos-alerta-tipo" class="font-black text-red-600 dark:text-red-400">Acidente</span></p>
-        <p><strong>Observação / Local:</strong> <span id="sos-alerta-obs" class="italic">Sem observações</span></p>
-        <p><strong>Coordenadas GPS:</strong> <span id="sos-alerta-coords" class="font-mono text-[11px]">--</span></p>
+      <div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-4 rounded-2xl border border-red-500/30 text-left text-xs space-y-1.5">
+        <p><strong>Entregador:</strong> <span id="sos-loja-motoboy">---</span></p>
+        <p><strong>Ocorrência:</strong> <span id="sos-loja-tipo" class="text-red-500 font-black">---</span></p>
+        <p><strong>Detalhes:</strong> <span id="sos-loja-obs">---</span></p>
+        <p><strong>Último GPS:</strong> <span id="sos-loja-coords" class="font-mono">---</span></p>
       </div>
-
-      <div class="space-y-2 pt-1">
-        <a id="sos-alerta-link-wa" href="#" target="_blank" class="w-full bg-[#25D366] hover:bg-[#1ebc59] text-white font-black py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow transition">
-          <i data-lucide="message-circle" class="w-4 h-4"></i> Ligar / Conversar no WhatsApp do Motoboy
+      <input type="hidden" id="sos-loja-motoboy-id">
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="verSosNoMapa()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="map-pinned" class="w-4 h-4"></i> Ver no Mapa
+        </button>
+        <a id="sos-loja-zap-link" href="#" target="_blank" class="bg-[#25D366] hover:bg-[#1ebc59] text-white font-bold py-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Chamar no Zap
         </a>
-        <button onclick="focarMotoNoMapaSos()" class="w-full bg-slate-900 text-white font-black py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow">
-          <span>📍</span> Ver Posição da Moto no Mapa Agora
-        </button>
-        <button onclick="encerrarAlertaSosLoja()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl text-xs transition">
-          Marcar como Atendido / Silenciar Alarme
-        </button>
       </div>
+      <button onclick="encerrarAlertaSosLoja()" class="w-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-black py-3 rounded-xl text-xs transition">
+        ✅ Marcar Ocorrência como Resolvida
+      </button>
     </div>
   </div>
 
-
-  <!-- MODAIS RESTANTES (PREÇOS, PEDIDO MANUAL, MOTOBOY, PERFIL, FINANCEIRO, PAYWALL) -->
+  <!-- MODAL ALERTA NOVO PEDIDO -->
   <div id="modal-novo-pedido-alert" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
     <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 w-full max-w-md rounded-2xl shadow-2xl p-6 text-center space-y-4">
       <div class="w-16 h-16 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center mx-auto border border-red-500/40">
@@ -1002,6 +987,7 @@
     </div>
   </div>
 
+  <!-- MODAL PRECIFICAÇÃO -->
   <div id="modal-precificar-pedido" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
@@ -1028,7 +1014,7 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="font-semibold text-neutral-500 uppercase">Frete (R$):</label>
-              <button type="button" onclick="calcularFreteNoModal('precificar')" id="btn-calc-frete-prec" class="text-[10px] bg-orange-500 hover:bg-orange-600 text-white px-2 py-0.5 rounded font-bold">⚡ Auto OSRM</button>
+              <button type="button" onclick="calcularFreteNoModal('precificar')" id="btn-calc-frete-prec" class="text-[10px] bg-orange-500 hover:bg-orange-600 text-white px-2 py-0.5 rounded font-bold">⚡ Auto IBGE+OSRM</button>
             </div>
             <input type="number" step="0.01" id="precificar-frete" onkeyup="atualizarTotalPrecificar()" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-bold">
           </div>
@@ -1048,6 +1034,7 @@
     </div>
   </div>
 
+  <!-- MODAL PEDIDO MANUAL -->
   <div id="modal-pedido-manual" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-xl bg-wa-panelLight dark:bg-wa-panelDark p-6 rounded-2xl border border-wa-borderLight dark:border-wa-borderDark shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark pb-3">
@@ -1061,7 +1048,7 @@
         </div>
         <div class="flex gap-2">
           <input type="text" id="pman-endereco" placeholder="Endereço de Entrega (ou 'Balcão')" class="flex-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
-          <button type="button" onclick="calcularFreteNoModal('manual')" id="btn-calc-frete-man" class="bg-orange-500 hover:bg-orange-600 text-white px-3 rounded-lg font-bold whitespace-nowrap">⚡ Frete KM</button>
+          <button type="button" onclick="calcularFreteNoModal('manual')" id="btn-calc-frete-man" class="bg-orange-500 hover:bg-orange-600 text-white px-3 rounded-lg font-bold whitespace-nowrap">⚡ Frete IBGE</button>
         </div>
         <textarea id="pman-itens" rows="3" required placeholder="Itens (Ex: 1x Pizza Calabresa G, 1x Coca 2L)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono"></textarea>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1104,7 +1091,7 @@
         <input type="tel" id="moto-whats" required placeholder="WhatsApp com DDD (Ex: 13999998888)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono">
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="moto-pin" required maxlength="6" placeholder="PIN (Ex: 1234)" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark font-mono text-center font-bold">
-          <select id="moto-veiculo" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
+          <select id="moto-veiculo" class="bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
             <option value="Moto">🏍️ Moto</option>
             <option value="Bike">🚲 Bike</option>
             <option value="Carro">🚗 Carro</option>
@@ -1149,8 +1136,8 @@
         </div>
         <div>
           <div class="flex justify-between items-center">
-            <label class="font-semibold text-neutral-500 uppercase">Endereço da Loja (Saída):</label>
-            <button type="button" onclick="geocodificarEnderecoLoja('perfil')" class="text-[10px] text-orange-500 font-bold hover:underline">📍 Buscar GPS IBGE</button>
+            <label class="font-semibold text-neutral-500 uppercase">Endereço da Loja (Ponto de Partida):</label>
+            <button type="button" onclick="geocodificarEnderecoLoja('perfil')" id="btn-geo-perfil" class="text-[10px] text-orange-500 font-bold hover:underline">📍 Buscar GPS IBGE</button>
           </div>
           <input type="text" id="perfil-endereco-loja" placeholder="Rua, Número, Bairro, Cidade" class="w-full mt-1 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         </div>
@@ -1185,7 +1172,7 @@
             <option value="Sobremesas">🍰 Sobremesas</option>
             <option value="__custom__">✏️ Outra categoria...</option>
           </select>
-          <input type="text" id="cat-item-cat-custom" placeholder="Nome da categoria" class="hidden w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs">
+          <input type="text" id="cat-item-cat-custom" placeholder="Nome da categoria" class="hidden w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         </div>
         <input type="text" id="cat-item-nome" required placeholder="Nome do Produto (Ex: Pizza Calabresa G)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
         <input type="number" step="0.01" id="cat-item-preco" required placeholder="Preço (Ex: 49.90)" class="w-full bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark">
@@ -1229,6 +1216,7 @@
     </div>
   </div>
 
+  <!-- PAYWALL -->
   <div id="modal-bloqueio-total" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center p-4">
     <div class="bg-wa-panelLight dark:bg-wa-panelDark border-2 border-red-500 rounded-3xl w-full max-w-md p-7 text-center space-y-5 shadow-2xl">
       <div class="w-16 h-16 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center mx-auto text-3xl border border-red-500/30">🔒</div>
@@ -1266,12 +1254,6 @@
     let orderAlarmAudio = new Audio(ORDER_ALARM_URL);
     orderAlarmAudio.loop = true;
 
-    // Sirene de Emergência SOS da Loja (Web Audio API Natico)
-    let sosAudioContext = null;
-    let sosOscillator = null;
-    let sosSirenInterval = null;
-    let motoboySosAtivo = null;
-
     let langUi = localStorage.getItem('testazap_lang') || 'pt-BR';
     let modoAuthAtual = 'login';
     let usuarioLogado = null;
@@ -1283,6 +1265,8 @@
     let pedidosCache = [];
     let knownOrderIds = new Set();
     let initialOrdersLoaded = false;
+    let knownSosAlerts = new Set();
+    let activeSosDriver = null;
 
     let entregadoresCache = [];
     let mapaFrota = null;
@@ -1301,7 +1285,7 @@
 
     const NICHOS_DELIVERY = [
       { value: "Pizzaria / Delivery", label: "🍕 Pizzaria / Esfiharia", ai_nome: "Bia", regras: "Atendemos Delivery e Balcão de Terça a Domingo, das 18h às 23h30.\nTempo médio de entrega: 40 a 55 min.\nAceitamos PIX, Cartão e Dinheiro (pergunte se precisa de troco).\nAo fechar o pedido, confirme sabores, borda, endereço completo e pagamento.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Pizza Calabresa G (8 fatias)", preco: 49.90, desc: "Mussarela, calabresa fatiada e cebola", ativo: true }, { id: 2, cat: "Lanches / Pizzas", nome: "Pizza Frango c/ Catupiry G", preco: 54.90, desc: "Frango desfiado temperado e catupiry original", ativo: true }, { id: 3, cat: "Bebidas", nome: "Coca-Cola 2 Litros", preco: 14.00, desc: "Bem gelada", ativo: true }] },
-      { value: "Hamburgueria / Lanches / Delivery", label: "🍔 Hamburgueria / Lanchonete", ai_nome: "Léo", regras: "Funcionamos todos os dias das 18h às 00h.\nPergunte o ponto da carne, adicionais e se deseja combo com batata e refri.\nTempo médio: 35 a 45 minutos.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Smash Burger Duplo Bacon", preco: 32.90, desc: "2 blends 100g, cheddar, bacon crocante e maionese da casa", ativo: true }, { id: 2, cat: "Combos", nome: "Combo Burger + Batata P + Refri Lata", preco: 44.90, desc: "Serve 1 pessoa", ativo: true }, { id: 3, cat: "Porções / Acompanhamentos", nome: "Batata Frita Turbinada", preco: 26.00, desc: "Porção 400g com cheddar e bacon", ativo: true }] },
+      { value: "Hamburgueria / Lanches / Delivery", label: "🍔 Hamburguerias / Lanchonete", ai_nome: "Léo", regras: "Funcionamos todos os dias das 18h às 00h.\nPergunte o ponto da carne, adicionais e se deseja combo com batata e refri.\nTempo médio: 35 a 45 minutos.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Smash Burger Duplo Bacon", preco: 32.90, desc: "2 blends 100g, cheddar, bacon crocante e maionese da casa", ativo: true }, { id: 2, cat: "Combos", nome: "Combo Burger + Batata P + Refri Lata", preco: 44.90, desc: "Serve 1 pessoa", ativo: true }, { id: 3, cat: "Porções / Acompanhamentos", nome: "Batata Frita Turbinada", preco: 26.00, desc: "Porção 400g com cheddar e bacon", ativo: true }] },
       { value: "Adega / Bebidas / Conveniência", label: "🍺 Adega / Distribuidora de Bebidas / Tabacaria", ai_nome: "Bruno", regras: "Delivery gelado até 02h da manhã!\nProibida a venda de bebidas alcoólicas para menores de 18 anos.\nPergunte se precisa de gelo de coco/sabor ou carvão.", itens: [{ id: 1, cat: "Combos", nome: "Combo Red Label + 5 Red Bull + Gelo", preco: 169.90, desc: "Garrafa 1L + 5 energéticos + gelo de coco", ativo: true }, { id: 2, cat: "Bebidas", nome: "Fardo Heineken Long Neck (6 un)", preco: 45.00, desc: "Trincando de gelada", ativo: true }, { id: 3, cat: "Bebidas", nome: "Água Mineral 1,5L / Gelo 4kg", preco: 12.00, desc: "Adicional", ativo: true }] },
       { value: "Marmitaria / Restaurante / Pratos", label: "🍱 Marmitaria / Restaurante / Almoço", ai_nome: "Carla", regras: "Entregamos almoço de Segunda a Sábado das 11h às 14h30.\nPergunte o tamanho da marmita (P, M, G) e se deseja retirar algum ingrediente.", itens: [{ id: 1, cat: "Lanches / Pizzas", nome: "Marmitex Executiva M (Bife Acebolado)", preco: 24.00, desc: "Arroz, feijão, bife acebolado, fritas e salada", ativo: true }, { id: 2, cat: "Lanches / Pizzas", nome: "Feijoada Completa G (Pote 750ml)", preco: 38.00, desc: "Acompanha arroz, couve, farofa e torresmo", ativo: true }, { id: 3, cat: "Bebidas", nome: "Suco Natural Laranja 500ml", preco: 10.00, desc: "Feito na hora", ativo: true }] },
       { value: "Açaí / Sorveteria / Doceria", label: "🍧 Açaí / Sorveteria / Confeitaria", ai_nome: "Júlia", regras: "Atendemos todos os dias das 13h às 22h30.\nSempre pergunte o tamanho do copo (300ml, 500ml, 700ml) e os acompanhamentos escolhidos.", itens: [{ id: 1, cat: "Sobremesas", nome: "Copo Açaí 500ml Completo", preco: 24.90, desc: "Leite em pó, leite condensado, morango e granola", ativo: true }, { id: 2, cat: "Sobremesas", nome: "Barca de Açaí 1 Litro", preco: 48.00, desc: "Até 6 acompanhamentos à escolha", ativo: true }] },
@@ -1368,22 +1352,30 @@
       lucide.createIcons();
     }
 
-    // Geocodificação de Alta Precisão pelo IBGE Nacional no n8n
+    // USA A BASE NACIONAL DO IBGE NO N8N (COM FALLBACK NOMINATIM)
     async function geocodificarEnderecoLoja(origem = 'cardapio') {
       const end = document.getElementById(origem === 'perfil' ? 'perfil-endereco-loja' : 'loja-endereco').value.trim();
-      if (!end || end.length < 5) return alert("Digite o endereço completo da loja com número primeiro.");
+      if (!end || end.length < 5) return alert("Digite o endereço completo da loja primeiro.");
+      const btn = document.getElementById(origem === 'perfil' ? 'btn-geo-perfil' : 'btn-geo-cardapio');
+      const origTxt = btn?.innerText;
+      if (btn) { btn.disabled = true; btn.innerText = "⏳ Buscando..."; }
+
       try {
         const res = await chamarApiLogistica("geocodificar_endereco", { endereco: end });
-        if (res.status === 'success' && res.latitude) {
+        if (res && res.status === "success" && res.latitude && res.longitude) {
           const lat = Number(res.latitude).toFixed(6), lng = Number(res.longitude).toFixed(6);
           document.getElementById('loja-lat').value = lat; document.getElementById('loja-lng').value = lng;
           document.getElementById('perfil-lat-loja').value = lat; document.getElementById('perfil-lng-loja').value = lng;
           document.getElementById('loja-endereco').value = end; document.getElementById('perfil-endereco-loja').value = end;
-          mostrarToast(`📍 GPS localizado pelo IBGE (${res.fonte || 'exato'}): ${lat}, ${lng}`);
+          mostrarToast(`📍 GPS exato (${res.fonte || 'IBGE'}): ${lat}, ${lng}`);
         } else {
-          alert(res.message || "Endereço não localizado pelo IBGE. Tente colocar Rua, Número e Cidade.");
+          alert(res?.message || "Endereço não encontrado. Tente colocar Rua, Número e Cidade.");
         }
-      } catch (e) { alert("Erro ao consultar GPS pelo IBGE."); }
+      } catch (e) {
+        alert("Erro ao consultar GPS no servidor.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = origTxt; }
+      }
     }
 
     async function salvarPerfilEmpresa(e) {
@@ -1465,20 +1457,20 @@
       if (!('Notification' in window)) return;
       const perm = await Notification.requestPermission();
       atualizarStatusBotaoNotificacao();
-      if (perm === 'granted' && testar) mostrarToast("🔔 Notificações ativadas!");
+      if (perm === 'granted' && testar) mostrarToast("🔔 Notificações de pedidos e SOS ativadas!");
     }
 
-    async function dispararNotificacaoPedido(p) {
+    async function dispararNotificacaoNativa(titulo, corpo, tag) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const opcoes = { body: `Cliente: ${p.nome_cliente}\n${p.itens}\nTotal: ${formatarMoeda(p.total)}`, icon: './icon-192.png', badge: './icon-192.png', vibrate: [200, 100, 200], requireInteraction: true, tag: `pedido-${p.id}` };
-      try { const reg = await navigator.serviceWorker?.ready; if (reg?.showNotification) return await reg.showNotification(`🍔 Novo Pedido #${p.id}!`, opcoes); } catch (e) {}
-      try { new Notification(`🍔 Novo Pedido #${p.id}!`, opcoes); } catch (e) {}
+      const opcoes = { body: corpo, icon: './icon-192.png', badge: './icon-192.png', vibrate: [250, 100, 250], requireInteraction: true, tag };
+      try { const reg = await navigator.serviceWorker?.ready; if (reg?.showNotification) return await reg.showNotification(titulo, opcoes); } catch (e) {}
+      try { new Notification(titulo, opcoes); } catch (e) {}
     }
 
     const I18N = {
-      'pt-BR': { brand_sub: 'Pedidos IA & Frota GPS', auth_title: 'Acesse sua Loja', auth_sub: 'Pedidos IA, Cozinha, Motoboys com GPS e Caixa', or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta', lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel', comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha seu segmento de Delivery e nós já montamos o cardápio inicial e a IA de pedidos.', comp_company: 'Nome da Loja / Restaurante:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:', comp_niche: 'Segmento do Delivery:', comp_btn: 'Começar 3 Dias Grátis Agora →', btn_subscribe: 'Assinar', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cozinha', tab_fleet: 'Motoboys GPS', tab_menu: 'Cardápio', tab_finance: 'Caixa', menu_orders: 'Cozinha & Pedidos (Kanban)', menu_orders_sub: 'Frete OSRM, preparo e comanda QR', menu_fleet: 'Motoboys & GPS ao Vivo', menu_fleet_sub: 'Mapa 100% tela cheia e emergência SOS', menu_menu: 'Cardápio, Faltas & Frete', menu_menu_sub: 'Pratos, bebidas, esgotados e taxa KM', menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Vendas, despesas e repasse motoboy', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código ou QR Code seguro', menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma', menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Faça um pedido teste na IA', menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal' },
-      'en-US': { brand_sub: 'AI Orders & Live GPS', auth_title: 'Store Sign In', auth_sub: 'AI Orders, Kitchen Kanban, Driver GPS & Cashflow', or_email: 'or use email', btn_login: 'Sign In', btn_register: 'Sign Up', lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Panel', comp_title: 'Start 3-Day Free Trial!', comp_sub: 'Select your delivery niche and we set up your AI and menu.', comp_company: 'Store / Restaurant Name:', comp_whatsapp: 'WhatsApp / Phone:', comp_niche: 'Delivery Niche:', comp_btn: 'Start Free Trial →', btn_subscribe: 'Upgrade', btn_install_short: 'Install App', btn_install_app: 'Install App', tab_orders: 'Kitchen', tab_fleet: 'Live GPS', tab_menu: 'Menu', tab_finance: 'Cashflow', menu_orders: 'Kitchen & Orders (Kanban)', menu_orders_sub: 'OSRM freight, prep & QR ticket', menu_fleet: 'Drivers & Live GPS', menu_fleet_sub: 'Edge-to-edge map & SOS alerts', menu_menu: 'Menu, Stock & Freight', menu_menu_sub: 'Items, out-of-stock & KM fee', menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Sales, expenses & charts', menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Pairing code or QR Code', menu_ai: 'AI Persona & Voice', menu_ai_sub: 'Rules, voice & language', menu_sim: 'Live Simulator', menu_sim_sub: 'Test AI order flow', menu_sub: 'Billing & Plan', menu_sub_sub: 'Renew monthly plan' },
-      'es-ES': { brand_sub: 'Pedidos IA y Flota GPS', auth_title: 'Accede a tu Tienda', auth_sub: 'Pedidos IA, Cocina, Repartidores GPS y Caja', or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta', lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel', comp_title: '¡Activa 3 Días Gratis!', comp_sub: 'Elige tu rubro de Delivery y configuramos el menú e IA.', comp_company: 'Nombre del Restaurante / Tienda:', comp_whatsapp: 'WhatsApp / Teléfono:', comp_niche: 'Rubro de Delivery:', comp_btn: 'Empezar Gratis →', btn_subscribe: 'Suscribir', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cocina', tab_fleet: 'GPS En Vivo', tab_menu: 'Menú', tab_finance: 'Caja', menu_orders: 'Cocina y Pedidos (Kanban)', menu_orders_sub: 'Envío OSRM, cocina y ticket QR', menu_fleet: 'Repartidores y GPS', menu_fleet_sub: 'Mapa pantalla completa y alerta SOS', menu_menu: 'Menú, Faltas y Envío', menu_menu_sub: 'Platos, agotados y tarifa KM', menu_finance: 'Finanzas y Caja', menu_finance_sub: 'Ventas, gastos y gráficos', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código o QR seguro', menu_ai: 'Personalidad y Voz', menu_ai_sub: 'Reglas, voz e idioma', menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba un pedido con la IA', menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual' }
+      'pt-BR': { brand_sub: 'Pedidos IA & Frota GPS', auth_title: 'Acesse sua Loja', auth_sub: 'Pedidos IA, Cozinha, Motoboys com GPS e Caixa', or_email: 'ou use seu e-mail', btn_login: 'Entrar', btn_register: 'Criar Conta', lbl_name: 'Seu Nome:', lbl_email: 'E-mail:', lbl_pass: 'Senha:', btn_enter_panel: 'Entrar no Painel', comp_title: 'Ative seus 3 Dias Grátis!', comp_sub: 'Escolha seu segmento de Delivery e nós já montamos o cardápio inicial e a IA de pedidos.', comp_company: 'Nome da Loja / Restaurante:', comp_whatsapp: 'Seu WhatsApp / Telefone com DDD:', comp_niche: 'Segmento do Delivery:', comp_btn: 'Começar 3 Dias Grátis Agora →', btn_subscribe: 'Assinar', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cozinha', tab_fleet: 'Motoboys GPS', tab_menu: 'Cardápio', tab_finance: 'Caixa', menu_orders: 'Cozinha & Pedidos (Kanban)', menu_orders_sub: 'Frete OSRM, preparo e comanda QR', menu_fleet: 'Motoboys & GPS ao Vivo', menu_fleet_sub: 'Mapa em tempo real e app entregador', menu_menu: 'Cardápio, Faltas & Frete', menu_menu_sub: 'Pratos, bebidas, esgotados e taxa KM', menu_finance: 'Painel Financeiro & Caixa', menu_finance_sub: 'Vendas, despesas e repasse motoboy', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código ou QR Code seguro', menu_ai: 'Personalidade, Nicho & Voz', menu_ai_sub: 'Instruções, voz, horários e idioma', menu_sim: 'Simulador ao Vivo', menu_sim_sub: 'Faça um pedido teste na IA', menu_sub: 'Assinatura & PIX', menu_sub_sub: 'Renove o seu plano mensal' },
+      'en-US': { brand_sub: 'AI Orders & Live GPS', auth_title: 'Store Sign In', auth_sub: 'AI Orders, Kitchen Kanban, Driver GPS & Cashflow', or_email: 'or use email', btn_login: 'Sign In', btn_register: 'Sign Up', lbl_name: 'Your Name:', lbl_email: 'Email:', lbl_pass: 'Password:', btn_enter_panel: 'Access Panel', comp_title: 'Start 3-Day Free Trial!', comp_sub: 'Select your delivery niche and we set up your AI and menu.', comp_company: 'Store / Restaurant Name:', comp_whatsapp: 'WhatsApp / Phone:', comp_niche: 'Delivery Niche:', comp_btn: 'Start Free Trial →', btn_subscribe: 'Upgrade', btn_install_short: 'Install App', btn_install_app: 'Install App', tab_orders: 'Kitchen', tab_fleet: 'Live GPS', tab_menu: 'Menu', tab_finance: 'Cashflow', menu_orders: 'Kitchen & Orders (Kanban)', menu_orders_sub: 'OSRM freight, prep & QR ticket', menu_fleet: 'Drivers & Live GPS', menu_fleet_sub: 'Real-time map & driver app', menu_menu: 'Menu, Stock & Freight', menu_menu_sub: 'Items, out-of-stock & KM fee', menu_finance: 'Finance & Cashflow', menu_finance_sub: 'Sales, expenses & charts', menu_wa: 'Connect WhatsApp', menu_wa_sub: 'Pairing code or QR Code', menu_ai: 'AI Persona & Voice', menu_ai_sub: 'Rules, voice & language', menu_sim: 'Live Simulator', menu_sim_sub: 'Test AI order flow', menu_sub: 'Billing & Plan', menu_sub_sub: 'Renew monthly plan' },
+      'es-ES': { brand_sub: 'Pedidos IA y Flota GPS', auth_title: 'Accede a tu Tienda', auth_sub: 'Pedidos IA, Cocina, Repartidores GPS y Caja', or_email: 'o usa tu correo', btn_login: 'Entrar', btn_register: 'Crear Cuenta', lbl_name: 'Tu Nombre:', lbl_email: 'Correo:', lbl_pass: 'Contraseña:', btn_enter_panel: 'Entrar al Panel', comp_title: '¡Activa 3 Días Gratis!', comp_sub: 'Elige tu rubro de Delivery y configuramos el menú e IA.', comp_company: 'Nombre del Restaurante / Tienda:', comp_whatsapp: 'WhatsApp / Teléfono:', comp_niche: 'Rubro de Delivery:', comp_btn: 'Empezar Gratis →', btn_subscribe: 'Suscribir', btn_install_short: 'Instalar App', btn_install_app: 'Instalar App', tab_orders: 'Cocina', tab_fleet: 'GPS En Vivo', tab_menu: 'Menú', tab_finance: 'Caja', menu_orders: 'Cocina y Pedidos (Kanban)', menu_orders_sub: 'Envío OSRM, cocina y ticket QR', menu_fleet: 'Repartidores y GPS', menu_fleet_sub: 'Mapa en vivo y app repartidor', menu_menu: 'Menú, Faltas y Envío', menu_menu_sub: 'Platos, agotados y tarifa KM', menu_finance: 'Finanzas y Caja', menu_finance_sub: 'Ventas, gastos y gráficos', menu_wa: 'Conectar WhatsApp', menu_wa_sub: 'Código o QR seguro', menu_ai: 'Personalidad y Voz', menu_ai_sub: 'Reglas, voz e idioma', menu_sim: 'Simulador en Vivo', menu_sim_sub: 'Prueba un pedido con la IA', menu_sub: 'Suscripción y Pago', menu_sub_sub: 'Renueva tu plan mensual' }
     };
 
     function mudarIdiomaUi(novo) {
@@ -1735,7 +1727,6 @@
     function fazerLogout() {
       if (!confirm("Sair da sua conta?")) return;
       clearInterval(intervalChecagem); clearInterval(intervalPolling); clearInterval(intervalFrota);
-      pararSireneSos();
       localStorage.removeItem('testazap_user'); location.reload();
     }
 
@@ -1757,7 +1748,6 @@
       document.getElementById(`aba-${aba}`)?.classList.remove('hidden');
       document.getElementById(`menu-item-${aba}`)?.classList.add('active-menu');
 
-      // FULLSCREEN TOTAL NO MAPA DA FROTA (IGUAL FOTO 2)
       const wrapper = document.getElementById('main-content-wrapper');
       const inner = document.getElementById('main-inner-wrapper');
       if (aba === 'frota') {
@@ -1797,7 +1787,7 @@
       if (aba === 'pedidos') carregarPedidosKanban();
       if (aba === 'frota') {
         inicializarMapaFrota(); carregarEntregadores(); carregarFrotaAoVivo(true);
-        intervalFrota = setInterval(() => carregarFrotaAoVivo(false), 4500);
+        intervalFrota = setInterval(() => carregarFrotaAoVivo(false), 6000);
       }
       if (aba === 'financeiro') carregarFinanceiro();
       lucide.createIcons();
@@ -1805,9 +1795,95 @@
 
     function iniciarPollingSeguro() {
       clearInterval(intervalPolling);
-      intervalPolling = setInterval(() => { if (!usuarioLogado || planoExpirado) return; carregarPedidosKanban(); }, 7000);
+      intervalPolling = setInterval(() => {
+        if (!usuarioLogado || planoExpirado) return;
+        carregarPedidosKanban();
+        verificarSosFrotaEmSegundoPlano();
+      }, 7000);
     }
 
+    // =========================================================
+    // RECEPTOR DE EMERGÊNCIA SOS DOS ENTREGADORES
+    // =========================================================
+    async function verificarSosFrotaEmSegundoPlano() {
+      try {
+        const res = await chamarApiLogistica("merchant_live_fleet");
+        if (res.status !== "success") return;
+        processarAlertasSos(res.entregadores || []);
+      } catch (e) {}
+    }
+
+    function processarAlertasSos(drivers) {
+      const emSos = drivers.filter(m => String(m.status_atual || '').startsWith('SOS|'));
+      const dot = document.getElementById('sos-ping-dot');
+      if (dot) dot.classList.toggle('hidden', emSos.length === 0);
+
+      for (const m of emSos) {
+        const key = `${m.id}_${m.status_atual}`;
+        if (!knownSosAlerts.has(key)) {
+          knownSosAlerts.add(key);
+          abrirModalAlertaSosLoja(m);
+          break;
+        }
+      }
+    }
+
+    function abrirModalAlertaSosLoja(m) {
+      activeSosDriver = m;
+      const partes = String(m.status_atual || '').split('|');
+      const tipo = partes[1] || 'Emergência';
+      const obs = partes[2] || 'Sem detalhes adicionais';
+
+      document.getElementById('sos-loja-motoboy-id').value = m.id;
+      document.getElementById('sos-loja-titulo').innerText = `🆘 ${m.nome} acionou o SOS!`;
+      document.getElementById('sos-loja-sub').innerText = `Ocorrência: ${tipo}`;
+      document.getElementById('sos-loja-motoboy').innerText = m.nome;
+      document.getElementById('sos-loja-tipo').innerText = tipo;
+      document.getElementById('sos-loja-obs').innerText = obs || 'Nenhuma observação informada';
+      document.getElementById('sos-loja-coords').innerText = (m.ultima_lat && m.ultima_lng) ? `${Number(m.ultima_lat).toFixed(5)}, ${Number(m.ultima_lng).toFixed(5)}` : 'Sem GPS';
+
+      const waNum = String(m.whatsapp || '').replace(/\D/g, '');
+      const zapLink = document.getElementById('sos-loja-zap-link');
+      if (waNum.length >= 10) {
+        zapLink.href = `https://wa.me/${waNum.length <= 11 ? '55' + waNum : waNum}`;
+        zapLink.classList.remove('hidden');
+      } else {
+        zapLink.classList.add('hidden');
+      }
+
+      document.getElementById('modal-sos-alerta-loja').classList.remove('hidden');
+      try { orderAlarmAudio.currentTime = 0; orderAlarmAudio.play().catch(()=>{}); } catch (e) {}
+      dispararNotificacaoNativa(`🆘 SOS MOTOBOY: ${m.nome}`, `Motivo: ${tipo} • ${obs}`, `sos-${m.id}`);
+      lucide.createIcons();
+    }
+
+    function verSosNoMapa() {
+      try { orderAlarmAudio.pause(); orderAlarmAudio.currentTime = 0; } catch (e) {}
+      document.getElementById('modal-sos-alerta-loja').classList.add('hidden');
+      mudarAba('frota');
+      setTimeout(() => {
+        if (mapaFrota && activeSosDriver?.ultima_lat && activeSosDriver?.ultima_lng) {
+          mapaFrota.setView([Number(activeSosDriver.ultima_lat), Number(activeSosDriver.ultima_lng)], 17);
+        }
+      }, 400);
+    }
+
+    async function encerrarAlertaSosLoja() {
+      try { orderAlarmAudio.pause(); orderAlarmAudio.currentTime = 0; } catch (e) {}
+      const id = document.getElementById('sos-loja-motoboy-id').value;
+      document.getElementById('modal-sos-alerta-loja').classList.add('hidden');
+      if (!id) return;
+      try {
+        await chamarApiLogistica("merchant_limpar_sos", { entregador_id: id });
+        document.getElementById('sos-ping-dot')?.classList.add('hidden');
+        mostrarToast("✅ Ocorrência SOS encerrada!");
+        if (!document.getElementById('aba-frota').classList.contains('hidden')) carregarFrotaAoVivo(false);
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // KANBAN COZINHA & IMPRESSÃO QR VETORIAL (SVG)
+    // =========================================================
     async function carregarPedidosKanban() {
       try {
         const res = await chamarApiSaas("get_active_orders");
@@ -1821,7 +1897,10 @@
             }
           });
           if (!initialOrdersLoaded) initialOrdersLoaded = true;
-          if (novoPedido) { playIncomingOrderAlarm(novoPedido); dispararNotificacaoPedido(novoPedido); }
+          if (novoPedido) {
+            playIncomingOrderAlarm(novoPedido);
+            dispararNotificacaoNativa(`🍔 Novo Pedido #${novoPedido.id}!`, `Cliente: ${novoPedido.nome_cliente}\n${novoPedido.itens}\nTotal: ${formatarMoeda(novoPedido.total)}`, `pedido-${novoPedido.id}`);
+          }
           pedidosCache = orders;
           document.getElementById('badge-pedidos-count').innerText = orders.filter(p => p.status !== 'concluido').length;
           renderizarKanbanPedidos();
@@ -1951,15 +2030,15 @@
           if (modo === 'precificar') {
             document.getElementById('precificar-frete').value = Number(res.valor_frete).toFixed(2);
             const info = document.getElementById('precificar-osrm-info');
-            info.innerText = `🛵 Rota OSRM (${res.fonte || 'IBGE'}): ${res.distancia_km} km • ~${res.duracao_min} min • Frete ${formatarMoeda(res.valor_frete)}`;
+            info.innerText = `🛵 ${res.fonte || 'IBGE'} + OSRM: ${res.distancia_km} km • ~${res.duracao_min} min • Frete ${formatarMoeda(res.valor_frete)}`;
             info.classList.remove('hidden'); atualizarTotalPrecificar();
           } else {
             document.getElementById('pman-frete').value = Number(res.valor_frete).toFixed(2);
             document.getElementById('pman-lat').value = res.destino_coords?.lat || '';
             document.getElementById('pman-lng').value = res.destino_coords?.lng || '';
-            mostrarToast(`🛵 Distância: ${res.distancia_km} km • Frete ${formatarMoeda(res.valor_frete)}`);
+            mostrarToast(`🛵 Distância (${res.fonte || 'IBGE'}): ${res.distancia_km} km • Frete ${formatarMoeda(res.valor_frete)}`);
           }
-        } else alert(res.message || "Endereço não localizado pelo IBGE.");
+        } else alert(res.message || "Endereço não encontrado.");
       } catch (e) { alert("Erro ao calcular rota no OSRM."); }
       finally { btn.disabled = false; btn.innerText = orig; }
     }
@@ -2000,10 +2079,7 @@
 
     function imprimirComandaTermica(orderId) {
       const p = pedidosCache.find(i => i.id == orderId); if (!p) return;
-      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0);
-      const emp = usuarioLogado?.nome_empresa || 'DELIVERY';
-      const codeVal = p.codigo_bipagem || `TZ-${p.id}`;
-
+      const sub = parseFloat(p.subtotal || 0), frete = parseFloat(p.frete || 0), emp = usuarioLogado?.nome_empresa || 'DELIVERY', codeVal = p.codigo_bipagem || `TZ-${p.id}`;
       let qrHtml = '';
       if (typeof window.qrcode === 'function') {
         const qr = window.qrcode(0, 'M');
@@ -2049,7 +2125,6 @@
       document.getElementById('alarm-ping-dot').classList.remove('hidden');
       try { orderAlarmAudio.currentTime = 0; orderAlarmAudio.play().catch(()=>{}); } catch (e) {}
     }
-
     function stopIncomingOrderAlarm() {
       try { orderAlarmAudio.pause(); orderAlarmAudio.currentTime = 0; } catch (e) {}
       document.getElementById('modal-novo-pedido-alert').classList.add('hidden');
@@ -2057,7 +2132,7 @@
     }
 
     // =========================================================
-    // FROTA FULLSCREEN, SOS DA LOJA & RASTREAMENTO GPS AO VIVO
+    // FROTA FULLSCREEN & RASTREAMENTO GPS AO VIVO
     // =========================================================
     function inicializarMapaFrota() {
       const container = document.getElementById('mapa-frota-delivery');
@@ -2090,26 +2165,21 @@
         return;
       }
       box.innerHTML = entregadoresCache.map(m => {
+        const ehSos = String(m.status_atual || '').startsWith('SOS|');
         const emRota = m.status_atual === 'em_rota';
-        const temSos = m.status_atual === 'sos_alerta';
         const pingTxt = m.ultimo_ping ? new Date(m.ultimo_ping).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) : 'Sem GPS';
         const waNum = String(m.whatsapp || '').replace(/\D/g, '');
         const msgMoto = encodeURIComponent(`Fala ${m.nome}! Acesse seu App de Entregas da *${usuarioLogado?.nome_empresa || 'Loja'}*:\n\n📲 Link: ${URL_APP_ENTREGADOR}\n📱 Seu WhatsApp: ${m.whatsapp}\n🔑 Seu PIN: ${m.pin_acesso}`);
-        
-        let statusTag = `<span class="h-2 w-2 rounded-full bg-blue-500"></span>`;
-        if (temSos) statusTag = `<span class="h-2.5 w-2.5 rounded-full bg-red-600 animate-ping"></span>`;
-        else if (emRota) statusTag = `<span class="h-2 w-2 rounded-full bg-wa-green animate-ping"></span>`;
-
         return `
-          <div class="p-3 rounded-xl bg-wa-sidebarLight/80 dark:bg-wa-sidebarDark border ${temSos ? 'border-red-500 bg-red-500/10' : 'border-wa-borderLight dark:border-wa-borderDark'} space-y-2 text-xs">
+          <div class="p-3 rounded-xl ${ehSos ? 'bg-red-500/15 border-2 border-red-600' : 'bg-wa-sidebarLight/80 dark:bg-wa-sidebarDark border border-wa-borderLight dark:border-wa-borderDark'} space-y-2 text-xs">
             <div class="flex justify-between items-start">
               <div>
                 <div class="flex items-center gap-1.5">
-                  ${statusTag}
-                  <strong class="text-sm ${temSos ? 'text-red-500 font-black' : ''}">${escapeHtml(m.nome)} ${temSos ? '🚨 SOS' : ''}</strong>
+                  <span class="h-2 w-2 rounded-full ${ehSos ? 'bg-red-600 animate-ping' : (emRota ? 'bg-wa-green animate-ping' : 'bg-blue-500')}"></span>
+                  <strong class="text-sm">${ehSos ? '🆘 ' : ''}${escapeHtml(m.nome)}</strong>
                 </div>
                 <p class="text-[11px] text-neutral-500 font-mono">📱 ${escapeHtml(m.whatsapp)} • PIN: <b>${escapeHtml(m.pin_acesso)}</b></p>
-                <p class="text-[10px] text-neutral-400">${escapeHtml(m.veiculo || 'Moto')} • GPS: ${pingTxt} ${m.ultima_velocidade ? `(${m.ultima_velocidade} km/h)` : ''}</p>
+                <p class="text-[10px] ${ehSos ? 'text-red-500 font-bold' : 'text-neutral-400'}">${ehSos ? escapeHtml(m.status_atual.split('|')[1] || 'SOS') : escapeHtml(m.veiculo || 'Moto')} • GPS: ${pingTxt} ${m.ultima_velocidade ? `(${m.ultima_velocidade} km/h)` : ''}</p>
               </div>
               <button onclick="excluirEntregador(${m.id})" class="text-neutral-400 hover:text-red-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
@@ -2122,28 +2192,19 @@
 
     async function salvarNovoMotoboy(e) {
       e.preventDefault();
-      await chamarApiLogistica("add_entregador", {
-        nome: document.getElementById('moto-nome').value.trim(),
-        whatsapp: document.getElementById('moto-whats').value.trim(),
-        pin_acesso: document.getElementById('moto-pin').value.trim(),
-        veiculo: document.getElementById('moto-veiculo').value
-      });
+      await chamarApiLogistica("add_entregador", { nome: document.getElementById('moto-nome').value.trim(), whatsapp: document.getElementById('moto-whats').value.trim(), pin_acesso: document.getElementById('moto-pin').value.trim(), veiculo: document.getElementById('moto-veiculo').value });
       document.getElementById('modal-novo-motoboy').classList.add('hidden');
       ['moto-nome','moto-whats','moto-pin'].forEach(id => document.getElementById(id).value = '');
-      mostrarToast("✅ Motoboy cadastrado!");
-      carregarEntregadores();
+      mostrarToast("✅ Motoboy cadastrado!"); carregarEntregadores();
     }
 
     async function excluirEntregador(id) {
       if (!confirm("Remover este entregador?")) return;
-      await chamarApiLogistica("delete_entregador", { entregador_id: id });
-      carregarEntregadores();
+      await chamarApiLogistica("delete_entregador", { entregador_id: id }); carregarEntregadores();
     }
 
     function copiarLinkEntregador() {
-      const inp = document.getElementById('link-app-entregador');
-      inp.select();
-      navigator.clipboard.writeText(inp.value);
+      const inp = document.getElementById('link-app-entregador'); inp.select(); navigator.clipboard.writeText(inp.value);
       mostrarToast("✅ Link do App do Motoboy copiado!");
     }
 
@@ -2152,182 +2213,352 @@
       try {
         const res = await chamarApiLogistica("merchant_live_fleet");
         if (res.status !== "success") return;
+        processarAlertasSos(res.entregadores || []);
+
         camadaFrota.clearLayers();
         const bounds = [];
 
-        // 1. Pino da Loja
         if (usuarioLogado?.lat_loja && usuarioLogado?.lng_loja) {
-          const cLoja = [Number(usuarioLogado.lat_loja), Number(usuarioLogado.lng_loja)];
-          bounds.push(cLoja);
-          const iconeLoja = L.divIcon({
-            className: 'pin-loja',
-            html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.5);font-size:16px;">🏪</div>`,
-            iconSize: [34,34], iconAnchor: [17,17]
-          });
+          const cLoja = [Number(usuarioLogado.lat_loja), Number(usuarioLogado.lng_loja)]; bounds.push(cLoja);
+          const iconeLoja = L.divIcon({ className: 'pin-loja', html: `<div style="background:#2563eb;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.5);font-size:16px;">🏪</div>`, iconSize: [34,34], iconAnchor: [17,17] });
           L.marker(cLoja, { icon: iconeLoja }).bindPopup(`<strong>🏪 ${escapeHtml(usuarioLogado.nome_empresa)}</strong>`).addTo(camadaFrota);
         }
 
-        // Checagem de SOS Ativo nos motoboys
-        let motoboyEmAlerta = null;
-
-        // 2. Pinos dos Motoboys
         (res.entregadores || []).forEach(m => {
           if (!m.ultima_lat || !m.ultima_lng) return;
-          const pos = [Number(m.ultima_lat), Number(m.ultima_lng)];
-          bounds.push(pos);
-
-          const isSos = (m.status_atual === 'sos_alerta');
-          if (isSos) motoboyEmAlerta = m;
-
-          const iconeMoto = L.divIcon({
-            className: isSos ? 'pin-moto-sos siren-active' : 'pin-moto',
-            html: isSos
-              ? `<div style="background:#dc2626;color:#fff;padding:5px 10px;border-radius:999px;border:3px solid #fff;box-shadow:0 0 20px #ef4444;font-weight:900;font-size:12px;white-space:nowrap;">🚨 SOS: ${escapeHtml(m.nome.split(' ')[0])}</div>`
-              : `<div style="background:#EA1D2C;color:#fff;padding:4px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.6);font-weight:900;font-size:11px;white-space:nowrap;">🛵 ${escapeHtml(m.nome.split(' ')[0])}</div>`,
-            iconAnchor: [30, 14]
-          });
-
+          const pos = [Number(m.ultima_lat), Number(m.ultima_lng)]; bounds.push(pos);
+          const ehSos = String(m.status_atual || '').startsWith('SOS|');
+          const iconeMoto = L.divIcon({ className: 'pin-moto', html: `<div style="background:${ehSos ? '#dc2626' : '#EA1D2C'};color:#fff;padding:4px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.6);font-weight:900;font-size:11px;white-space:nowrap;">${ehSos ? '🆘 SOS:' : '🛵'} ${escapeHtml(m.nome.split(' ')[0])}</div>`, iconAnchor: [30, 14] });
           const pingStr = m.ultimo_ping ? new Date(m.ultimo_ping).toLocaleTimeString('pt-BR') : '--';
-          L.marker(pos, { icon: iconeMoto })
-            .bindPopup(`<strong>${isSos ? '🚨 ALERTA SOS: ' : '🛵 '}${escapeHtml(m.nome)}</strong><br>Velocidade: ${m.ultima_velocidade || 0} km/h<br>Último GPS: ${pingStr}`)
-            .addTo(camadaFrota);
+          L.marker(pos, { icon: iconeMoto }).bindPopup(`<strong>${ehSos ? '🆘 SOS ' : '🛵 '}${escapeHtml(m.nome)}</strong><br>Velocidade: ${m.ultima_velocidade || 0} km/h<br>Último GPS: ${pingStr}`).addTo(camadaFrota);
         });
 
-        // 3. Pinos dos Pedidos em rota
         (res.pedidos_em_rota || []).forEach(p => {
           if (!p.latitude || !p.longitude) return;
-          const pos = [Number(p.latitude), Number(p.longitude)];
-          bounds.push(pos);
-          const iconePed = L.divIcon({
-            className: 'pin-ped',
-            html: `<div style="background:#f59e0b;color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(0,0,0,0.5);">#${p.ordem_entrega || p.id}</div>`,
-            iconSize: [26,26], iconAnchor: [13,13]
-          });
-          L.marker(pos, { icon: iconePed })
-            .bindPopup(`<strong>Pedido #${p.id} (Parada ${p.ordem_entrega || '-'})</strong><br>${escapeHtml(p.nome_cliente)}<br>${escapeHtml(p.endereco_entrega)}`)
-            .addTo(camadaFrota);
+          const pos = [Number(p.latitude), Number(p.longitude)]; bounds.push(pos);
+          const iconePed = L.divIcon({ className: 'pin-ped', html: `<div style="background:#f59e0b;color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(0,0,0,0.5);">#${p.ordem_entrega || p.id}</div>`, iconSize: [26,26], iconAnchor: [13,13] });
+          L.marker(pos, { icon: iconePed }).bindPopup(`<strong>Pedido #${p.id} (Parada ${p.ordem_entrega || '-'})</strong><br>${escapeHtml(p.nome_cliente)}<br>${escapeHtml(p.endereco_entrega)}`).addTo(camadaFrota);
         });
 
-        // Disparo e gestão visual do Alerta SOS na Loja
-        gerenciarAlertaSosLoja(motoboyEmAlerta);
-
-        if (ajustarZoom && bounds.length > 0) {
-          mapaFrota.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
-        }
+        if (ajustarZoom && bounds.length > 0) mapaFrota.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
       } catch (e) {}
     }
 
     // =========================================================
-    // SIRENE SONORA & MODAL SOS DE EMERGÊNCIA DA LOJA
+    // CARDÁPIO, FINANCEIRO, WHATSAPP, SIMULADOR & PIX
     // =========================================================
-    function gerenciarAlertaSosLoja(motoboy) {
-      const badgeHeader = document.getElementById('indicador-sos-header');
-      const badgeDot = document.getElementById('sos-badge-dot');
+    function aplicarModeloNicho(confirmar = false) {
+      const n = document.getElementById('ai-nicho').value;
+      if (confirmar && !confirm(`Carregar cardápio modelo de "${n}"?`)) return;
+      const p = getPresetNicho(n);
+      document.getElementById('ai-nome').value = p.ai_nome; document.getElementById('ai-prompt').value = p.regras;
+      catalogoCache = JSON.parse(JSON.stringify(p.itens)); renderizarCatalogo();
+      mostrarToast("✨ Cardápio modelo aplicado! Salve para atualizar a IA.");
+    }
 
-      if (motoboy) {
-        motoboySosAtivo = motoboy;
-        badgeHeader?.classList.remove('hidden');
-        badgeDot?.classList.remove('hidden');
+    function carregarItensModelo() {
+      const p = getPresetNicho(document.getElementById('ai-nicho').value || usuarioLogado?.nicho || '');
+      catalogoCache = JSON.parse(JSON.stringify(p.itens)); renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+    }
 
-        // Se o modal ainda não estiver aberto, abre e dispara sirene
-        const modal = document.getElementById('modal-sos-alerta-loja');
-        if (modal && modal.classList.contains('hidden')) {
-          dispararSireneSos();
-          document.getElementById('sos-alerta-titulo').innerText = `🚨 SOS: ${motoboy.nome}`;
-          document.getElementById('sos-alerta-hora').innerText = `Ocorrência registrada às ${new Date().toLocaleTimeString('pt-BR')}`;
-          document.getElementById('sos-alerta-motoboy').innerText = motoboy.nome;
-          document.getElementById('sos-alerta-tipo').innerText = motoboy.sos_motivo || 'Emergência / Queda';
-          document.getElementById('sos-alerta-obs').innerText = motoboy.sos_obs || 'Sem observações adicionais';
-          document.getElementById('sos-alerta-coords').innerText = `${Number(motoboy.ultima_lat).toFixed(5)}, ${Number(motoboy.ultima_lng).toFixed(5)}`;
-          
-          const waLimpo = String(motoboy.whatsapp || '').replace(/\D/g, '');
-          document.getElementById('sos-alerta-link-wa').href = `https://wa.me/${waLimpo.length <= 11 ? '55' + waLimpo : waLimpo}?text=${encodeURIComponent('Recebemos seu alerta de SOS aqui na loja! Como você está? Precisa de ajuda?')}`;
+    function carregarCatalogoDoBanco(raw) {
+      try { const p = JSON.parse(raw); if (Array.isArray(p)) { catalogoCache = p; return; } } catch (e) {}
+      catalogoCache = [];
+    }
 
-          modal.classList.remove('hidden');
-        }
+    function renderizarCatalogo() {
+      const catBox = document.getElementById('catalogo-categorias'), list = document.getElementById('lista-catalogo');
+      if (!catBox || !list) return;
+      const cats = ['Todos', ...new Set(catalogoCache.map(i => i.cat || 'Geral'))];
+      catBox.innerHTML = cats.map(c => `<button onclick="filtrarCatCatalogo('${escapeHtml(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${c === catFiltroAtual ? 'bg-wa-green text-white shadow' : 'bg-wa-sidebarLight dark:bg-wa-sidebarDark'}">${escapeHtml(c)}</button>`).join('');
+      const filtrados = catFiltroAtual === 'Todos' ? catalogoCache : catalogoCache.filter(i => (i.cat || 'Geral') === catFiltroAtual);
+      if (filtrados.length === 0) { list.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">Nenhum item no cardápio.</div>`; return; }
+      list.innerHTML = filtrados.map(item => {
+        const ativo = item.ativo !== false;
+        return `
+          <div class="p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${ativo ? 'bg-wa-sidebarLight/60 dark:bg-wa-sidebarDark border-wa-borderLight dark:border-wa-borderDark' : 'bg-red-500/5 border-red-500/30 opacity-75'}">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 text-neutral-500">${escapeHtml(item.cat || 'Geral')}</span>
+                <h4 class="font-bold text-sm mt-1 ${ativo ? '' : 'line-through text-red-500'}">${escapeHtml(item.nome)}</h4>
+                ${item.desc ? `<p class="text-[11px] text-neutral-500">${escapeHtml(item.desc)}</p>` : ''}
+              </div>
+              <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400 font-mono">${formatarMoeda(item.preco)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-wa-borderLight dark:border-wa-borderDark text-xs">
+              <button onclick="alternarDisponivelItem(${item.id})" class="px-2.5 py-0.5 rounded text-[11px] font-bold ${ativo ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-500'}">${ativo ? '● Disponível' : '✕ Esgotado'}</button>
+              <div class="flex items-center gap-1">
+                <button onclick="abrirModalItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-wa-green"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="excluirItemCatalogo(${item.id})" class="p-1 text-neutral-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function filtrarCatCatalogo(c) { catFiltroAtual = c; renderizarCatalogo(); }
+    function toggleCatCustom(v) { document.getElementById('cat-item-cat-custom').className = v === '__custom__' ? "w-full mt-2 bg-wa-sidebarLight dark:bg-wa-sidebarDark px-3.5 py-2.5 rounded-lg border border-wa-borderLight dark:border-wa-borderDark text-xs" : "hidden"; }
+
+    function abrirModalItemCatalogo(editId = null) {
+      const sel = document.getElementById('cat-item-cat'), inp = document.getElementById('cat-item-cat-custom');
+      inp.classList.add('hidden'); inp.value = '';
+      if (editId) {
+        const i = catalogoCache.find(x => x.id === editId); if (!i) return;
+        document.getElementById('cat-item-id').value = i.id;
+        if (Array.from(sel.options).some(o => o.value === i.cat)) sel.value = i.cat;
+        else { sel.value = '__custom__'; inp.classList.remove('hidden'); inp.value = i.cat; }
+        document.getElementById('cat-item-nome').value = i.nome; document.getElementById('cat-item-preco').value = i.preco;
+        document.getElementById('cat-item-desc').value = i.desc || ''; document.getElementById('cat-item-ativo').checked = i.ativo !== false;
       } else {
-        motoboySosAtivo = null;
-        badgeHeader?.classList.add('hidden');
-        badgeDot?.classList.add('hidden');
-        pararSireneSos();
+        document.getElementById('cat-item-id').value = ''; sel.value = 'Lanches / Pizzas';
+        ['cat-item-nome','cat-item-preco','cat-item-desc'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('cat-item-ativo').checked = true;
       }
+      document.getElementById('modal-item-catalogo').classList.remove('hidden');
     }
 
-    function dispararSireneSos() {
-      if (sosSirenInterval) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        sosAudioContext = new AudioCtx();
+    function salvarItemCatalogo(e) {
+      e.preventDefault();
+      const idStr = document.getElementById('cat-item-id').value, selCat = document.getElementById('cat-item-cat').value;
+      const obj = { id: idStr ? Number(idStr) : Date.now(), cat: (selCat === '__custom__' ? document.getElementById('cat-item-cat-custom').value.trim() : selCat) || 'Geral', nome: document.getElementById('cat-item-nome').value.trim(), preco: parseFloat(document.getElementById('cat-item-preco').value || 0), desc: document.getElementById('cat-item-desc').value.trim(), ativo: document.getElementById('cat-item-ativo').checked };
+      if (idStr) { const idx = catalogoCache.findIndex(i => i.id === Number(idStr)); if (idx >= 0) catalogoCache[idx] = obj; }
+      else catalogoCache.push(obj);
+      document.getElementById('modal-item-catalogo').classList.add('hidden');
+      renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+    }
 
-        sosSirenInterval = setInterval(() => {
-          if (!sosAudioContext) return;
-          const osc = sosAudioContext.createOscillator();
-          const gain = sosAudioContext.createGain();
-          osc.connect(gain);
-          gain.connect(sosAudioContext.destination);
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(650, sosAudioContext.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(1200, sosAudioContext.currentTime + 0.35);
-          gain.gain.setValueAtTime(0.3, sosAudioContext.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, sosAudioContext.currentTime + 0.38);
-          osc.start();
-          osc.stop(sosAudioContext.currentTime + 0.39);
-        }, 800);
+    function alternarDisponivelItem(id) {
+      const idx = catalogoCache.findIndex(i => i.id === id); if (idx < 0) return;
+      catalogoCache[idx].ativo = !catalogoCache[idx].ativo; renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+    function excluirItemCatalogo(id) {
+      if (!confirm("Excluir item?")) return;
+      catalogoCache = catalogoCache.filter(i => i.id !== id); renderizarCatalogo(); salvarTudoNoBanco('btn-salvar-precos', true);
+    }
+
+    async function carregarFinanceiro() {
+      try { const res = await chamarApiSaas("get_financeiro"); if (res.status === "success") { financeiroCache = res.items || []; renderizarFinanceiro(); } } catch (e) {}
+    }
+
+    function mudarPeriodoFinanceiro(p) {
+      periodoFinAtual = p;
+      ['dia','semana','mes','ano'].forEach(x => document.getElementById(`fin-btn-${x}`).className = x === p ? "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-green text-white transition" : "px-4 py-2 rounded-xl text-xs font-semibold bg-wa-sidebarLight dark:bg-wa-sidebarDark transition");
+      renderizarFinanceiro();
+    }
+
+    function renderizarFinanceiro() {
+      const agora = new Date(), hojeStr = getHojeIsoLocal();
+      const dSem = new Date(agora); dSem.setDate(dSem.getDate() - 6);
+      const semIni = `${dSem.getFullYear()}-${String(dSem.getMonth()+1).padStart(2,'0')}-${String(dSem.getDate()).padStart(2,'0')}`;
+      const filtrados = financeiroCache.filter(item => {
+        const dStr = String(item.data_movimento || '').slice(0, 10); if (!dStr) return false;
+        const [y, m] = dStr.split('-').map(Number);
+        if (periodoFinAtual === 'dia') return dStr === hojeStr;
+        if (periodoFinAtual === 'semana') return dStr >= semIni && dStr <= hojeStr;
+        if (periodoFinAtual === 'mes') return y === agora.getFullYear() && (m - 1) === agora.getMonth();
+        if (periodoFinAtual === 'ano') return y === agora.getFullYear();
+        return true;
+      });
+      let inT = 0, outT = 0; const mD = {}, mP = {};
+      filtrados.forEach(f => {
+        const v = Number(f.valor || 0), dL = String(f.data_movimento).slice(5, 10).split('-').reverse().join('/');
+        if (!mD[dL]) mD[dL] = { in: 0, out: 0 };
+        if (f.tipo === 'entrada') { inT += v; mD[dL].in += v; mP[f.forma_pagamento || 'Outros'] = (mP[f.forma_pagamento || 'Outros'] || 0) + v; }
+        else { outT += v; mD[dL].out += v; }
+      });
+      document.getElementById('fin-total-entradas').innerText = formatarMoeda(inT);
+      document.getElementById('fin-total-saidas').innerText = formatarMoeda(outT);
+      const sEl = document.getElementById('fin-saldo-liquido');
+      sEl.innerText = formatarMoeda(inT - outT);
+      sEl.className = `text-2xl font-extrabold mt-1 ${inT >= outT ? 'text-emerald-500' : 'text-red-500'}`;
+
+      document.getElementById('lista-financeiro').innerHTML = filtrados.length ? filtrados.map(f => `
+        <div class="py-2.5 flex justify-between items-center gap-2">
+          <div><p class="font-semibold">${f.tipo === 'entrada' ? '🟢' : '🔴'} ${escapeHtml(f.descricao)}</p><p class="text-[10px] text-neutral-400">${String(f.data_movimento).slice(0,10).split('-').reverse().join('/')} • ${escapeHtml(f.forma_pagamento||'-')}</p></div>
+          <div class="flex items-center gap-2"><span class="font-bold font-mono ${f.tipo === 'entrada' ? 'text-emerald-500' : 'text-red-500'}">${formatarMoeda(f.valor)}</span><button onclick="deletarFinanceiro(${f.id})" class="text-neutral-400 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+        </div>`).join('') : `<p class="py-6 text-center text-neutral-400">Nenhuma movimentação.</p>`;
+
+      const labels = Object.keys(mD).reverse(), tC = document.documentElement.classList.contains('dark') ? '#9ca3af' : '#4b5563';
+      if (chartBarrasInst) chartBarrasInst.destroy();
+      chartBarrasInst = new Chart(document.getElementById('grafico-barras'), { type: 'bar', data: { labels: labels.length ? labels : ['-'], datasets: [{ label: 'Entradas', data: labels.map(l => mD[l].in), backgroundColor: '#10b981', borderRadius: 4 }, { label: 'Saídas', data: labels.map(l => mD[l].out), backgroundColor: '#EA1D2C', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tC } } } } });
+      const pL = Object.keys(mP);
+      if (chartPagInst) chartPagInst.destroy();
+      chartPagInst = new Chart(document.getElementById('grafico-pagamentos'), { type: 'doughnut', data: { labels: pL.length ? pL : ['-'], datasets: [{ data: pL.length ? Object.values(mP) : [1], backgroundColor: ['#EA1D2C','#FF6B00','#10b981','#3b82f6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tC } } } } });
+      lucide.createIcons();
+    }
+
+    async function salvarMovimentacaoFinanceira(e) {
+      e.preventDefault();
+      await chamarApiSaas("add_financeiro", { tipo: document.getElementById('fin-form-tipo').value, descricao: document.getElementById('fin-form-desc').value.trim(), categoria: document.getElementById('fin-form-cat').value.trim() || 'Geral', valor: parseFloat(document.getElementById('fin-form-valor').value || 0), data_movimento: document.getElementById('fin-form-data').value, forma_pagamento: document.getElementById('fin-form-pag').value });
+      document.getElementById('modal-novo-financeiro').classList.add('hidden'); carregarFinanceiro();
+    }
+    async function deletarFinanceiro(id) {
+      if (!confirm("Excluir lançamento?")) return;
+      await chamarApiSaas("delete_financeiro", { financeiro_id: id }); carregarFinanceiro();
+    }
+
+    async function salvarTudoNoBanco(idBtn, silencioso = false) {
+      if (!usuarioLogado) return;
+      const btn = document.getElementById(idBtn), orig = btn?.innerHTML;
+      if (btn && !silencioso) { btn.disabled = true; btn.innerText = "..."; }
+      const endLoja = document.getElementById('loja-endereco').value.trim();
+      if (endLoja && !document.getElementById('loja-lat').value) await geocodificarEnderecoLoja('cardapio');
+      try {
+        const data = await chamarApiSaas("salvar_configuracoes", {
+          ai_nome: document.getElementById('ai-nome').value.trim(), voice_id: document.getElementById('ai-voice').value,
+          idioma: document.getElementById('ai-idioma').value, nicho: document.getElementById('ai-nicho').value,
+          regras_atendimento: document.getElementById('ai-prompt').value.trim(), observacoes_dia: document.getElementById('obs-dia').value.trim(),
+          chave_pix: document.getElementById('pix-chave').value.trim(), endereco_loja: endLoja,
+          lat_loja: document.getElementById('loja-lat').value || null, lng_loja: document.getElementById('loja-lng').value || null,
+          taxa_entrega_fixa: parseFloat(document.getElementById('loja-taxa-fixa').value || 5),
+          taxa_por_km: parseFloat(document.getElementById('loja-taxa-km').value || 2), tabela_precos: JSON.stringify(catalogoCache)
+        });
+        if (data.status === "success" && data.user) {
+          usuarioLogado = data.user; localStorage.setItem('testazap_user', JSON.stringify(data.user));
+          atualizarTextosContaUI(data.user); if (!silencioso) mostrarToast("✅ Cardápio, Loja e IA salvos!");
+        }
+      } finally { if (btn && !silencioso) { btn.disabled = false; btn.innerHTML = orig; lucide.createIcons(); } }
+    }
+
+    async function enviarSimulacao(e) {
+      e.preventDefault();
+      const inp = document.getElementById('simulador-input'), msg = inp.value.trim();
+      if (!msg || !usuarioLogado) return;
+      const chat = document.getElementById('chat-messages');
+      chat.innerHTML += `<div class="flex justify-end"><div class="bg-wa-green text-white p-3 rounded-2xl rounded-tr-none max-w-[80%]">${escapeHtml(msg)}</div></div>`;
+      inp.value = ""; inp.disabled = true; chat.scrollTop = chat.scrollHeight;
+      try {
+        const d = await chamarApiSaas("simular_chat", { message: msg });
+        chat.innerHTML += `<div class="flex items-start gap-2"><div class="bg-wa-sidebarLight dark:bg-wa-sidebarDark p-3 rounded-2xl rounded-tl-none max-w-[80%] whitespace-pre-wrap">${escapeHtml(d.reply || "...")}</div></div>`;
+      } finally { inp.disabled = false; inp.focus(); chat.scrollTop = chat.scrollHeight; }
+    }
+    function limparChatSimulador() { document.getElementById('chat-messages').innerHTML = `<div class="p-3 text-neutral-400">Chat limpo.</div>`; }
+
+    async function gerarPixMensalidade() {
+      if (!usuarioLogado) return;
+      const btn = document.getElementById('btn-gerar-pix'), vStr = parseInt(usuarioLogado.meses_pagos || 0, 10) < 3 ? '39,90' : '89,90';
+      btn.disabled = true; btn.innerHTML = "...";
+      try {
+        const res = await fetch(N8N_WEBHOOK_PIX, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: usuarioLogado.id, email: usuarioLogado.email }) });
+        const d = await res.json();
+        if (d.pix_copia_cola) {
+          document.getElementById('area-pix-gerado').classList.remove('hidden');
+          document.getElementById('pix-copia-cola-input').value = d.pix_copia_cola;
+          if (d.qr_code_base64) { const i = document.getElementById('pix-qrcode-img'); i.src = d.qr_code_base64.startsWith('data:') ? d.qr_code_base64 : `data:image/png;base64,${d.qr_code_base64}`; i.classList.remove('hidden'); }
+          btn.innerHTML = `PIX R$ ${d.valor_reais || vStr} Gerado!`;
+        }
+      } catch (e) { btn.disabled = false; btn.innerHTML = `Gerar PIX de R$ ${vStr}`; }
+    }
+    function copiarPix() { const i = document.getElementById('pix-copia-cola-input'); i.select(); navigator.clipboard.writeText(i.value); mostrarToast("✅ PIX copiado!"); }
+
+    function alternarModoConexao(modo) {
+      const bC = document.getElementById('modo-conexao-codigo'), bQ = document.getElementById('modo-conexao-qrcode');
+      const tC = document.getElementById('tab-conn-codigo'), tQ = document.getElementById('tab-conn-qrcode');
+      if (modo === 'codigo') {
+        bC.classList.remove('hidden'); bQ.classList.add('hidden');
+        tC.className = "flex-1 py-2.5 px-3 rounded-lg bg-wa-green text-white shadow transition flex items-center justify-center gap-1.5";
+        tQ.className = "flex-1 py-2.5 px-3 rounded-lg text-neutral-500 transition flex items-center justify-center gap-1.5";
+      } else {
+        bQ.classList.remove('hidden'); bC.classList.add('hidden');
+        tQ.className = "flex-1 py-2.5 px-3 rounded-lg bg-wa-green text-white shadow transition flex items-center justify-center gap-1.5";
+        tC.className = "flex-1 py-2.5 px-3 rounded-lg text-neutral-500 transition flex items-center justify-center gap-1.5";
+      }
+      lucide.createIcons();
+    }
+
+    async function gerarConexaoWhatsApp(modo = 'codigo') {
+      const inst = document.getElementById('instanceName').value.trim().toLowerCase(); if (!inst) return;
+      let num = '';
+      if (modo === 'codigo') {
+        num = (document.getElementById('wa-numero-pareamento').value || '').replace(/\D/g, '');
+        if (num.length < 10) return alert("Digite seu WhatsApp com DDD.");
+        if (num.length <= 11) num = '55' + num;
+      }
+      const qI = document.getElementById('qr-image'), qL = document.getElementById('qr-loading'), qP = document.getElementById('qr-placeholder');
+      const cL = document.getElementById('codigo-loading'), cP = document.getElementById('codigo-placeholder'), cR = document.getElementById('codigo-resultado');
+      if (modo === 'codigo') { cP.classList.add('hidden'); cR.classList.add('hidden'); cL.classList.remove('hidden'); }
+      else { qP.classList.add('hidden'); qI.classList.add('hidden'); qL.classList.remove('hidden'); }
+      try {
+        const res = await fetch(N8N_WEBHOOK_QR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create_and_connect_instance", instanceName: inst, whatsappNumber: num }) });
+        const d = await res.json();
+        cL.classList.add('hidden'); qL.classList.add('hidden');
+        if (d.status === 'open' || d.status === 'connected') return exibirTelaConectado(inst);
+        if (modo === 'codigo') {
+          if (d.pairingCode) {
+            const raw = String(d.pairingCode).replace(/[^a-zA-Z0-9]/g, '').toUpperCase(); pairingCodeAtualLimpo = raw;
+            document.getElementById('pairing-code-display').innerText = raw.length === 8 ? `${raw.slice(0,4)}-${raw.slice(4)}` : d.pairingCode;
+            cR.classList.remove('hidden'); iniciarVerificacaoStatus(inst);
+          } else { cP.classList.remove('hidden'); alert("Não foi possível gerar o código. Tente pelo QR Code."); }
+        } else if (d.qrcode) {
+          qI.src = d.qrcode.startsWith('data:') ? d.qrcode : `data:image/png;base64,${d.qrcode}`;
+          qI.classList.remove('hidden'); iniciarVerificacaoStatus(inst);
+        } else qP.classList.remove('hidden');
+      } catch (e) { cL.classList.add('hidden'); qL.classList.add('hidden'); }
+    }
+
+    function copiarCodigoPareamento() {
+      if (!pairingCodeAtualLimpo) return;
+      navigator.clipboard.writeText(pairingCodeAtualLimpo); mostrarToast("✅ Código copiado!");
+    }
+
+    new MutationObserver(() => {
+      const el = document.getElementById('aba-conexao');
+      if (el && !el.classList.contains('hidden')) {
+        const inp = document.getElementById('wa-numero-pareamento');
+        if (inp && !inp.value && usuarioLogado?.whatsapp_dono) inp.value = usuarioLogado.whatsapp_dono;
+      }
+    }).observe(document.getElementById('aba-conexao'), { attributes: true, attributeFilter: ['class'] });
+
+    function iniciarVerificacaoStatus(inst) {
+      clearInterval(intervalChecagem);
+      intervalChecagem = setInterval(async () => {
+        try {
+          const res = await fetch(N8N_WEBHOOK_QR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_instance_status", instanceName: inst }) });
+          const d = await res.json();
+          if ((d.status || '').toLowerCase() === 'open') { clearInterval(intervalChecagem); exibirTelaConectado(inst); }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    async function verificarStatusInicial(inst) {
+      try {
+        const res = await fetch(N8N_WEBHOOK_QR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_instance_status", instanceName: inst }) });
+        const d = await res.json();
+        if ((d.status || '').toLowerCase() === 'open') exibirTelaConectado(inst);
       } catch (e) {}
     }
 
-    function pararSireneSos() {
-      if (sosSirenInterval) {
-        clearInterval(sosSirenInterval);
-        sosSirenInterval = null;
-      }
-      if (sosAudioContext) {
-        try { sosAudioContext.close(); } catch (e) {}
-        sosAudioContext = null;
-      }
+    function exibirTelaConectado(inst) {
+      document.getElementById('painel-qrcode-geral').classList.add('hidden');
+      document.getElementById('painel-conectado').classList.remove('hidden');
+      document.getElementById('nome-instancia-conectada').innerText = usuarioLogado?.nome_empresa || inst;
+      document.getElementById('btn-desconectar-header').classList.remove('hidden');
+      document.getElementById('badge-status-conexao').innerText = "Conectado";
+      document.getElementById('badge-status-conexao').className = "text-[10px] text-emerald-500 font-semibold";
+      document.getElementById('badge-top-status').innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span> Conectado`;
+      document.getElementById('badge-top-status').className = "text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5";
+      lucide.createIcons();
     }
 
-    function abrirAlertaSosAtivo() {
-      if (!motoboySosAtivo) return;
-      document.getElementById('modal-sos-alerta-loja')?.classList.remove('hidden');
+    async function desconectarInstancia() {
+      const inst = usuarioLogado?.instance_name; if (!inst || !confirm(`Desconectar "${inst}"?`)) return;
+      await fetch(N8N_WEBHOOK_QR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout_instance", instanceName: inst }) });
+      location.reload();
     }
 
-    function focarMotoNoMapaSos() {
-      pararSireneSos();
-      document.getElementById('modal-sos-alerta-loja')?.classList.add('hidden');
-      mudarAba('frota');
-      if (mapaFrota && motoboySosAtivo?.ultima_lat) {
-        mapaFrota.setView([Number(motoboySosAtivo.ultima_lat), Number(motoboySosAtivo.ultima_lng)], 17);
-      }
-    }
-
-    async function encerrarAlertaSosLoja() {
-      pararSireneSos();
-      document.getElementById('modal-sos-alerta-loja')?.classList.add('hidden');
-      if (motoboySosAtivo?.id) {
-        // Envia requisição para limpar o status de emergência
-        await chamarApiLogistica('driver_concluir_entrega', { motoboy_id: motoboySosAtivo.id, limpar_sos: true }).catch(() => {});
-      }
-      mostrarToast("Ocorrência silenciada.");
-    }
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      popularSelectsNichos();
-      mudarIdiomaUi(langUi);
-      atualizarBotoesInstalarPWA();
-      atualizarStatusBotaoNotificacao();
-      inicializarBotaoGoogle();
-
+      popularSelectsNichos(); mudarIdiomaUi(langUi); atualizarBotoesInstalarPWA(); atualizarStatusBotaoNotificacao(); inicializarBotaoGoogle();
       const uS = localStorage.getItem('testazap_user');
       if (uS) {
         try {
           processarEntradaUsuario(JSON.parse(uS));
           const sync = await chamarApiSaas("sincronizar_sessao");
           if (sync?.status === "success" && sync.user) {
-            usuarioLogado = sync.user;
-            localStorage.setItem('testazap_user', JSON.stringify(sync.user));
-            verificarStatusPlano(sync.user);
+            usuarioLogado = sync.user; localStorage.setItem('testazap_user', JSON.stringify(sync.user)); verificarStatusPlano(sync.user);
           }
         } catch (e) { localStorage.removeItem('testazap_user'); }
       }
