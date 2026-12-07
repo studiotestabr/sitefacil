@@ -1,16 +1,18 @@
 /* ==========================================================================
-   SPXrotas Pro v3.5.1 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.6.0 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
-   Agrupamento Rigoroso por Endereço Exato (Rua + Número + Cidade, incluindo + +),
-   Baixa Unitária Automática para Números Diferentes na Mesma Parada SPX,
-   GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
-   user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
-   de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
-   em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre), Swipe Lateral na Aba Rua,
-   Economia de Bateria, Status Conferido no Banco, Reordenação por Toque,
-   Recálculo Instantâneo Silencioso (Waze), Trava Botão Voltar Android (popstate),
-   Renovação de Sessão Directus Corrigida, Sync Blindado Entre Celulares,
-   Scanner 20-30cm, Conferência Visual/Áudio & Fila Amarelos Pós-Verdes
+   Busca & Geocodificação Prioritária na Base Nacional IBGE (n8n) + Fallback
+   Nominatim/Photon, Agrupamento Rigoroso por Endereço Exato (Rua + Número +
+   Cidade, incluindo + +), Baixa Unitária Automática para Números Diferentes
+   na Mesma Parada SPX, GPS Ao Vivo da Frota (telemetria.gps_ao_vivo),
+   Isolamento Estrito por user_created (App + Cache), Motorista Nome/Telefone,
+   Interpolação Métrica de Número Predial, Volumosos com Voz, Radares Otimizados,
+   Pinagem Inteligente em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre),
+   Swipe Lateral na Aba Rua, Economia de Bateria, Status Conferido no Banco,
+   Reordenação por Toque, Recálculo Instantâneo Silencioso (Waze), Trava Botão
+   Voltar Android (popstate), Renovação de Sessão Directus Corrigida,
+   Sync Blindado Entre Celulares, Scanner 20-30cm, Conferência Visual/Áudio &
+   Fila Amarelos Pós-Verdes
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -19,6 +21,7 @@ function spxRotasApp() {
     // 1. ENDPOINTS E SERVIDORES OFICIAIS
     DIRECTUS_URL: 'https://banco.studiotesta.com.br',
     N8N_WEBHOOK_URL: 'https://n8n.studiotesta.com.br/webhook/importar-shopee',
+    N8N_IBGE_URL: 'https://n8n.studiotesta.com.br/webhook/spxrotas-ibge',
     OSRM_ROUTER_URL: 'https://rotas.studiotesta.com.br',
 
     // 2. TEMA, MODOS E PREFERÊNCIAS (PADRÃO CLARO / DIA PARA SOL FORTE E MOTO)
@@ -806,7 +809,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // AUTO-COMPLETE COM INTERPOLAÇÃO MÉTRICA DE NÚMERO (PADRÃO WAZE / UBER)
+    // AUTO-COMPLETE PRIORITÁRIO IBGE NACIONAL + FALLBACK NOMINATIM / PHOTON
     // =========================================================================
     extrairNumeroDoTexto(texto) {
       if (!texto) return null;
@@ -862,56 +865,92 @@ function spxRotasApp() {
       const numeroDigitado = this.extrairNumeroDoTexto(termo);
 
       try {
-        const qLimpa = encodeURIComponent(termo.trim());
+        const termoLimpo = termo.trim();
+        const qLimpa = encodeURIComponent(termoLimpo);
         let resultados = [];
 
-        try {
-          const urlNom = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${qLimpa}&limit=5&countrycodes=br`;
-          const resNom = await fetch(urlNom, { signal: AbortSignal.timeout(3500) });
-          if (resNom.ok) {
-            const dataN = await resNom.json();
-            if (dataN && dataN.length > 0) {
-              resultados = dataN.map((item, idx) => {
-                const a = item.address || {};
-                const nomeRua = a.road || a.pedestrian || a.street || item.display_name.split(',')[0].trim();
-                const numReal = a.house_number || numeroDigitado || null;
-                const bairro = a.suburb || a.neighbourhood || a.residential ? ` - ${a.suburb || a.neighbourhood || a.residential}` : '';
-                const cidade = a.city || a.town || a.municipality || 'São Paulo';
-                const estado = a.state ? ` - ${a.state}` : '';
+        // 1. Consulta Prioritária na Base Nacional IBGE (n8n -> enderecos_brasil)
+        if (navigator.onLine && this.N8N_IBGE_URL) {
+          try {
+            const resIbge = await fetch(this.N8N_IBGE_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'sugestoes',
+                termo: termoLimpo
+              }),
+              signal: AbortSignal.timeout(3500)
+            });
+            if (resIbge.ok) {
+              const dataIbge = await resIbge.json();
+              if (dataIbge && Array.isArray(dataIbge.resultados) && dataIbge.resultados.length > 0) {
+                resultados = dataIbge.resultados
+                  .filter(r => r && r.latitude && r.longitude)
+                  .map((r, idx) => ({
+                    id: r.id || `ibge_${idx}_${Date.now()}`,
+                    principal: r.principal || termoLimpo,
+                    numero: r.numero || numeroDigitado || null,
+                    secundario: r.secundario || '',
+                    latitude: Number(r.latitude),
+                    longitude: Number(r.longitude),
+                    fonte: r.fonte || 'ibge'
+                  }));
+              }
+            }
+          } catch (e) {}
+        }
 
-                let latFinal = parseFloat(item.lat);
-                let lonFinal = parseFloat(item.lon);
+        // 2. Fallback 1: Nominatim (OpenStreetMap) caso não encontre no IBGE
+        if (resultados.length === 0) {
+          try {
+            const urlNom = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${qLimpa}&limit=5&countrycodes=br`;
+            const resNom = await fetch(urlNom, { signal: AbortSignal.timeout(3500) });
+            if (resNom.ok) {
+              const dataN = await resNom.json();
+              if (dataN && dataN.length > 0) {
+                resultados = dataN.map((item, idx) => {
+                  const a = item.address || {};
+                  const nomeRua = a.road || a.pedestrian || a.street || item.display_name.split(',')[0].trim();
+                  const numReal = a.house_number || numeroDigitado || null;
+                  const bairro = a.suburb || a.neighbourhood || a.residential ? ` - ${a.suburb || a.neighbourhood || a.residential}` : '';
+                  const cidade = a.city || a.town || a.municipality || 'São Paulo';
+                  const estado = a.state ? ` - ${a.state}` : '';
 
-                if (numReal && item.geojson && item.geojson.coordinates) {
-                  let coordsVia = [];
-                  if (item.geojson.type === 'LineString') {
-                    coordsVia = item.geojson.coordinates;
-                  } else if (item.geojson.type === 'MultiLineString' && item.geojson.coordinates.length > 0) {
-                    coordsVia = item.geojson.coordinates[0];
-                  }
+                  let latFinal = parseFloat(item.lat);
+                  let lonFinal = parseFloat(item.lon);
 
-                  if (coordsVia.length >= 2) {
-                    const pontoExato = this.interpolarPontoNaViaPorNumero(coordsVia, numReal);
-                    if (pontoExato) {
-                      latFinal = pontoExato.lat;
-                      lonFinal = pontoExato.lon;
+                  if (numReal && item.geojson && item.geojson.coordinates) {
+                    let coordsVia = [];
+                    if (item.geojson.type === 'LineString') {
+                      coordsVia = item.geojson.coordinates;
+                    } else if (item.geojson.type === 'MultiLineString' && item.geojson.coordinates.length > 0) {
+                      coordsVia = item.geojson.coordinates[0];
+                    }
+
+                    if (coordsVia.length >= 2) {
+                      const pontoExato = this.interpolarPontoNaViaPorNumero(coordsVia, numReal);
+                      if (pontoExato) {
+                        latFinal = pontoExato.lat;
+                        lonFinal = pontoExato.lon;
+                      }
                     }
                   }
-                }
 
-                return {
-                  id: `n_${idx}_${Date.now()}`,
-                  principal: numReal ? `${nomeRua}, ${numReal}` : nomeRua,
-                  numero: numReal,
-                  secundario: `${bairro}${cidade ? ', ' + cidade : ''}${estado}`.replace(/^[\s,-]+/, ''),
-                  latitude: latFinal,
-                  longitude: lonFinal
-                };
-              });
+                  return {
+                    id: `n_${idx}_${Date.now()}`,
+                    principal: numReal ? `${nomeRua}, ${numReal}` : nomeRua,
+                    numero: numReal,
+                    secundario: `${bairro}${cidade ? ', ' + cidade : ''}${estado}`.replace(/^[\s,-]+/, ''),
+                    latitude: latFinal,
+                    longitude: lonFinal
+                  };
+                });
+              }
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
 
+        // 3. Fallback 2: Photon caso Nominatim também não retorne
         if (resultados.length === 0) {
           try {
             const resP = await fetch(`https://photon.komoot.io/api/?q=${qLimpa}&limit=5&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3000) });
@@ -1927,7 +1966,6 @@ function spxRotasApp() {
         }, 120);
       }
     },
-
     // =========================================================================
     // NAVEGADOR PADRÃO (SPXROTAS 3D / WAZE / MAPS)
     // =========================================================================
@@ -4311,16 +4349,43 @@ function spxRotasApp() {
 
     async converterTextoParaCoord(texto) {
       if (!texto || texto.trim().length < 3) return null;
-      const partes = texto.split(',');
+      const textoLimpo = texto.trim();
+      const partes = textoLimpo.split(',');
       if (partes.length === 2 && !isNaN(parseFloat(partes[0])) && !isNaN(parseFloat(partes[1]))) {
         return { latitude: parseFloat(partes[0]), longitude: parseFloat(partes[1]) };
       }
 
-      const num = this.extrairNumeroDoTexto(texto);
+      // 1. Consulta Prioritária na Base Nacional IBGE (n8n -> enderecos_brasil)
+      if (navigator.onLine && this.N8N_IBGE_URL) {
+        try {
+          const resIbge = await fetch(this.N8N_IBGE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'geocodificar',
+              termo: textoLimpo,
+              endereco: textoLimpo
+            }),
+            signal: AbortSignal.timeout(3500)
+          });
+          if (resIbge.ok) {
+            const dataIbge = await resIbge.json();
+            if (dataIbge && Array.isArray(dataIbge.resultados) && dataIbge.resultados.length > 0) {
+              const r0 = dataIbge.resultados[0];
+              if (r0 && r0.latitude && r0.longitude) {
+                return { latitude: Number(r0.latitude), longitude: Number(r0.longitude) };
+              }
+            }
+          }
+        } catch (e) {}
+      }
 
+      const num = this.extrairNumeroDoTexto(textoLimpo);
+
+      // 2. Fallback 1: Nominatim (OpenStreetMap)
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${encodeURIComponent(texto)}&limit=1&countrycodes=br`;
-        const res = await fetch(url);
+        const url = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${encodeURIComponent(textoLimpo)}&limit=1&countrycodes=br`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
         const data = await res.json();
         if (data && data.length > 0) {
           const item = data[0];
@@ -4346,6 +4411,19 @@ function spxRotasApp() {
           return { latitude: latFinal, longitude: lonFinal };
         }
       } catch (e) {}
+
+      // 3. Fallback 2: Photon
+      try {
+        const resP = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(textoLimpo)}&limit=1&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3000) });
+        if (resP.ok) {
+          const dataP = await resP.json();
+          const coords = dataP?.features?.[0]?.geometry?.coordinates;
+          if (coords && coords.length >= 2) {
+            return { latitude: Number(coords[1]), longitude: Number(coords[0]) };
+          }
+        }
+      } catch (e) {}
+
       return null;
     },
 
