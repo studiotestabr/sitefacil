@@ -1,18 +1,18 @@
 /* ==========================================================================
-   SPXrotas Pro v3.6.0 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.6.1 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
    Busca & Geocodificação Prioritária na Base Nacional IBGE (n8n) + Fallback
-   Nominatim/Photon, Agrupamento Rigoroso por Endereço Exato (Rua + Número +
-   Cidade, incluindo + +), Baixa Unitária Automática para Números Diferentes
-   na Mesma Parada SPX, GPS Ao Vivo da Frota (telemetria.gps_ao_vivo),
-   Isolamento Estrito por user_created (App + Cache), Motorista Nome/Telefone,
-   Interpolação Métrica de Número Predial, Volumosos com Voz, Radares Otimizados,
-   Pinagem Inteligente em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre),
-   Swipe Lateral na Aba Rua, Economia de Bateria, Status Conferido no Banco,
-   Reordenação por Toque, Recálculo Instantâneo Silencioso (Waze), Trava Botão
-   Voltar Android (popstate), Renovação de Sessão Directus Corrigida,
-   Sync Blindado Entre Celulares, Scanner 20-30cm, Conferência Visual/Áudio &
-   Fila Amarelos Pós-Verdes
+   Nominatim/Photon, Desmembramento Predial Robusto (sem vírgula e S/N aprox.),
+   Agrupamento Rigoroso por Endereço Exato (Rua + Número + Cidade, incluindo + +),
+   Baixa Unitária Automática para Números Diferentes na Mesma Parada SPX,
+   GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
+   user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
+   de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
+   em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre), Swipe Lateral na Aba Rua,
+   Economia de Bateria, Status Conferido no Banco, Reordenação por Toque,
+   Recálculo Instantâneo Silencioso (Waze), Trava Botão Voltar Android (popstate),
+   Renovação de Sessão Directus Corrigida, Sync Blindado Entre Celulares,
+   Scanner 20-30cm, Conferência Visual/Áudio & Fila Amarelos Pós-Verdes
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -263,7 +263,7 @@ function spxRotasApp() {
     },
 
     extrairRuaENumero(item) {
-      if (!item) return { rua: '', numero: '', cidade: '' };
+      if (!item) return { rua: '', numero: '', cidade: '', isSN: false };
       const end = String(item.endereco || '').trim();
       const partes = end.split(',');
       let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
@@ -280,14 +280,27 @@ function spxRotasApp() {
 
       const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
       let numero = '';
-      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw);
-      if (!isSN) {
-        const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
-        if (m) numero = m[1];
+      let isSN = false;
+
+      // 1. Caso Especial: Falta de vírgula entre rua e número (Ex: "Avenida Vicente de Carvalho 720, 1107")
+      const matchNumeroNoFimDaRua = ruaRaw.match(/^(.*?)(?:\s+)(\d{1,5})\s*$/);
+      if (matchNumeroNoFimDaRua) {
+        ruaRaw = matchNumeroNoFimDaRua[1].trim();
+        numero = matchNumeroNoFimDaRua[2];
       }
+
+      if (!numero) {
+        isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw) || /\bs\/?n\b/i.test(end);
+        if (!isSN) {
+          const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
+          if (m) numero = m[1];
+        }
+      }
+
       if (!numero && !isSN && item.numero && /^\d{1,5}$/.test(String(item.numero).trim())) {
         numero = String(item.numero).trim();
       }
+
       if (!numero && !isSN && partes.length === 1) {
         const mFim = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
         if (mFim) {
@@ -296,8 +309,10 @@ function spxRotasApp() {
         }
       }
 
+      if (!numero) isSN = true;
+
       const cidade = this.normalizarTextoBasico(item.cidade || '');
-      return { rua: ruaRaw, numero, cidade };
+      return { rua: ruaRaw, numero, isSN, cidade };
     },
 
     saoMesmoEnderecoExato(a, b) {
@@ -309,8 +324,8 @@ function spxRotasApp() {
       if (infoA.cidade && infoB.cidade && infoA.cidade !== infoB.cidade) return false;
       if (infoA.rua !== infoB.rua) return false;
 
-      // Se ambos possuem número predial: só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
-      if (infoA.numero && infoB.numero) {
+      // Se ambos possuem número predial e não são S/N: só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
+      if (infoA.numero && infoB.numero && !infoA.isSN && !infoB.isSN) {
         if (infoA.numero !== infoB.numero) return false;
         if (a.latitude && a.longitude && b.latitude && b.longitude) {
           const d = this.calcularDistancia(Number(a.latitude), Number(a.longitude), Number(b.latitude), Number(b.longitude));
@@ -348,7 +363,6 @@ function spxRotasApp() {
 
       this.garantirEstadoGuardaHistorico();
 
-      // Chrome/Android exige interação para consolidar guarda de histórico em PWAs
       const ativarNaInteracao = () => {
         this.garantirEstadoGuardaHistorico();
       };
@@ -361,7 +375,6 @@ function spxRotasApp() {
     },
 
     tratarBotaoVoltarAndroid() {
-      // Sempre reempilha o estado de guarda para NUNCA voltar para banco.studiotesta.com.br ou Google
       try {
         window.history.pushState({ spxGuard: true }, '', window.location.pathname);
       } catch (e) {}
@@ -950,7 +963,7 @@ function spxRotasApp() {
           } catch (e) {}
         }
 
-        // 3. Fallback 2: Photon caso Nominatim também não retorne
+        // 3. Fallback 2: Photon
         if (resultados.length === 0) {
           try {
             const resP = await fetch(`https://photon.komoot.io/api/?q=${qLimpa}&limit=5&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3000) });
@@ -1404,7 +1417,6 @@ function spxRotasApp() {
             body: JSON.stringify(item.payload)
           });
 
-          // Se falhar por campo extra não permitido (400/403), tenta salvar ao menos o status puro!
           if (res && (res.status === 400 || res.status === 403) && item.metodo === 'PATCH' && item.endpoint.startsWith('/items/entregas/') && item.payload?.status !== undefined && Object.keys(item.payload).length > 1) {
             res = await this.fetchDirectus(item.endpoint, {
               method: 'PATCH',
@@ -1417,7 +1429,6 @@ function spxRotasApp() {
             this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
             this.salvarFilaSyncLocal();
           } else if (res && (res.status === 400 || res.status === 403)) {
-            // Não deixa um item rejeitado travar o resto da fila de sincronização
             this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
             this.salvarFilaSyncLocal();
           } else {
@@ -1786,7 +1797,6 @@ function spxRotasApp() {
             const codigos = await this.detectorCodigoBarras.detect(video);
             if (!codigos || codigos.length === 0) return;
 
-            // Filtro de proximidade (20 a 30 cm) + área central da mira: ignora caixas no chão ao abaixar o celular
             const minDim = Math.min(vw, vh);
             let melhorCandidato = null;
             let melhorRazao = 0;
@@ -1800,7 +1810,6 @@ function spxRotasApp() {
                 const cx = box.x + box.width / 2;
                 const cy = box.y + box.height / 2;
 
-                // Deve estar dentro da zona central da mira (14% a 86%)
                 const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
                 if (!naMiraCentro) continue;
 
@@ -1809,7 +1818,6 @@ function spxRotasApp() {
 
                 const fmt = (c.format || '').toLowerCase();
                 const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
-                // A ~20-30cm: código de barras 1D ocupa >= 13.5% da largura útil; QR Code >= 7%
                 const limiarMinimo = is2D ? 0.07 : 0.135;
 
                 if (razao >= limiarMinimo && razao > melhorRazao) {
@@ -2171,7 +2179,6 @@ function spxRotasApp() {
               localStorage.setItem('directus_refresh_token', data.data.refresh_token);
             }
           } else {
-            // Modo session via HttpOnly cookie: limpa eventual token Bearer antigo em conflito
             this.tokenAcesso = null;
             localStorage.removeItem('directus_token');
           }
@@ -2361,14 +2368,12 @@ function spxRotasApp() {
         }
       }, 10000);
 
-      // Keep-Alive automático da sessão Directus a cada 12 minutos
       this.intervaloKeepAliveSessao = setInterval(() => {
         if (navigator.onLine && this.usuarioLogado) {
           this.manterSessaoViva(false);
         }
       }, 720000);
 
-      // Heartbeat leve de posição ao vivo (para quem usa o app na rua ou com Waze/Maps)
       this.intervaloGpsAoVivo = setInterval(() => {
         if (document.visibilityState === 'visible' && this.modo !== 'navegacao') {
           this.capturarPosicaoAoVivoSilenciosa(false);
@@ -2776,7 +2781,6 @@ function spxRotasApp() {
     },
 
     async concluirEntrega(entrega) {
-      // Só agrupa para baixa conjunta se forem pacotes no EXATO MESMO ENDEREÇO (Rua + Número)
       const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega));
       if (mesmoLocal.length > 1) {
         const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
@@ -2872,7 +2876,6 @@ function spxRotasApp() {
           });
           if (res && res.ok) return;
 
-          // Fallback imediato: se Directus rejeitar campos extras (400/403), garante a gravação do status puro
           if (res && (res.status === 400 || res.status === 403) && Object.keys(payloadBanco).length > 1) {
             const resPuro = await this.fetchDirectus(`/items/entregas/${id}`, {
               method: 'PATCH',
@@ -3228,7 +3231,6 @@ function spxRotasApp() {
           const layers = this.mapaNavGL.getStyle().layers || [];
 
           if (isClaro) {
-            // Modo Dia / Sol Forte (Moto no Guidão): ruas claras nítidas e rótulos pretos com halo branco grosso
             layers.forEach(l => {
               const id = l.id.toLowerCase();
               if (l.type === 'symbol' && (id.includes('label') || id.includes('name') || id.includes('street'))) {
@@ -3654,7 +3656,6 @@ function spxRotasApp() {
         this.headingAtual = this.smoothHeadingApp(this.headingAtual, headingAlvo, 0.45);
       }
 
-      // Atualiza localização ao vivo da frota no JSON telemetria (sem afetar odômetro se for GPS Livre)
       this.atualizarPosicaoAoVivoTelemetria(rawLat, rawLng, this.velocidadeGPS, this.headingAtual, false);
 
       if (isSemDestino) {
@@ -3707,7 +3708,6 @@ function spxRotasApp() {
         if ('vibrate' in navigator) navigator.vibrate([100, 50, 100, 50, 100]);
       }
 
-      // RECÁLCULO INSTANTÂNEO E SILENCIOSO ESTILO WAZE (SEM FALA ESTRESSANTE)
       const agora = Date.now();
       const foraDaLinhaForte = snap.distRota > 25;
       const foraDaLinhaLeve = snap.distRota > 18;
@@ -4019,7 +4019,6 @@ function spxRotasApp() {
               try { telNuvem = JSON.parse(telNuvem); } catch (e) { telNuvem = null; }
             }
 
-            // Só permite que cache local sobrescreva o servidor se houver alteração PENDENTE na syncQueue deste aparelho
             const mapaStatusPendenteSync = new Map();
             const mapaOrdemPendenteSync = new Map();
             (this.syncQueue || []).forEach(q => {
@@ -4057,13 +4056,11 @@ function spxRotasApp() {
               auditoriaLocal = JSON.parse(localStorage.getItem(`spxrotas_auditoria_${rotaId}`) || '{}');
             } catch (e) {}
 
-            // Reconstruir idsConferidos fielmente a partir do banco/nuvem (e pendências locais)
             const novosConferidos = new Set();
 
             entregasServidor.forEach(e => {
               const idStr = String(e.id);
 
-              // Se há atualização pendente na fila offline deste celular, aplica por cima do servidor
               if (mapaStatusPendenteSync.has(idStr)) {
                 e.status = mapaStatusPendenteSync.get(idStr);
               } else if (e.status === 'pendente' && conferidosNuvemSet.has(e.id)) {
@@ -4103,7 +4100,7 @@ function spxRotasApp() {
               }
             });
 
-            // Recalcula total_no_local por endereço exato (inclui avulsos + + e exclui números diferentes)
+            // Recalcula total_no_local por endereço exato com a regra de desmembramento correta
             entregasServidor.forEach(e => {
               e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x)).length || 1;
             });
@@ -4285,7 +4282,12 @@ function spxRotasApp() {
 
         let numero = 'S/N';
         const numMatch = addr.match(/,\s*(\d+|S\/?N)/i);
-        if (numMatch) numero = numMatch[1];
+        if (numMatch) {
+          numero = numMatch[1];
+        } else {
+          const matchFimRua = addr.split(',')[0].match(/^(.*?)(?:\s+)(\d{1,5})\s*$/);
+          if (matchFimRua) numero = matchFimRua[2];
+        }
 
         lista.push({
           ordem_shopee: seqVal,
@@ -4305,7 +4307,6 @@ function spxRotasApp() {
         });
       }
 
-      // Contagem rigorosa por endereço exato (inclui + + no mesmo endereço e separa números diferentes)
       lista.forEach(i => {
         i.total_no_local = lista.filter(x => this.saoMesmoEnderecoExato(i, x)).length || 1;
       });
@@ -4632,7 +4633,6 @@ function spxRotasApp() {
           if (d?.data?.id) {
             extrair(d.data);
             this._ultimoRefreshSessaoMs = Date.now();
-            // Renova preventivamente logo após confirmar login para estender validade do cookie
             setTimeout(() => this.manterSessaoViva(true), 2000);
             return;
           }
