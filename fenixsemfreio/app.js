@@ -262,17 +262,38 @@ function initFormInteractions() {
       });
 
       if (!response.ok) {
-        throw new Error(`Erro HTTP ${response.status}`);
+        const errData = await response.json().catch(() => null);
+        const directusMsg = errData?.errors?.[0]?.message || "";
+        const err = new Error(directusMsg || `Erro HTTP ${response.status}`);
+        err.status = response.status;
+        throw err;
       }
 
       form.hidden = true;
       successBox.hidden = false;
     } catch (err) {
       console.error("Erro ao enviar ideia para o Directus:", err);
-      mostrarErro(
-        feedbackBox,
-        "Não foi possível enviar agora. Verifique sua conexão ou tente novamente em instantes."
-      );
+
+      if (!navigator.onLine) {
+        mostrarErro(feedbackBox, "Você parece estar sem internet. Reconecte e tente novamente.");
+      } else if (err.status === 403) {
+        mostrarErro(
+          feedbackBox,
+          `Permissão negada no Directus (403): ${err.message}. Libere o Create da política Public em ${COLLECTION}.`
+        );
+      } else if (err.status === 400) {
+        mostrarErro(
+          feedbackBox,
+          `Campo inválido ou obrigatório no Directus (400): ${err.message}.`
+        );
+      } else if (err.status) {
+        mostrarErro(feedbackBox, `Erro ${err.status} do servidor: ${err.message}`);
+      } else {
+        mostrarErro(
+          feedbackBox,
+          "Conexão bloqueada (provável CORS no Directus). Confira CORS_ENABLED=true e CORS_ORIGIN=true no Portainer."
+        );
+      }
     } finally {
       setLoading(btnEnviar, false);
     }

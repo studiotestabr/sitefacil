@@ -1129,7 +1129,7 @@ h1, h2, h3, h4 {
 }
 
 /* =========================================================
-   Diretoria do Grêmio
+   Diretoria do Grêmio (Fotos + Fallback Iniciais)
    ========================================================= */
 .team-section {
   padding: 4.5rem 0 5.5rem;
@@ -1163,19 +1163,44 @@ h1, h2, h3, h4 {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 246, 240, 0.9) 100%);
 }
 
+.team-card.collab-card {
+  border-color: rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(254, 243, 199, 0.3) 100%);
+}
+
 .avatar-circle {
-  width: 62px;
-  height: 62px;
+  position: relative;
+  width: 92px;
+  height: 92px;
   margin: 0 auto 1rem;
   border-radius: 50%;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--gradient-phoenix);
   color: #ffffff;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.2rem;
-  box-shadow: 0 8px 20px rgba(217, 35, 35, 0.22);
+  font-size: 1.45rem;
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 10px 26px rgba(217, 35, 35, 0.22),
+    0 0 0 2px rgba(255, 90, 31, 0.22);
+}
+
+.avatar-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  transition: transform 0.4s ease;
+}
+
+.team-card:hover .avatar-photo {
+  transform: scale(1.06);
 }
 
 .role-badge {
@@ -1189,6 +1214,11 @@ h1, h2, h3, h4 {
   padding: 0.26rem 0.75rem;
   border-radius: var(--radius-pill);
   margin-bottom: 0.6rem;
+}
+
+.collab-card .role-badge {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
 }
 
 .team-card h3 {
@@ -1249,9 +1279,25 @@ h1, h2, h3, h4 {
 
 .footer-bottom {
   padding-top: 1.35rem;
-  text-align: center;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-credit a {
+  color: #ff8a5b;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition);
+}
+
+.footer-credit a:hover {
+  color: #ffffff;
 }
 
 /* =========================================================
@@ -1335,4 +1381,9 @@ h1, h2, h3, h4 {
 
   .badge-top { left: 0; }
   .badge-bottom { right: 0; }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
 }
