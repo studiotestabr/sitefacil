@@ -219,7 +219,7 @@ function limparSessao() {
 }
 
 /* ---------------------------------------------------------
-   3. Carregamento, Filtros e Busca das Solicitações
+   3. Carregamento, Filtros e Moderação (Aprovar / Recusar / Deletar)
    --------------------------------------------------------- */
 function initDashboardHandlers() {
   const filtersEl = document.getElementById("adm-filters");
@@ -256,6 +256,44 @@ function initDashboardHandlers() {
     const action = btn.getAttribute("data-action");
     if (!id || !action) return;
 
+    const botoesCard = card.querySelectorAll(".act-btn");
+
+    // Ação de exclusão permanente do banco
+    if (action === "delete") {
+      const itemAlvo = todasIdeias.find((item) => String(item.id) === String(id));
+      const titulo = itemAlvo?.titulo_ideia ? `"${itemAlvo.titulo_ideia}"` : "esta solicitação";
+      const confirmou = window.confirm(
+        `Tem certeza que deseja EXCLUIR ${titulo} permanentemente do banco de dados?\n\nEssa ação não pode ser desfeita.`
+      );
+      if (!confirmou) return;
+
+      botoesCard.forEach((b) => (b.disabled = true));
+
+      try {
+        const res = await fetchAutenticado(`${DIRECTUS_URL}/items/${COLLECTION}/${id}`, {
+          method: "DELETE"
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => null);
+          if (res.status === 403) {
+            throw new Error("Sem permissão de Delete. Libere o Delete na política Diretoria Gremio no Directus.");
+          }
+          throw new Error(errData?.errors?.[0]?.message || `Erro HTTP ${res.status}`);
+        }
+
+        todasIdeias = todasIdeias.filter((item) => String(item.id) !== String(id));
+        atualizarEstatisticas();
+        renderizarLista();
+        mostrarToast("🗑️ Solicitação excluída permanentemente do banco!");
+      } catch (err) {
+        mostrarToast(`Erro ao excluir: ${err.message}`, true);
+        botoesCard.forEach((b) => (b.disabled = false));
+      }
+      return;
+    }
+
+    // Ações de atualização de status (PATCH)
     const replyInput = card.querySelector(".adm-reply-input");
     const resposta_gremio = replyInput ? replyInput.value.trim() || null : null;
 
@@ -283,7 +321,6 @@ function initDashboardHandlers() {
         return;
     }
 
-    const botoesCard = card.querySelectorAll(".act-btn");
     botoesCard.forEach((b) => (b.disabled = true));
 
     try {
@@ -446,6 +483,9 @@ function renderizarLista() {
             </button>
             <button type="button" class="act-btn act-reject" data-action="reject">
               🚫 Recusar / Ocultar
+            </button>
+            <button type="button" class="act-btn act-delete" data-action="delete">
+              🗑️ Excluir do Banco
             </button>
           </div>
         </article>
