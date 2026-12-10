@@ -4,7 +4,7 @@
    Arquivo: /spxrotas/app/sw.js
    ========================================================================== */
 
-const CACHE_NAME = 'spxrotas-v9.3.1';
+const CACHE_NAME = 'spxrotas-v9.4.0';
 const SHARED_CACHE_NAME = 'spxrotas-shared-files';
 
 // Recursos essenciais para inicialização offline
@@ -15,8 +15,8 @@ const RECURSOS_ESSENCIAIS = [
   './icon-192.png',
   './icon-512.png',
   './splash.jpg',
-  './css/styles.css?v=9.0.0',
-  './js/app.js?v=9.3.1',
+  './css/styles.css?v=9.1.0',
+  './js/app.js?v=9.4.0',
   './js/relatorio.js?v=8.8.0'
 ];
 
