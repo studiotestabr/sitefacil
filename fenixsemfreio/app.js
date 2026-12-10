@@ -1,8 +1,9 @@
 /* =========================================================
    FÊNIX - SEM FREIO | E.E. Agenor de Campos
-   Integração Directus + Efeitos Visuais & Interatividade
+   Envio via Webhook n8n + Mural via Directus
    ========================================================= */
 
+const N8N_WEBHOOK_URL = "https://n8n.studiotesta.com.br/webhook/fenix-nova-ideia";
 const DIRECTUS_URL = "https://banco.studiotesta.com.br";
 const COLLECTION = "opinioes_gremio";
 
@@ -154,7 +155,7 @@ function initEmbersCanvas() {
 }
 
 /* ---------------------------------------------------------
-   5. Interações do Formulário & Envio ao Directus
+   5. Interações do Formulário & Envio ao Webhook do n8n
    --------------------------------------------------------- */
 function initFormInteractions() {
   const form = document.getElementById("ideia-form");
@@ -214,7 +215,7 @@ function initFormInteractions() {
     form.hidden = false;
   });
 
-  // Envio do formulário
+  // Envio do formulário para o Webhook do n8n
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     ocultarFeedback(feedbackBox);
@@ -223,10 +224,9 @@ function initFormInteractions() {
     const titulo_ideia = tituloInput.value.trim();
     const descricao = descricaoInput.value.trim();
     const anonimo = Boolean(anonimoToggle.checked);
-    const nome_aluno = anonimo ? null : (nomeInput.value.trim() || null);
-    const turma_serie = anonimo ? null : (turmaInput.value.trim() || null);
+    const nome_aluno = anonimo ? "" : nomeInput.value.trim();
+    const turma_serie = anonimo ? "" : turmaInput.value.trim();
 
-    // Validação amigável
     if (!categoria) {
       mostrarErro(feedbackBox, "Escolha a área da melhoria para direcionar sua ideia.");
       categoriaInput.focus();
@@ -246,52 +246,36 @@ function initFormInteractions() {
     setLoading(btnEnviar, true);
 
     try {
-      const response = await fetch(`${DIRECTUS_URL}/items/${COLLECTION}`, {
+      const payload = new URLSearchParams({
+        categoria,
+        titulo_ideia,
+        descricao,
+        anonimo: String(anonimo),
+        nome_aluno,
+        turma_serie
+      });
+
+      const response = await fetch(N8N_WEBHOOK_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          categoria,
-          titulo_ideia,
-          descricao,
-          anonimo,
-          nome_aluno,
-          turma_serie
-        })
+        body: payload
       });
 
       if (!response.ok) {
-        const errData = await response.json().catch(() => null);
-        const directusMsg = errData?.errors?.[0]?.message || "";
-        const err = new Error(directusMsg || `Erro HTTP ${response.status}`);
-        err.status = response.status;
-        throw err;
+        const errText = await response.text().catch(() => "");
+        throw new Error(`Erro ${response.status} do n8n${errText ? `: ${errText}` : ""}`);
       }
 
       form.hidden = true;
       successBox.hidden = false;
     } catch (err) {
-      console.error("Erro ao enviar ideia para o Directus:", err);
+      console.error("Erro ao enviar ideia para o n8n:", err);
 
       if (!navigator.onLine) {
         mostrarErro(feedbackBox, "Você parece estar sem internet. Reconecte e tente novamente.");
-      } else if (err.status === 403) {
-        mostrarErro(
-          feedbackBox,
-          `Permissão negada no Directus (403): ${err.message}. Libere o Create da política Public em ${COLLECTION}.`
-        );
-      } else if (err.status === 400) {
-        mostrarErro(
-          feedbackBox,
-          `Campo inválido ou obrigatório no Directus (400): ${err.message}.`
-        );
-      } else if (err.status) {
-        mostrarErro(feedbackBox, `Erro ${err.status} do servidor: ${err.message}`);
       } else {
         mostrarErro(
           feedbackBox,
-          "Conexão bloqueada (provável CORS no Directus). Confira CORS_ENABLED=true e CORS_ORIGIN=true no Portainer."
+          err.message || "Não foi possível enviar para o servidor. Confira se o fluxo do n8n está ativo."
         );
       }
     } finally {
