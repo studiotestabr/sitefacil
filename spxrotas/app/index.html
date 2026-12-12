@@ -16,8 +16,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
 
-  <!-- Estilos com Cache-Busting -->
-  <link rel="stylesheet" href="./css/styles.css?v=9.0.0">
+  <!-- Estilos com Cache-Busting Alinhado ao SW -->
+  <link rel="stylesheet" href="./css/styles.css?v=9.5.0">
 
   <!-- Leaflet 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -36,10 +36,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <!-- Módulo Dedicado de Relatórios e Custos SPXrotas -->
-  <script src="./js/relatorio.js?v=8.8.0"></script>
+  <script src="./js/relatorio.js?v=9.5.0"></script>
 
   <!-- Script Principal Unificado SPXrotas -->
-  <script src="./js/app.js?v=9.2.1"></script>
+  <script src="./js/app.js?v=9.5.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -721,9 +721,9 @@
                   <div class="bg-yellow-500/20 text-yellow-200 border border-yellow-500/40 rounded-xl p-2.5 flex items-center justify-between font-mono text-xs font-bold">
                     <div class="space-x-2">
                       <span class="text-orange-400 font-black text-sm" x-text="`Canetão #${p.ordem_entrega}`"></span>
-                      <span class="text-white text-xs" x-text="p.parada_shopee && Number(p.parada_shopee) > 0 ? `Ordem SPX ${formatarParada(p.parada_shopee)}` : `Pacote ++ (${p.codigo_rastreio.slice(-4)})`"></span>
+                      <span class="text-white text-xs" x-text="p.parada_shopee && Number(p.parada_shopee) > 0 ? `Ordem SPX ${formatarParada(p.parada_shopee)}` : `Pacote ++ (${p.codigo_rastreio ? p.codigo_rastreio.slice(-4) : '----'})`"></span>
                     </div>
-                    <span class="tracking-wider text-xs" x-text="p.codigo_rastreio"></span>
+                    <span class="tracking-wider text-xs" x-text="p.codigo_rastreio || 'SPX'"></span>
                   </div>
                 </template>
               </div>

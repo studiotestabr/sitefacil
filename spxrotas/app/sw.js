@@ -1,13 +1,13 @@
 /* ==========================================================================
-   SPXrotas Pro v1.0.0 - Service Worker Oficial
-   Receptor de Romaneios Compartilhados, Cache Seguro & PWA Offline
+   SPXrotas Pro v1.1.0 - Service Worker Oficial
+   Receptor de Romaneios Compartilhados, Cache Seguro (Local + CDNs) & PWA Offline
    Arquivo: /spxrotas/app/sw.js
    ========================================================================== */
 
-const CACHE_NAME = 'spxrotas-v9.4.0';
+const CACHE_NAME = 'spxrotas-v9.5.0';
 const SHARED_CACHE_NAME = 'spxrotas-shared-files';
 
-// Recursos essenciais para inicialização offline
+// Recursos essenciais para inicialização offline (versões 100% alinhadas com index.html)
 const RECURSOS_ESSENCIAIS = [
   './',
   './index.html',
@@ -15,9 +15,9 @@ const RECURSOS_ESSENCIAIS = [
   './icon-192.png',
   './icon-512.png',
   './splash.jpg',
-  './css/styles.css?v=9.1.0',
-  './js/app.js?v=9.4.0',
-  './js/relatorio.js?v=8.8.0'
+  './css/styles.css?v=9.5.0',
+  './js/app.js?v=9.5.0',
+  './js/relatorio.js?v=9.5.0'
 ];
 
 // 1. INSTALAÇÃO DO SERVICE WORKER
@@ -99,9 +99,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // B. REQUISIÇÕES DE API / EXTERNAS (DIRECTUS, N8N, OSRM, CARTOCDN, NOMINATIM, ETC.)
+  // B. REQUISIÇÕES DE API / EXTERNAS (DIRECTUS, N8N, OSRM, CARTOCDN, NOMINATIM, PHOTON, ETC.)
   // Estas devem passar direto pela rede para garantir dados 100% atualizados
-  const isApiExterna = 
+  const isApiExterna =
     url.hostname.includes('banco.studiotesta.com.br') ||
     url.hostname.includes('n8n.studiotesta.com.br') ||
     url.hostname.includes('rotas.studiotesta.com.br') ||
@@ -110,6 +110,7 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('tile.openstreetmap.org') ||
     url.hostname.includes('router.project-osrm.org') ||
     url.hostname.includes('nominatim.openstreetmap.org') ||
+    url.hostname.includes('photon.komoot.io') ||
     event.request.method !== 'GET';
 
   if (isApiExterna) {
@@ -117,12 +118,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // C. REQUISIÇÕES ESTÁTICAS LOCAIS (NETWORK FIRST COM FALLBACK PARA CACHE)
+  // C. REQUISIÇÕES ESTÁTICAS LOCAIS + CDNs CONFIÁVEIS (NETWORK FIRST COM FALLBACK PARA CACHE)
+  const isCdnConfiavel =
+    url.hostname.includes('unpkg.com') ||
+    url.hostname.includes('cdn.tailwindcss.com') ||
+    url.hostname.includes('cdn.jsdelivr.net') ||
+    url.hostname.includes('cdnjs.cloudflare.com');
+
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        // Se a resposta for válida, salva uma cópia no cache
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        const respostaLocalValida =
+          networkResponse &&
+          networkResponse.status === 200 &&
+          (networkResponse.type === 'basic' || (isCdnConfiavel && networkResponse.type === 'cors'));
+        const respostaCdnOpaca =
+          isCdnConfiavel &&
+          networkResponse &&
+          networkResponse.type === 'opaque';
+
+        if (respostaLocalValida || respostaCdnOpaca) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);

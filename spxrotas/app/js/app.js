@@ -2434,7 +2434,6 @@ function spxRotasApp() {
       if (this.coordPartidaSalva) localStorage.setItem('spxrotas_coord_partida', JSON.stringify(this.coordPartidaSalva));
       if (this.coordChegadaSalva) localStorage.setItem('spxrotas_coord_chegada', JSON.stringify(this.coordChegadaSalva));
     },
-
     // =========================================================================
     // MOTOR DE RADARES BLINDADO & ECONÔMICO (RAIO DE 3KM, ZERO LAG WEBGL)
     // =========================================================================

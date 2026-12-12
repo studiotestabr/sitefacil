@@ -1,7 +1,8 @@
 /* ==========================================================================
-   SPXrotas Pro v1.5.0 - Módulo de Telemetria Real, Custos e Relatório PDF
+   SPXrotas Pro v1.5.1 - Módulo de Telemetria Real, Custos e Relatório PDF
    Cálculo Fiel de KM Percorrido (GPS + Fallback Geometria Viária), Tempo em Trânsito,
-   Tempo de Atendimento, Gastos & Impressão Completa Sem Limite de 50 Pacotes
+   Tempo de Atendimento, Normalização Exata de Paradas Únicas, Gastos &
+   Impressão Completa Sem Limite de 50 Pacotes
    Arquivo: /spxrotas/app/js/relatorio.js
    ========================================================================== */
 
@@ -9,6 +10,62 @@
   'use strict';
 
   const Relatorio = {
+    /**
+     * Normaliza texto removendo acentos e espaços duplicados
+     */
+    normalizarTextoBasico(txt) {
+      return String(txt || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    },
+
+    /**
+     * Extrai chave única de imóvel físico alinhada com app.js (Rua + Número + Cidade)
+     */
+    extrairChaveEnderecoUnico(item) {
+      if (!item) return '';
+      const end = String(item.endereco || '').trim();
+      const partes = end.split(',');
+      let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
+      ruaRaw = ruaRaw
+        .replace(/^r\.?\s+/, 'rua ')
+        .replace(/^av\.?\s+/, 'avenida ')
+        .replace(/^est\.?\s+/, 'estrada ')
+        .replace(/^rod\.?\s+/, 'rodovia ')
+        .replace(/^al\.?\s+/, 'alameda ')
+        .replace(/^trav\.?\s+|^tv\.?\s+/, 'travessa ')
+        .replace(/[^\w\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
+      let numero = '';
+      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw);
+      if (!isSN) {
+        const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
+        if (m) numero = m[1];
+      }
+      if (!numero && !isSN && item.numero && /^\d{1,5}$/.test(String(item.numero).trim())) {
+        numero = String(item.numero).trim();
+      }
+      if (!numero && !isSN && partes.length === 1) {
+        const mFim = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
+        if (mFim) {
+          ruaRaw = mFim[1].trim();
+          numero = mFim[2];
+        }
+      }
+
+      const cidade = this.normalizarTextoBasico(item.cidade || '');
+      if (ruaRaw && numero) {
+        return `${ruaRaw}_${numero}_${cidade}`;
+      }
+      return `${this.normalizarTextoBasico(end)}_${cidade}`;
+    },
+
     /**
      * Formata segundos em formato legível (Xh Ymin Zs)
      */
@@ -109,12 +166,10 @@
       const pendentes = ordenadas.filter(p => p.status === 'pendente' || p.status === 'conferido' || !p.status);
       const avulsos = ordenadas.filter(p => !p.parada_shopee || Number(p.parada_shopee) <= 0 || p.parada_shopee === '-');
 
-      // Agrupamento por Imóvel Físico
+      // Agrupamento rigoroso por Imóvel Físico (Rua normalizada + Número exato + Cidade)
       const chavesParadas = new Set();
       ordenadas.forEach(p => {
-        const rua = (p.endereco || '').split(',')[0].toLowerCase().trim();
-        const num = (p.numero || '').toLowerCase().trim();
-        chavesParadas.add(`${rua}_${num}_${p.cidade}`);
+        chavesParadas.add(this.extrairChaveEnderecoUnico(p));
       });
       const totalParadasUnicas = chavesParadas.size || totalPacotes;
 
