@@ -1,13 +1,18 @@
 /* ==========================================================================
-   SPXrotas Pro v3.6.2 - Núcleo Mestre Reativo Oficial
-   Otimizado para Moto E7 Plus (Snapdragon 460): Baixa Otimista Instantânea
-   (< 50ms sem travar no 4G), Bipador HD 720p Sequencial (sem aquecimento),
-   AudioContext Único, Cache de Endereço Normalizado, Bearings ±45° Contra
-   Contramão, Padrão Claro (Dia / Sol / Guidão de Moto), Base Nacional IBGE
-   (n8n) + Fallback Nominatim/Photon, Desmembramento Predial Robusto,
-   Agrupamento Rigoroso por Endereço Exato, GPS Ao Vivo, Telemetria,
-   Volumosos com Voz, Radares, Pinagem em 3 Camadas, GPS Pós-Rota, Swipe Rua,
-   Reordenação por Toque, Trava Botão Voltar Android & Sync Blindado
+   SPXrotas Pro v3.6.1 - Núcleo Mestre Reativo Oficial
+   Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
+   Busca & Geocodificação Prioritária na Base Nacional IBGE (n8n) + Fallback
+   Nominatim/Photon, Desmembramento Predial Robusto (sem vírgula e S/N aprox.),
+   Agrupamento Rigoroso por Endereço Exato (Rua + Número + Cidade, incluindo + +),
+   Baixa Unitária Automática para Números Diferentes na Mesma Parada SPX,
+   GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
+   user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
+   de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
+   em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre), Swipe Lateral na Aba Rua,
+   Economia de Bateria, Status Conferido no Banco, Reordenação por Toque,
+   Recálculo Instantâneo Silencioso (Waze), Trava Botão Voltar Android (popstate),
+   Renovação de Sessão Directus Corrigida, Sync Blindado Entre Celulares,
+   Scanner 20-30cm, Conferência Visual/Áudio & Fila Amarelos Pós-Verdes
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -41,12 +46,10 @@ function spxRotasApp() {
     modalGpsLivre: false,
     dadosRelatorio: null,
 
-    // Controle da Trava do Botão Voltar (Android), Keep-Alive & Timers Leves
+    // Controle da Trava do Botão Voltar (Android) & Keep-Alive de Sessão
     _travaVoltarInstalada: false,
     _ultimoRefreshSessaoMs: 0,
     _ultimoSyncVisibilityMs: 0,
-    _cacheSaveTimer: null,
-    _scanLoopAtivo: false,
     intervaloKeepAliveSessao: null,
 
     // Dados da Pinagem Inteligente (> 450m até 4 km)
@@ -214,7 +217,7 @@ function spxRotasApp() {
     wakeLockSentinel: null,
     wakeLockAtivo: false,
 
-    // 11. BIPADOR DE SACOLAS COM VOZ (HD LEVE + SEQUENCIAL + LIMITE 20-30CM)
+    // 11. BIPADOR DE SACOLAS COM VOZ (NOVO LAYOUT FOTO 1 + LIMITE 20-30CM)
     streamCameraBipador: null,
     cameraFacingMode: 'environment',
     lanternaAtiva: false,
@@ -248,7 +251,7 @@ function spxRotasApp() {
     isMobile: false,
 
     // =========================================================================
-    // NORMALIZAÇÃO E COMPARAÇÃO RIGOROSA DE ENDEREÇO EXATO (COM CACHE EM MEMÓRIA)
+    // NORMALIZAÇÃO E COMPARAÇÃO RIGOROSA DE ENDEREÇO EXATO (RUA + NÚMERO)
     // =========================================================================
     normalizarTextoBasico(txt) {
       return String(txt || '')
@@ -260,12 +263,7 @@ function spxRotasApp() {
     },
 
     extrairRuaENumero(item) {
-      if (!item) return { rua: '', numero: '', cidade: '', isSN: false, endNorm: '' };
-      const chaveCache = `${item.endereco || ''}||${item.numero || ''}||${item.cidade || ''}`;
-      if (item._endNormChave === chaveCache && item._endNormCache) {
-        return item._endNormCache;
-      }
-
+      if (!item) return { rua: '', numero: '', cidade: '', isSN: false };
       const end = String(item.endereco || '').trim();
       const partes = end.split(',');
       let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
@@ -278,30 +276,17 @@ function spxRotasApp() {
         .replace(/^trav\.?\s+|^tv\.?\s+/, 'travessa ')
         .replace(/[^\w\s]/g, ' ')
         .replace(/\s+/g, ' ')
-        .replace(/\s+(numero|nro|n)\s*$/, '')
         .trim();
 
       const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
       let numero = '';
       let isSN = false;
 
-      // Caso Especial: Falta de vírgula (Ex: "Avenida Vicente de Carvalho 720, 1107")
-      // Protege ruas cujo nome termina em número (Ex: "Rua 1, 262", "Rua Projetada 2, 180")
-      const prefixosGen = /^(rua|r|avenida|av|alameda|al|estrada|est|rodovia|rod|travessa|trav|tv|praca|pc|viela|largo|projetada|quadra|qd|lote|lt|beco|servidao)$/i;
-      const matchNumeroNoFimDaRua = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
+      // 1. Caso Especial: Falta de vírgula entre rua e número (Ex: "Avenida Vicente de Carvalho 720, 1107")
+      const matchNumeroNoFimDaRua = ruaRaw.match(/^(.*?)(?:\s+)(\d{1,5})\s*$/);
       if (matchNumeroNoFimDaRua) {
-        const ruaAntesSemPrefixo = matchNumeroNoFimDaRua[1]
-          .replace(/^(rua|r|avenida|av|alameda|al|estrada|est|rodovia|rod|travessa|trav|tv|praca|pc|viela|largo|projetada|quadra|qd|lote|lt|beco|servidao)\s+/g, '')
-          .trim();
-        if (ruaAntesSemPrefixo && !prefixosGen.test(ruaAntesSemPrefixo)) {
-          const temNumEmSeg = /^\s*(?:n[º°o.]*\s*)?(\d{1,5})\b/i.test(segNumRaw);
-          const segEhComplemento = /^\s*(apto?|apartamento|bloco|bl|casa|cs|loja|lj|sala|sl|fundos|frente|sobreloja|galpao|box)\b/i.test(segNumRaw);
-          const segApenasNumero = /^\s*\d{1,5}\s*$/.test(segNumRaw);
-          if (!temNumEmSeg || segEhComplemento || segApenasNumero) {
-            ruaRaw = matchNumeroNoFimDaRua[1].trim();
-            numero = matchNumeroNoFimDaRua[2];
-          }
-        }
+        ruaRaw = matchNumeroNoFimDaRua[1].trim();
+        numero = matchNumeroNoFimDaRua[2];
       }
 
       if (!numero) {
@@ -327,11 +312,7 @@ function spxRotasApp() {
       if (!numero) isSN = true;
 
       const cidade = this.normalizarTextoBasico(item.cidade || '');
-      const endNorm = this.normalizarTextoBasico(end);
-      const res = { rua: ruaRaw, numero, isSN, cidade, endNorm };
-      item._endNormChave = chaveCache;
-      item._endNormCache = res;
-      return res;
+      return { rua: ruaRaw, numero, isSN, cidade };
     },
 
     saoMesmoEnderecoExato(a, b) {
@@ -343,6 +324,7 @@ function spxRotasApp() {
       if (infoA.cidade && infoB.cidade && infoA.cidade !== infoB.cidade) return false;
       if (infoA.rua !== infoB.rua) return false;
 
+      // Se ambos possuem número predial e não são S/N: só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
       if (infoA.numero && infoB.numero && !infoA.isSN && !infoB.isSN) {
         if (infoA.numero !== infoB.numero) return false;
         if (a.latitude && a.longitude && b.latitude && b.longitude) {
@@ -352,7 +334,10 @@ function spxRotasApp() {
         return true;
       }
 
-      if (infoA.endNorm === infoB.endNorm) return true;
+      // Se algum é S/N (sem número), só agrupa se texto completo idêntico ou mesmo ponto (<= 25m) na mesma rua
+      const endA = this.normalizarTextoBasico(a.endereco);
+      const endB = this.normalizarTextoBasico(b.endereco);
+      if (endA === endB) return true;
 
       if (a.latitude && a.longitude && b.latitude && b.longitude) {
         const d = this.calcularDistancia(Number(a.latitude), Number(a.longitude), Number(b.latitude), Number(b.longitude));
@@ -825,9 +810,8 @@ function spxRotasApp() {
           this.enfileirarSincronizacao('PATCH', `/items/entregas/${alt.id}`, {
             ordem_entrega: alt.ordem_entrega,
             ordem_carregamento: alt.ordem_carregamento
-          }, false);
+          });
         });
-        if (navigator.onLine) this.processarFilaSync();
 
         if ('vibrate' in navigator) navigator.vibrate([45, 30, 45]);
         if (itemMovido) {
@@ -898,7 +882,7 @@ function spxRotasApp() {
         const qLimpa = encodeURIComponent(termoLimpo);
         let resultados = [];
 
-        // 1. Consulta Prioritária na Base Nacional IBGE (timeout 6.5s para 4G)
+        // 1. Consulta Prioritária na Base Nacional IBGE (n8n -> enderecos_brasil)
         if (navigator.onLine && this.N8N_IBGE_URL) {
           try {
             const resIbge = await fetch(this.N8N_IBGE_URL, {
@@ -908,7 +892,7 @@ function spxRotasApp() {
                 action: 'sugestoes',
                 termo: termoLimpo
               }),
-              signal: AbortSignal.timeout(6500)
+              signal: AbortSignal.timeout(3500)
             });
             if (resIbge.ok) {
               const dataIbge = await resIbge.json();
@@ -929,11 +913,11 @@ function spxRotasApp() {
           } catch (e) {}
         }
 
-        // 2. Fallback 1: Nominatim (OpenStreetMap)
+        // 2. Fallback 1: Nominatim (OpenStreetMap) caso não encontre no IBGE
         if (resultados.length === 0) {
           try {
             const urlNom = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${qLimpa}&limit=5&countrycodes=br`;
-            const resNom = await fetch(urlNom, { signal: AbortSignal.timeout(4500) });
+            const resNom = await fetch(urlNom, { signal: AbortSignal.timeout(3500) });
             if (resNom.ok) {
               const dataN = await resNom.json();
               if (dataN && dataN.length > 0) {
@@ -982,7 +966,7 @@ function spxRotasApp() {
         // 3. Fallback 2: Photon
         if (resultados.length === 0) {
           try {
-            const resP = await fetch(`https://photon.komoot.io/api/?q=${qLimpa}&limit=5&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3500) });
+            const resP = await fetch(`https://photon.komoot.io/api/?q=${qLimpa}&limit=5&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3000) });
             if (resP.ok) {
               const dataP = await resP.json();
               if (dataP && dataP.features && dataP.features.length > 0) {
@@ -1253,15 +1237,6 @@ function spxRotasApp() {
       localStorage.setItem(`spxrotas_conferidos_${this.rotaAtivaId}`, JSON.stringify(Array.from(this.idsConferidos)));
     },
 
-    agendarSalvarCacheLocal(delayMs = 500) {
-      if (this._cacheSaveTimer) clearTimeout(this._cacheSaveTimer);
-      this._cacheSaveTimer = setTimeout(() => {
-        this.salvarConferidosLocal();
-        this.salvarCacheLocal();
-        this._cacheSaveTimer = null;
-      }, delayMs);
-    },
-
     isPacoteConferido(item) {
       if (!item) return false;
       return item.status === 'conferido' || this.idsConferidos.has(item.id) || item.status === 'entregue' || item.status === 'ausente';
@@ -1355,7 +1330,6 @@ function spxRotasApp() {
 
     capturarPosicaoAoVivoSilenciosa(forcarSync = false) {
       if (!this.usuarioLogado || !this.rotaAtivaId || !navigator.geolocation || !navigator.onLine) return;
-      if (this.modo === 'bipador') return;
       const agora = Date.now();
       if (!forcarSync && (agora - this._ultimoPingGpsSilenciosoMs < 35000)) return;
       this._ultimoPingGpsSilenciosoMs = agora;
@@ -1403,7 +1377,7 @@ function spxRotasApp() {
       localStorage.setItem('spxrotas_sync_queue', JSON.stringify(this.syncQueue));
     },
 
-    enfileirarSincronizacao(metodo, endpoint, payload, dispararImediato = true) {
+    enfileirarSincronizacao(metodo, endpoint, payload) {
       if (metodo === 'PATCH' && endpoint.startsWith('/items/rotas/') && payload.telemetria) {
         this.syncQueue = this.syncQueue.filter(q => !(q.metodo === 'PATCH' && q.endpoint === endpoint && q.payload?.telemetria));
       } else if (metodo === 'PATCH' && endpoint.startsWith('/items/entregas/') && payload.status !== undefined) {
@@ -1421,7 +1395,7 @@ function spxRotasApp() {
       this.syncQueue.push(itemFila);
       this.salvarFilaSyncLocal();
 
-      if (dispararImediato && navigator.onLine) {
+      if (navigator.onLine) {
         this.processarFilaSync();
       }
     },
@@ -1470,7 +1444,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // NAVEGAÇÃO VIÁRIA OFFLINE (SEM INVERTER MÃO ÚNICA CEGAMENTE)
+    // NAVEGAÇÃO VIÁRIA OFFLINE (RESGATANDO DA POLILINHA VROOM MESTRA)
     // =========================================================================
     obterTrechoViarioOffline(latOrigem, lngOrigem, latDestino, lngDestino) {
       if (!this.rotaGeometria || this.rotaGeometria.length < 10) return null;
@@ -1499,11 +1473,15 @@ function spxRotasApp() {
           }
         }
 
-        if (idxInicio < idxFim) {
-          const subTrecho = coordsTodas.slice(idxInicio, idxFim + 1);
-          if (subTrecho.length >= 2) {
-            return subTrecho.map(c => [Number(c[1]), Number(c[0])]);
-          }
+        let subTrecho = [];
+        if (idxInicio <= idxFim) {
+          subTrecho = coordsTodas.slice(idxInicio, idxFim + 1);
+        } else {
+          subTrecho = coordsTodas.slice(idxFim, idxInicio + 1).reverse();
+        }
+
+        if (subTrecho.length >= 2) {
+          return subTrecho.map(c => [Number(c[1]), Number(c[0])]);
         }
       } catch (e) {
         console.warn('Erro ao fatiar geometria offline:', e);
@@ -1660,7 +1638,7 @@ function spxRotasApp() {
         if (navigator.onLine) {
           try {
             const resRev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${novaLat}&lon=${novaLng}&addressdetails=1`, {
-              signal: AbortSignal.timeout(3000)
+              signal: AbortSignal.timeout(2500)
             });
             if (resRev.ok) {
               const dataRev = await resRev.json();
@@ -1723,7 +1701,7 @@ function spxRotasApp() {
         this.salvarCacheLocal();
       }
 
-      this.enfileirarSincronizacao('PATCH', `/items/entregas/${entrega.id}`, { latitude: novaLat, longitude: novaLng }, false);
+      this.enfileirarSincronizacao('PATCH', `/items/entregas/${entrega.id}`, { latitude: novaLat, longitude: novaLng });
       this.enfileirarSincronizacao('POST', '/items/spxrotas_pingos_corrigidos', {
         endereco: entrega.endereco,
         cidade: entrega.cidade,
@@ -1746,7 +1724,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // BIPADOR DE SACOLAS COM VOZ (OTIMIZADO PARA MOTO E7 PLUS: 720P + SEQUENCIAL)
+    // BIPADOR DE SACOLAS COM VOZ (LIMITE DE DISTÂNCIA 20-30CM + RESUMO FINAL)
     // =========================================================================
     async abrirBipadorVoz() {
       if (!this.entregas || this.entregas.length === 0) {
@@ -1772,7 +1750,7 @@ function spxRotasApp() {
 
       setTimeout(() => {
         this.iniciarCameraBipador();
-      }, 200);
+      }, 250);
     },
 
     async iniciarCameraBipador() {
@@ -1782,13 +1760,11 @@ function spxRotasApp() {
       this.pararCameraBipador();
 
       try {
-        // 720p @ 24fps: 56% menos carga na CPU/GPU do Moto E7 Plus mantendo precisão total em 20-30cm
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: this.cameraFacingMode },
-            width: { ideal: 1280, min: 640 },
-            height: { ideal: 720, min: 480 },
-            frameRate: { ideal: 24, max: 30 }
+            width: { ideal: 1920, min: 1280 },
+            height: { ideal: 1080, min: 720 }
           },
           audio: false
         });
@@ -1807,71 +1783,58 @@ function spxRotasApp() {
     },
 
     iniciarLoopLeituraBipador() {
-      if (this.intervaloScanBipador) {
-        clearTimeout(this.intervaloScanBipador);
-        this.intervaloScanBipador = null;
-      }
-      this._scanLoopAtivo = true;
+      if (this.intervaloScanBipador) clearInterval(this.intervaloScanBipador);
 
       const video = document.getElementById('videoScannerBipador');
+      this.intervaloScanBipador = setInterval(async () => {
+        if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+        const vw = video.videoWidth || 0;
+        const vh = video.videoHeight || 0;
+        if (!vw || !vh) return;
 
-      const executarCicloLeitura = async () => {
-        if (!this._scanLoopAtivo || this.modo !== 'bipador') return;
+        if (this.detectorCodigoBarras) {
+          try {
+            const codigos = await this.detectorCodigoBarras.detect(video);
+            if (!codigos || codigos.length === 0) return;
 
-        if (video && video.readyState === video.HAVE_ENOUGH_DATA && this.detectorCodigoBarras) {
-          const vw = video.videoWidth || 0;
-          const vh = video.videoHeight || 0;
+            const minDim = Math.min(vw, vh);
+            let melhorCandidato = null;
+            let melhorRazao = 0;
 
-          if (vw > 0 && vh > 0) {
-            try {
-              const codigos = await this.detectorCodigoBarras.detect(video);
-              if (codigos && codigos.length > 0) {
-                const minDim = Math.min(vw, vh);
-                let melhorCandidato = null;
-                let melhorRazao = 0;
+            for (const c of codigos) {
+              const raw = (c.rawValue || '').toUpperCase().trim();
+              if (!raw || raw.length < 4) continue;
 
-                for (const c of codigos) {
-                  const raw = (c.rawValue || '').toUpperCase().trim();
-                  if (!raw || raw.length < 4) continue;
+              const box = c.boundingBox;
+              if (box && box.width > 0 && box.height > 0) {
+                const cx = box.x + box.width / 2;
+                const cy = box.y + box.height / 2;
 
-                  const box = c.boundingBox;
-                  if (box && box.width > 0 && box.height > 0) {
-                    const cx = box.x + box.width / 2;
-                    const cy = box.y + box.height / 2;
+                const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
+                if (!naMiraCentro) continue;
 
-                    const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
-                    if (!naMiraCentro) continue;
+                const maiorLado = Math.max(box.width, box.height);
+                const razao = maiorLado / minDim;
 
-                    const maiorLado = Math.max(box.width, box.height);
-                    const razao = maiorLado / minDim;
+                const fmt = (c.format || '').toLowerCase();
+                const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
+                const limiarMinimo = is2D ? 0.07 : 0.135;
 
-                    const fmt = (c.format || '').toLowerCase();
-                    const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
-                    const limiarMinimo = is2D ? 0.07 : 0.135;
-
-                    if (razao >= limiarMinimo && razao > melhorRazao) {
-                      melhorRazao = razao;
-                      melhorCandidato = raw;
-                    }
-                  }
-                }
-
-                if (melhorCandidato) {
-                  this.processarLeituraEtiqueta(melhorCandidato);
-                } else if (!this.ultimoPacoteBipado && (Date.now() - this.timestampUltimoBip > 1500)) {
-                  this.statusTextoBipador = '📏 Aproxime a câmera (20 a 30 cm)';
+                if (razao >= limiarMinimo && razao > melhorRazao) {
+                  melhorRazao = razao;
+                  melhorCandidato = raw;
                 }
               }
-            } catch (e) {}
-          }
-        }
+            }
 
-        if (this._scanLoopAtivo && this.modo === 'bipador') {
-          this.intervaloScanBipador = setTimeout(executarCicloLeitura, 220);
+            if (melhorCandidato) {
+              this.processarLeituraEtiqueta(melhorCandidato);
+            } else if (!this.ultimoPacoteBipado && (Date.now() - this.timestampUltimoBip > 1500)) {
+              this.statusTextoBipador = '📏 Aproxime a câmera (20 a 30 cm)';
+            }
+          } catch (e) {}
         }
-      };
-
-      this.intervaloScanBipador = setTimeout(executarCicloLeitura, 180);
+      }, 120);
     },
 
     processarLeituraEtiqueta(codigo) {
@@ -1893,14 +1856,14 @@ function spxRotasApp() {
         this.ultimoPacoteBipado = match;
 
         this.idsConferidos.add(match.id);
+        this.salvarConferidosLocal();
 
         if (match.status === 'pendente' || !match.status) {
-          match.status = 'conferido';
-          this.enfileirarSincronizacao('PATCH', `/items/entregas/${match.id}`, { status: 'conferido' }, false);
+          this.atualizarStatus(match.id, 'conferido');
+        } else {
+          this.salvarCacheLocal();
         }
-
-        // Grava cache com debounce de 600ms e pausa envios pesados para não aquecer/travar o celular
-        this.agendarSalvarCacheLocal(600);
+        this.sincronizarEstadoAuxiliarRota(false);
 
         this.tocarBipScanner();
         if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
@@ -1924,20 +1887,14 @@ function spxRotasApp() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        if (!this.audioContextBipe) {
-          this.audioContextBipe = new AudioCtx();
-        }
-        if (this.audioContextBipe.state === 'suspended') {
-          this.audioContextBipe.resume();
-        }
-        const ctx = this.audioContextBipe;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.type = 'square';
         osc.frequency.setValueAtTime(2400, ctx.currentTime);
-        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
         osc.start(ctx.currentTime);
         osc.stop(ctx.currentTime + 0.09);
@@ -1963,9 +1920,8 @@ function spxRotasApp() {
     },
 
     pararCameraBipador() {
-      this._scanLoopAtivo = false;
       if (this.intervaloScanBipador) {
-        clearTimeout(this.intervaloScanBipador);
+        clearInterval(this.intervaloScanBipador);
         this.intervaloScanBipador = null;
       }
       if (this.streamCameraBipador) {
@@ -2007,12 +1963,6 @@ function spxRotasApp() {
 
     fecharBipadorVoz(verificarConclusao = false) {
       this.pararCameraBipador();
-      if (this._cacheSaveTimer) {
-        clearTimeout(this._cacheSaveTimer);
-        this._cacheSaveTimer = null;
-      }
-      this.salvarConferidosLocal();
-      this.salvarCacheLocal();
       this.modo = 'carregamento';
       this.sincronizarEstadoAuxiliarRota(true);
       if (navigator.onLine) {
@@ -2164,7 +2114,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // COMUNICAÇÃO DIRECTUS (COM TIMEOUT DE 8S PARA 4G & RENOVAÇÃO DE SESSÃO)
+    // COMUNICAÇÃO DIRECTUS (COM RENOVAÇÃO CORRIGIDA DE SESSÃO & BLINDAGEM)
     // =========================================================================
     async fetchDirectus(path, options = {}) {
       const url = path.startsWith('http') ? path : `${this.DIRECTUS_URL}${path}`;
@@ -2177,9 +2127,6 @@ function spxRotasApp() {
       }
 
       const fetchOpts = { ...options, headers, credentials: 'include' };
-      if (!fetchOpts.signal && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
-        fetchOpts.signal = AbortSignal.timeout(8000);
-      }
 
       try {
         let res = await fetch(url, fetchOpts);
@@ -2198,11 +2145,7 @@ function spxRotasApp() {
             } else {
               delete headers['Authorization'];
             }
-            const retryOpts = { ...options, headers, credentials: 'include' };
-            if (!retryOpts.signal && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
-              retryOpts.signal = AbortSignal.timeout(8000);
-            }
-            res = await fetch(url, retryOpts);
+            res = await fetch(url, { ...fetchOpts, headers });
           }
         }
 
@@ -2224,7 +2167,6 @@ function spxRotasApp() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(7000) : undefined,
           body: JSON.stringify(payload)
         });
         if (res.ok) {
@@ -2290,9 +2232,9 @@ function spxRotasApp() {
 
     get entregasOrdenadasParaSacola() {
       const rank = (e) => {
-        if (e.status === 'entregue') return 2;
-        if (e.status === 'ausente') return 1;
-        return 0;
+        if (e.status === 'entregue') return 2; // Vermelhos por último
+        if (e.status === 'ausente') return 1;  // Amarelos após os verdes, acima dos vermelhos
+        return 0;                              // Laranjas / Verdes no topo
       };
       return [...this.entregas].sort((a, b) => {
         const rA = rank(a);
@@ -2333,7 +2275,10 @@ function spxRotasApp() {
     get pacotesMesmoLocal() {
       if (!this.entregaAtual) return [];
       const cur = this.entregaAtual;
-      return this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, cur));
+      const lista = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, cur));
+
+      if (lista.length > 1 && 'vibrate' in navigator) navigator.vibrate(80);
+      return lista;
     },
 
     get entregasNoBairroRestantes() {
@@ -2418,7 +2363,7 @@ function spxRotasApp() {
       });
 
       this.intervaloSyncOffline = setInterval(() => {
-        if (navigator.onLine && this.syncQueue.length > 0 && this.modo !== 'bipador') {
+        if (navigator.onLine && this.syncQueue.length > 0) {
           this.processarFilaSync();
         }
       }, 10000);
@@ -2430,7 +2375,7 @@ function spxRotasApp() {
       }, 720000);
 
       this.intervaloGpsAoVivo = setInterval(() => {
-        if (document.visibilityState === 'visible' && this.modo !== 'navegacao' && this.modo !== 'bipador') {
+        if (document.visibilityState === 'visible' && this.modo !== 'navegacao') {
           this.capturarPosicaoAoVivoSilenciosa(false);
         }
       }, 45000);
@@ -2497,7 +2442,7 @@ function spxRotasApp() {
               this._ultimoSyncVisibilityMs = agoraVis;
               await this.carregarEntregasPorId(this.rotaAtivaId);
             }
-            if (this.modo !== 'navegacao' && this.modo !== 'bipador') {
+            if (this.modo !== 'navegacao') {
               this.capturarPosicaoAoVivoSilenciosa(false);
             }
           }
@@ -2527,9 +2472,7 @@ function spxRotasApp() {
     salvarCacheLocal() {
       if (this.usuarioId) localStorage.setItem('spxrotas_cache_owner_id', String(this.usuarioId));
       if (this.rotaAtivaId) localStorage.setItem('spxrotas_rota_ativa_id', String(this.rotaAtivaId));
-      if (this.entregas && this.entregas.length > 0) {
-        localStorage.setItem('spxrotas_entregas_cache', JSON.stringify(this.entregas, (k, v) => (k === '_endNormCache' || k === '_endNormChave') ? undefined : v));
-      }
+      if (this.entregas && this.entregas.length > 0) localStorage.setItem('spxrotas_entregas_cache', JSON.stringify(this.entregas));
       if (this.rotaGeometria) localStorage.setItem('spxrotas_rota_geometria', this.rotaGeometria);
       if (this.coordPartidaSalva) localStorage.setItem('spxrotas_coord_partida', JSON.stringify(this.coordPartidaSalva));
       if (this.coordChegadaSalva) localStorage.setItem('spxrotas_coord_chegada', JSON.stringify(this.coordChegadaSalva));
@@ -2818,58 +2761,49 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // CONTROLES DE ENTREGA OTIMISTAS (RESPOSTA < 50ms SEM TRAVAR NO 4G)
+    // CONTROLES DE ENTREGA E GRAVAÇÃO COMPLETA NO DIRECTUS
     // =========================================================================
-    reabrirEntrega(item) {
+    async reabrirEntrega(item) {
       if (!item) return;
       const statusRetorno = this.idsConferidos.has(item.id) ? 'conferido' : 'pendente';
       item.entregue_em = null;
       item.tempo_atendimento_seg = null;
       this.salvarAuditoriaEntregaLocal(this.rotaAtivaId, item.id, { entregue_em: null, tempo_atendimento_seg: null });
-      this.atualizarStatus(item.id, statusRetorno, { entregue_em: null, tempo_atendimento_seg: null });
+      await this.atualizarStatus(item.id, statusRetorno, { entregue_em: null, tempo_atendimento_seg: null });
       this.entregaSelecionadaId = item.id;
       if ('vibrate' in navigator) navigator.vibrate([40, 40]);
     },
 
-    pularEntrega(entrega) {
-      if (!entrega) return;
+    async pularEntrega(entrega) {
+      await this.atualizarStatus(entrega.id, 'ausente');
       this.entregaSelecionadaId = null;
-      this.atualizarStatus(entrega.id, 'ausente');
-      if ('vibrate' in navigator) navigator.vibrate(30);
+      this.capturarPosicaoAoVivoSilenciosa(false);
     },
 
-    concluirEntrega(entrega) {
-      if (!entrega) return;
+    async concluirEntrega(entrega) {
       const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega));
       if (mesmoLocal.length > 1) {
         const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
         const conf = confirm(`Há ${mesmoLocal.length} pacotes neste mesmo endereço (${endCurto}). Deseja marcar TODOS como entregues?`);
         if (conf) {
-          this.entregaSelecionadaId = null;
-          for (const p of mesmoLocal) {
-            this.registrarConclusaoComTelemetria(p, 'entregue', true);
+          for (const p of mesmoLocal) { 
+            await this.registrarConclusaoComTelemetria(p, 'entregue');
           }
-          const restantes = this.naoEntregues;
-          this.salvarTelemetriaLocal();
-          this.salvarCacheLocal();
-          this.sincronizarTelemetriaRotaBanco(restantes.length === 0);
-          if (navigator.onLine) this.processarFilaSync();
-          if (this.modo === 'mapa') this.desenharPinosERotaNoMapa();
+          this.entregaSelecionadaId = null;
+          this.capturarPosicaoAoVivoSilenciosa(false);
           if ('vibrate' in navigator) navigator.vibrate([40, 30, 40]);
           return;
         }
       }
       this.entregaSelecionadaId = null;
-      this.registrarConclusaoComTelemetria(entrega, 'entregue', false);
+      await this.registrarConclusaoComTelemetria(entrega, 'entregue');
+      this.capturarPosicaoAoVivoSilenciosa(false);
       if ('vibrate' in navigator) navigator.vibrate(40);
     },
 
-    registrarConclusaoComTelemetria(entrega, status, modoLote = false) {
+    async registrarConclusaoComTelemetria(entrega, status) {
       const agora = Date.now();
-      if (!this.telemetria.inicioTimestamp) {
-        this.telemetria.inicioTimestamp = agora;
-        this.telemetria.momentoSaidaUltimaParada = agora;
-      }
+      this.iniciarTelemetriaSeNecessario();
 
       let tempoAtendimentoSec = 60;
       if (this.telemetria.momentoChegadaUltimaParada) {
@@ -2900,23 +2834,21 @@ function spxRotasApp() {
         this.telemetria.fimTimestamp = agora;
       }
 
+      this.salvarTelemetriaLocal();
       this.salvarAuditoriaEntregaLocal(this.rotaAtivaId, entrega.id, {
         entregue_em: entregueEmIso,
         tempo_atendimento_seg: tempoAtendimentoSec
       });
 
-      this.atualizarStatus(entrega.id, status, {
+      await this.atualizarStatus(entrega.id, status, {
         entregue_em: entregueEmIso,
         tempo_atendimento_seg: tempoAtendimentoSec
-      }, modoLote);
+      });
 
-      if (!modoLote) {
-        this.salvarTelemetriaLocal();
-        this.sincronizarTelemetriaRotaBanco(restantesAposEsta.length === 0);
-      }
+      this.sincronizarTelemetriaRotaBanco(restantesAposEsta.length === 0);
     },
 
-    atualizarStatus(id, novoStatus, dadosExtras = {}, adiarPersistencia = false) {
+    async atualizarStatus(id, novoStatus, dadosExtras = {}) {
       const idx = this.entregas.findIndex(e => e.id === id);
       if (idx !== -1) {
         this.entregas[idx].status = novoStatus;
@@ -2926,20 +2858,35 @@ function spxRotasApp() {
 
       if (novoStatus === 'conferido') {
         this.idsConferidos.add(id);
-        if (!adiarPersistencia) this.salvarConferidosLocal();
+        this.salvarConferidosLocal();
       }
 
-      if (!adiarPersistencia) {
-        this.salvarCacheLocal();
-        if (this.modo === 'mapa') this.desenharPinosERotaNoMapa();
-      }
+      this.salvarCacheLocal();
+      if (this.modo === 'mapa') this.desenharPinosERotaNoMapa();
 
       const payloadBanco = { status: novoStatus };
       if (dadosExtras.entregue_em !== undefined) payloadBanco.entregue_em = dadosExtras.entregue_em;
       if (dadosExtras.tempo_atendimento_seg !== undefined) payloadBanco.tempo_atendimento_seg = dadosExtras.tempo_atendimento_seg;
 
-      // Enfileira sem travar a UI (se adiarPersistencia=true, quem chamou dispara processarFilaSync() 1x ao fim do lote)
-      this.enfileirarSincronizacao('PATCH', `/items/entregas/${id}`, payloadBanco, !adiarPersistencia);
+      if (navigator.onLine) {
+        try {
+          let res = await this.fetchDirectus(`/items/entregas/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(payloadBanco)
+          });
+          if (res && res.ok) return;
+
+          if (res && (res.status === 400 || res.status === 403) && Object.keys(payloadBanco).length > 1) {
+            const resPuro = await this.fetchDirectus(`/items/entregas/${id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: novoStatus })
+            });
+            if (resPuro && resPuro.ok) return;
+          }
+        } catch (e) {}
+      }
+
+      this.enfileirarSincronizacao('PATCH', `/items/entregas/${id}`, payloadBanco);
     },
 
     // =========================================================================
@@ -3419,17 +3366,13 @@ function spxRotasApp() {
 
       if (navigator.onLine) {
         const baseQuery = `overview=full&geometries=geojson&steps=true`;
-        const refHeading = (this.velocidadeGPS >= 4 && this.headingAtual !== null && !isNaN(this.headingAtual))
-          ? this.headingAtual
-          : this.ultimoHeadingEmMovimento;
-        const usarBearing = refHeading !== null && !isNaN(refHeading) && (isRecalculo ? this.velocidadeGPS >= 4 : true);
-        const dirArredondada = usarBearing ? ((Math.round(refHeading) % 360) + 360) % 360 : null;
+        const usarBearing = isRecalculo && this.velocidadeGPS >= 8 && this.headingAtual !== null && !isNaN(this.headingAtual);
+        const dirArredondada = usarBearing ? ((Math.round(this.headingAtual) % 360) + 360) % 360 : null;
 
         if (usarBearing && dirArredondada !== null) {
           try {
-            // Cone apertado de ±45° para não fisgar ruas transversais/contramão na esquina
-            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},45;`;
-            const resBearing = await fetch(urlComBearing, { signal: AbortSignal.timeout(2500) });
+            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},75;`;
+            const resBearing = await fetch(urlComBearing, { signal: AbortSignal.timeout(2200) });
             if (resBearing.ok) {
               const dataBearing = await resBearing.json();
               if (dataBearing.routes && dataBearing.routes.length > 0) routeEncontrada = dataBearing.routes[0];
@@ -3931,7 +3874,7 @@ function spxRotasApp() {
       return { icone, texto, rua: step.name || step.ref || this.entregaNavegacao?.endereco || 'Rota' };
     },
 
-    concluirEntregaPeloNav(entrega) {
+    async concluirEntregaPeloNav(entrega) {
       if (!entrega) return;
 
       if (entrega.is_gps_livre) {
@@ -3939,8 +3882,7 @@ function spxRotasApp() {
         return;
       }
 
-      // Baixa otimista instantânea: não espera o 4G responder para fechar o mapa e ir para o próximo
-      this.concluirEntrega(entrega);
+      await this.concluirEntrega(entrega);
 
       this.pararNavegacao();
       this.modo = 'rua';
@@ -4158,6 +4100,7 @@ function spxRotasApp() {
               }
             });
 
+            // Recalcula total_no_local por endereço exato com a regra de desmembramento correta
             entregasServidor.forEach(e => {
               e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x)).length || 1;
             });
@@ -4297,7 +4240,6 @@ function spxRotasApp() {
 
       const lista = [];
       let contadorExtra = 1;
-      const prefixosGen = /^(rua|r|avenida|av|alameda|al|estrada|est|rodovia|rod|travessa|trav|tv|praca|pc|viela|largo|projetada|quadra|qd|lote|lt|beco|servidao)$/i;
 
       for (let r = idxCabecalho + 1; r < linhasMatriz.length; r++) {
         const cols = linhasMatriz[r];
@@ -4339,17 +4281,12 @@ function spxRotasApp() {
         const rastreioFinal = (rawTN && rawTN !== '-') ? rawTN : `BR${Math.floor(100000000000 + Math.random() * 900000000000)}S`;
 
         let numero = 'S/N';
-        const partesAddr = addr.split(',');
-        const seg1 = (partesAddr[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
-        const matchFimRua = (partesAddr[0] || '').match(/^(.*?)\s+(\d{1,5})\s*$/);
-        const ruaAntesSemPref = matchFimRua
-          ? this.normalizarTextoBasico(matchFimRua[1]).replace(/^(rua|r|avenida|av|alameda|al|estrada|est|rodovia|rod|travessa|trav|tv|praca|pc|viela|largo|projetada|quadra|qd|lote|lt|beco|servidao)\s+/g, '').trim()
-          : '';
-        if (matchFimRua && ruaAntesSemPref && !prefixosGen.test(ruaAntesSemPref) && (!seg1.trim() || /^\s*\d{1,5}\s*$/.test(seg1) || /^\s*(apto?|bloco|casa|loja|sala)/i.test(seg1))) {
-          numero = matchFimRua[2];
+        const numMatch = addr.match(/,\s*(\d+|S\/?N)/i);
+        if (numMatch) {
+          numero = numMatch[1];
         } else {
-          const numMatch = addr.match(/,\s*(\d+|S\/?N)/i);
-          if (numMatch) numero = numMatch[1];
+          const matchFimRua = addr.split(',')[0].match(/^(.*?)(?:\s+)(\d{1,5})\s*$/);
+          if (matchFimRua) numero = matchFimRua[2];
         }
 
         lista.push({
@@ -4419,7 +4356,7 @@ function spxRotasApp() {
         return { latitude: parseFloat(partes[0]), longitude: parseFloat(partes[1]) };
       }
 
-      // 1. Consulta Prioritária na Base Nacional IBGE (timeout 6.5s para 4G)
+      // 1. Consulta Prioritária na Base Nacional IBGE (n8n -> enderecos_brasil)
       if (navigator.onLine && this.N8N_IBGE_URL) {
         try {
           const resIbge = await fetch(this.N8N_IBGE_URL, {
@@ -4430,7 +4367,7 @@ function spxRotasApp() {
               termo: textoLimpo,
               endereco: textoLimpo
             }),
-            signal: AbortSignal.timeout(6500)
+            signal: AbortSignal.timeout(3500)
           });
           if (resIbge.ok) {
             const dataIbge = await resIbge.json();
@@ -4449,7 +4386,7 @@ function spxRotasApp() {
       // 2. Fallback 1: Nominatim (OpenStreetMap)
       try {
         const url = `https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&addressdetails=1&q=${encodeURIComponent(textoLimpo)}&limit=1&countrycodes=br`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(4500) });
+        const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
         const data = await res.json();
         if (data && data.length > 0) {
           const item = data[0];
@@ -4478,7 +4415,7 @@ function spxRotasApp() {
 
       // 3. Fallback 2: Photon
       try {
-        const resP = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(textoLimpo)}&limit=1&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3500) });
+        const resP = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(textoLimpo)}&limit=1&lat=-24.16&lon=-46.78`, { signal: AbortSignal.timeout(3000) });
         if (resP.ok) {
           const dataP = await resP.json();
           const coords = dataP?.features?.[0]?.geometry?.coordinates;

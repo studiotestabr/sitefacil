@@ -1,9 +1,8 @@
 /* ==========================================================================
-   SPXrotas Pro v2.9.1 - Folha de Estilos Modular Oficial
+   SPXrotas Pro v2.9.0 - Folha de Estilos Modular Oficial
    Modo Claro (Dia / Sol / Guidão de Moto) de Alto Contraste como Padrão,
-   Navegador 3D (Elevação Dinâmica com Volumosos), Bipador Amplo Otimizado
-   para GPU (Moto E7 Plus), Radares, Verde Vivo Unificado, Reordenação Fluida
-   por Toque & Rodapé Fixo Aba Rua
+   Navegador 3D (Elevação Dinâmica com Volumosos), Bipador Amplo, Radares,
+   Verde Vivo Unificado, Reordenação Fluida por Toque & Rodapé Fixo Aba Rua
    Arquivo: /spxrotas/app/css/styles.css
    ========================================================================== */
 
@@ -313,7 +312,7 @@ body.theme-claro main[x-show*="navegacao"] > div.z-\[600\]:last-child {
 }
 
 .waze-speed-wrapper.com-volumoso {
-  bottom: 295px !important;
+  bottom: 295px !important; /* Sobe 55px para não encostar na tarja de volumoso */
 }
 
 /* Círculo do Velocímetro */
@@ -366,7 +365,7 @@ body.theme-claro .waze-speed-circle.alerta-excesso span {
   100% { transform: scale(1.10); }
 }
 
-/* Coluna de Botões Empilhados na Direita */
+/* Coluna de Botões Empilhados na Direita (Foto 3: Pingo + SOS + Mira) */
 .waze-botoes-laterais {
   position: absolute;
   right: 14px;
@@ -380,10 +379,10 @@ body.theme-claro .waze-speed-circle.alerta-excesso span {
 }
 
 .waze-botoes-laterais.com-volumoso {
-  bottom: 290px !important;
+  bottom: 290px !important; /* Sobe 55px junto com o velocímetro ficando 100% livre! */
 }
 
-/* Botão Azul do Pingo Inteligente no GPS */
+/* Botão Azul do Pingo Inteligente no GPS (Foto 3) */
 .btn-pingo-flutuante {
   width: 56px;
   height: 56px;
@@ -405,7 +404,7 @@ body.theme-claro .waze-speed-circle.alerta-excesso span {
   background-color: #0369a1;
 }
 
-/* Botão Vermelho S.O.S Empilhado */
+/* Botão Vermelho S.O.S Empilhado (Foto 3) */
 .btn-sos-flutuante {
   width: 56px;
   height: 56px;
@@ -435,7 +434,7 @@ body.theme-claro .waze-speed-circle.alerta-excesso span {
   100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
 }
 
-/* Botão Mira de Centralização */
+/* Botão Mira de Centralização (Foto 3) */
 .waze-mira-btn {
   width: 56px;
   height: 56px;
@@ -610,33 +609,34 @@ body.theme-claro .fiorino-placa-rua {
 }
 
 /* ==========================================================================
-   5. CÂMERA DO BIPADOR DE SACOLAS COM VOZ (OTIMIZADO GPU MOTO E7 PLUS)
+   5. CÂMERA DO BIPADOR DE SACOLAS COM VOZ (BARCODE SCANNER AMPLO)
    ========================================================================== */
 
-/* Badge Superior Central de Confirmação (sem backdrop-filter para não pesar no vídeo) */
+/* Badge Superior Central de Confirmação */
 .badge-bip-identificado {
-  background: #0c1322;
-  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  background: rgba(12, 19, 34, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
   border-radius: 9999px;
   padding: 8px 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-  animation: slideFadeIn 0.2s ease-out;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(8px);
+  animation: slideFadeIn 0.25s ease-out;
 }
 
 body.theme-claro .badge-bip-identificado {
   background: #ffffff !important;
   border: 2px solid #0284c7 !important;
   color: #0f172a !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3) !important;
 }
 
 .badge-bip-identificado.confirmado {
-  border-color: rgba(34, 197, 94, 0.9) !important;
-  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35) !important;
+  border-color: rgba(34, 197, 94, 0.85) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(34, 197, 94, 0.4) !important;
 }
 
 body.theme-claro .badge-bip-identificado.confirmado {
@@ -645,11 +645,11 @@ body.theme-claro .badge-bip-identificado.confirmado {
 }
 
 @keyframes slideFadeIn {
-  from { opacity: 0; transform: translateY(-6px); }
+  from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Visor Expandido da Câmera (isolamento de paint para menor carga térmica) */
+/* Visor Expandido da Câmera (Tela Ampla) */
 .scanner-camera-card-amplo {
   position: relative;
   width: 100%;
@@ -659,9 +659,8 @@ body.theme-claro .badge-bip-identificado.confirmado {
   background: #000000;
   border-radius: 1.5rem;
   overflow: hidden;
-  border: 2px solid rgba(234, 88, 12, 0.85);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-  contain: layout paint;
+  border: 2px solid rgba(234, 88, 12, 0.8);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 0, 0, 0.9);
 }
 
 #videoScannerBipador {
@@ -671,7 +670,7 @@ body.theme-claro .badge-bip-identificado.confirmado {
   display: block;
 }
 
-/* Mira Laser de Enquadramento leve (sem box-shadow 9999px sobre o vídeo ao vivo) */
+/* Mira Laser de Enquadramento */
 .scanner-mira-overlay {
   position: absolute;
   top: 10%;
@@ -679,7 +678,8 @@ body.theme-claro .badge-bip-identificado.confirmado {
   right: 6%;
   bottom: 10%;
   border-radius: 1.25rem;
-  border: 1.5px dashed rgba(255, 255, 255, 0.55);
+  border: 1.5px dashed rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -705,24 +705,24 @@ body.theme-claro .badge-bip-identificado.confirmado {
 .canto-bl { border-width: 0 0 4px 4px; border-bottom-left-radius: 10px; }
 .canto-br { border-width: 0 4px 4px 0; border-bottom-right-radius: 10px; }
 
-/* Linha Vermelha de Laser Animada via GPU (transform3d sem reflow) */
+/* Linha Vermelha de Laser Animada */
 .scanner-linha-laser {
   position: absolute;
-  top: 50%;
+  top: 20%;
   left: 0;
   width: 100%;
   height: 3px;
   background: linear-gradient(90deg, transparent, #ef4444, #f97316, transparent);
-  will-change: transform;
+  box-shadow: 0 0 12px #ef4444;
   animation: animarLaser 1.8s ease-in-out infinite alternate;
 }
 
 @keyframes animarLaser {
-  0% { transform: translate3d(0, -68px, 0); }
-  100% { transform: translate3d(0, 68px, 0); }
+  0% { top: 12%; }
+  100% { top: 88%; }
 }
 
-/* Botões Superiores do Visor (sem backdrop-filter sobre vídeo) */
+/* Botões Superiores do Visor */
 .scanner-botoes-topo {
   position: absolute;
   top: 10px;
@@ -733,7 +733,7 @@ body.theme-claro .badge-bip-identificado.confirmado {
 }
 
 .btn-scanner-ctrl {
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.85);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.3);
   width: 40px;
@@ -744,7 +744,8 @@ body.theme-claro .badge-bip-identificado.confirmado {
   justify-content: center;
   font-size: 16px;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+  backdrop-filter: blur(6px);
+  transition: all 0.2s;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
@@ -756,7 +757,7 @@ body.theme-claro .badge-bip-identificado.confirmado {
   background: #ea580c;
   color: #ffffff;
   border-color: #ea580c;
-  box-shadow: 0 0 12px rgba(234, 88, 12, 0.65);
+  box-shadow: 0 0 15px rgba(234, 88, 12, 0.7);
 }
 
 .scanner-status-badge {
@@ -764,7 +765,7 @@ body.theme-claro .badge-bip-identificado.confirmado {
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.95);
+  background: rgba(15, 23, 42, 0.94);
   color: #f8fafc;
   padding: 5px 16px;
   border-radius: 9999px;
@@ -783,7 +784,7 @@ body.theme-claro .badge-bip-identificado.confirmado {
   border-radius: 1.75rem;
   padding: 14px 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
-  animation: slideUpPainel 0.25s ease-out;
+  animation: slideUpPainel 0.3s ease-out;
 }
 
 body.theme-claro .painel-bipador-inferior {
@@ -808,7 +809,7 @@ body.theme-claro .painel-bipador-inferior.sem-pacote {
 }
 
 /* ==========================================================================
-   6. CARD UNIFICADO DO BIPADOR NO TOPO DAS SACOLAS
+   6. CARD UNIFICADO DO BIPADOR NO TOPO DAS SACOLAS (FOTO 1 RESOLVIDA)
    ========================================================================== */
 .card-bipador-unificado {
   background: linear-gradient(135deg, rgba(234, 88, 12, 0.18) 0%, rgba(15, 23, 42, 0.95) 75%);
@@ -828,6 +829,7 @@ body.theme-claro .card-bipador-unificado {
    7. CICLO DE CONFERÊNCIA OFICIAL (LARANJA ➔ VERDE VIVO ➔ AMARELO ➔ VERMELHO)
    ========================================================================== */
 
+/* Status LARANJA: Aguardando Bipagem no Galpão (Padrão Shopee) */
 .card-entrega-laranja {
   border-color: rgba(234, 88, 12, 0.55) !important;
   background-color: #14111a !important;
@@ -846,6 +848,7 @@ body.theme-claro .card-entrega-laranja {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
 }
 
+/* Status VERDE: Bipado e Conferido na Sacola (Verde Vivo Unificado) */
 .card-entrega-verde {
   border-color: rgba(34, 197, 94, 0.78) !important;
   background-color: #0b1f16 !important;
@@ -858,6 +861,7 @@ body.theme-claro .card-entrega-laranja {
   border-color: rgba(74, 222, 128, 0.95) !important;
 }
 
+/* Caixa interna Canetão/Sacola quando Conferido (Verde Vivo Unificado) */
 .caixa-verde-viva {
   background-color: #0f261b !important;
   border-color: #22c55e !important;
@@ -889,6 +893,7 @@ body.theme-claro .badge-verde-vivo {
   color: #14532d !important;
 }
 
+/* Status AMARELO: Ausente / Na Volta */
 .card-entrega-amarelo {
   border-color: rgba(245, 158, 11, 0.6) !important;
   background-color: rgba(245, 158, 11, 0.05) !important;
@@ -903,6 +908,7 @@ body.theme-claro .card-entrega-amarelo {
   box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12) !important;
 }
 
+/* Status VERMELHO: Entregue (Fim da fila) */
 .card-entrega-vermelho {
   border-color: rgba(239, 68, 68, 0.45) !important;
   background-color: rgba(127, 29, 29, 0.15) !important;
@@ -968,6 +974,7 @@ body.theme-claro .badge-sync-pendente {
   100% { opacity: 1; }
 }
 
+/* Badge indicadora do Wake Lock (Tela Acesa) */
 .badge-wakelock {
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
@@ -984,6 +991,7 @@ body.theme-claro .badge-sync-pendente {
    9. MÓDULO DE OBJETOS VOLUMOSOS (PÍLULAS DE 1 TOQUE, BADGES & ALERTAS)
    ========================================================================== */
 
+/* Botão de Marcar Volumoso no Bipador */
 .btn-volumoso-bipador {
   background: rgba(245, 158, 11, 0.15);
   border: 1.5px solid rgba(245, 158, 11, 0.6);
@@ -1020,6 +1028,7 @@ body.theme-claro .btn-volumoso-bipador {
   box-shadow: 0 0 15px rgba(234, 88, 12, 0.6);
 }
 
+/* Pílulas de 1 Toque no Modal de Volumosos */
 .pilula-volumoso {
   background: #111827;
   border: 1.5px solid #374151;
@@ -1059,6 +1068,7 @@ body.theme-claro .pilula-volumoso.selecionada {
   color: #9a3412 !important;
 }
 
+/* Badge "FORA DA SACOLA" na Aba Sacolas */
 .badge-fora-sacola {
   background: linear-gradient(90deg, rgba(234, 88, 12, 0.25) 0%, rgba(245, 158, 11, 0.25) 100%);
   border: 1.5px solid #f97316;
@@ -1082,6 +1092,7 @@ body.theme-claro .badge-fora-sacola {
   box-shadow: none !important;
 }
 
+/* Banner de Alerta Chamativo na Aba Rua e GPS 3D */
 .banner-volumoso-alerta {
   background: linear-gradient(135deg, rgba(234, 88, 12, 0.25) 0%, rgba(30, 27, 75, 0.8) 100%);
   border: 2px solid #ea580c;
@@ -1117,6 +1128,7 @@ body.theme-claro .banner-volumoso-alerta p {
   -webkit-touch-callout: none;
 }
 
+/* Card selecionado após segurar ~380ms (Pronto para arrastar) */
 .card-arrastando-ativo {
   position: relative;
   z-index: 70 !important;
@@ -1130,6 +1142,7 @@ body.theme-claro .banner-volumoso-alerta p {
   opacity: 0.96;
 }
 
+/* Marcadores visuais de onde o card será encaixado ao soltar */
 .card-alvo-acima {
   box-shadow: 0 -4px 0 0 #38bdf8, 0 -8px 20px rgba(56, 189, 248, 0.45) !important;
 }
@@ -1138,6 +1151,7 @@ body.theme-claro .banner-volumoso-alerta p {
   box-shadow: 0 4px 0 0 #38bdf8, 0 8px 20px rgba(56, 189, 248, 0.45) !important;
 }
 
+/* Faixa discreta de orientação / trava de reordenação */
 .banner-reordenacao-info {
   background: rgba(249, 115, 22, 0.1);
   border: 1px dashed rgba(249, 115, 22, 0.5);
@@ -1178,6 +1192,7 @@ body.theme-claro .banner-reordenacao-travada {
   color: #14532d !important;
 }
 
+/* Botão discreto no rodapé do card para pulo direto de posição */
 .btn-mover-posicao {
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.45);
@@ -1203,6 +1218,7 @@ body.theme-claro .btn-mover-posicao {
   background: rgba(56, 189, 248, 0.25);
 }
 
+/* Toast Flutuante Não-Bloqueante (Feedback instantâneo sem travar a tela) */
 .toast-spx-flutuante {
   position: fixed;
   bottom: 76px;
@@ -1247,20 +1263,22 @@ body.theme-claro .toast-spx-flutuante {
   padding: 4px 2px 2px;
 }
 
+/* Rodapé fixo da aba Rua (◀ Deslize para trocar ▶) */
 .rodape-swipe-rua {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 25;
-  background: rgba(5, 8, 17, 0.98);
+  background: rgba(5, 8, 17, 0.96);
   border-top: 1px solid #1e293b;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  backdrop-filter: blur(10px);
   box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.75);
 }
 
 body.theme-claro .rodape-swipe-rua {
-  background: #ffffff !important;
+  background: rgba(255, 255, 255, 0.98) !important;
   border-top: 2px solid #cbd5e1 !important;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12) !important;
 }

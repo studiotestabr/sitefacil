@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Estilos com Cache-Busting -->
-  <link rel="stylesheet" href="./css/styles.css?v=9.1.0">
+  <link rel="stylesheet" href="./css/styles.css?v=9.0.0">
 
   <!-- Leaflet 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -39,7 +39,7 @@
   <script src="./js/relatorio.js?v=8.8.0"></script>
 
   <!-- Script Principal Unificado SPXrotas -->
-  <script src="./js/app.js?v=9.4.0"></script>
+  <script src="./js/app.js?v=9.2.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -600,7 +600,7 @@
                 <span x-show="item.status === 'ausente'" class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">⚠️ Ausente / Na Volta</span>
                 <span x-show="item.status === 'entregue'" class="bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">✅ Entregue</span>
                 <span x-show="item.gps_suspeito" class="bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">❓ Verificar GPS</span>
-                <span x-show="item.total_no_local > 1" class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/50 px-2 py-0.5 rounded-md font-black text-[10px]" x-text="`⚠️ ${item.total_no_local} PACOTES NO MESMO ENDEREÇO`"></span>
+                <span x-show="item.total_no_local > 1" class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/50 px-2 py-0.5 rounded-md font-black text-[10px]" x-text="`⚠️ ${item.total_no_local} PACOTES NA PARADA`"></span>
               </div>
 
               <!-- ENDEREÇO E BAIRRO -->
@@ -711,17 +711,17 @@
               </div>
             </template>
 
-            <!-- ALERTA DE MÚLTIPLOS PACOTES NO MESMO ENDEREÇO EXATO -->
+            <!-- ALERTA DE MÚLTIPLOS PACOTES -->
             <div x-show="pacotesMesmoLocal.length > 1" class="bg-yellow-500/10 border-2 border-yellow-500/60 rounded-2xl p-4 space-y-2.5">
               <p class="text-sm font-black text-yellow-400 flex items-center gap-2 leading-none">
-                <span class="text-lg">⚠️</span> ATENÇÃO: HÁ <span class="text-base underline" x-text="pacotesMesmoLocal.length"></span> PACOTES NESTE ENDEREÇO!
+                <span class="text-lg">⚠️</span> ATENÇÃO: HÁ <span class="text-base underline" x-text="pacotesMesmoLocal.length"></span> PACOTES NESTA PARADA!
               </p>
               <div class="space-y-2 pt-1">
                 <template x-for="p in pacotesMesmoLocal" :key="p.id">
                   <div class="bg-yellow-500/20 text-yellow-200 border border-yellow-500/40 rounded-xl p-2.5 flex items-center justify-between font-mono text-xs font-bold">
                     <div class="space-x-2">
                       <span class="text-orange-400 font-black text-sm" x-text="`Canetão #${p.ordem_entrega}`"></span>
-                      <span class="text-white text-xs" x-text="p.parada_shopee && Number(p.parada_shopee) > 0 ? `Ordem SPX ${formatarParada(p.parada_shopee)}` : `Pacote ++ (${p.codigo_rastreio.slice(-4)})`"></span>
+                      <span class="text-white text-xs" x-text="p.parada_shopee && Number(p.parada_shopee) > 0 ? `Ordem SPX ${formatarParada(p.parada_shopee)}` : `Final ${p.codigo_rastreio.slice(-4)}`"></span>
                     </div>
                     <span class="tracking-wider text-xs" x-text="p.codigo_rastreio"></span>
                   </div>
