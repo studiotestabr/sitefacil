@@ -1,20 +1,3 @@
-Analisei as 3 fotos e encontrei **exatamente os dois bugs** na regra de agrupamento (`pacotesMesmoLocal`) dentro do `/spxrotas/app/js/app.js`:
-
-1. **Por que o `#7` (mesmo endereço `Rua Antônio Benedito Patuci, 133`) ficou separado do `#8, #9 e #10`?**
-   - O `#7` era um pacote avulso **`+ +`** (`parada_shopee` negativa), enquanto o `#8, #9 e #10` eram da **`Parada SPX 15`**.
-   - A regra antiga só agrupava se tivessem a **mesma `parada_shopee`** OU se a distância GPS fosse menor que **`0.0001°` (~10 metros)**. Como o `#7` era `+ +` e estava a mais de 10m na coordenada da Shopee, o app deixou o `#7` de fora!
-
-2. **Por que dava baixa em endereços diferentes na mesma parada?**
-   - A Shopee coloca **várias casas diferentes** (ex: nº 100 e nº 125) dentro da mesma `Parada SPX`. Como a regra antiga comparava só `parada_shopee === cur.parada_shopee` e o nome da rua **sem comparar o número da casa**, ela juntava endereços diferentes e disparava o pop-up de "marcar todos" na hora da baixa!
-
-### Como ficou corrigido agora no `/spxrotas/app/js/app.js` (v3.5.1):
-- Criei **`extrairRuaENumero()`** e **`saoMesmoEnderecoExato()`** (usados tanto em `pacotesMesmoLocal`, quanto em `concluirEntrega` e `parseLinhasShopee`):
-  - **Agrupa automaticamente** se for a **mesma cidade + mesma rua + exatamente o mesmo número da casa** (mesmo que um pacote seja `+ +` como o `#7` e os outros sejam `#8, #9, #10` na `Rua Antônio Benedito Patuci, 133`!).
-  - **Nunca mais agrupa endereços com números diferentes**, mesmo que tenham a mesma `Parada SPX` na planilha da Shopee — garantindo **baixa unitária direta (sem pop-up)** quando for casa diferente!
-
-Segue o **`/spxrotas/app/js/app.js`** (v3.5.1) **100% completo**:
-
-```javascript
 /* ==========================================================================
    SPXrotas Pro v3.5.1 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
