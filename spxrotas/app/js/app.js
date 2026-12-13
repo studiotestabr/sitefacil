@@ -2345,8 +2345,9 @@ function spxRotasApp() {
     },
 
     dispararNavegacaoConfigurada(entrega) {
-      if (!entrega || (!entrega.is_sem_destino && (!entrega.latitude || !entrega.longitude))) {
-        alert('Coordenadas indisponíveis para este destino.');
+      if (!this.assinaturaValida) {
+        this.modalAssinatura = true;
+        this.mostrarToast('⚠️ Assinatura vencida! Renove seu plano via PIX para navegar.', 3500);
         return;
       }
 
@@ -5023,17 +5024,41 @@ function spxRotasApp() {
           if (userSaas.telefone) this.inputTelefone = userSaas.telefone;
 
           if (this.planoAtivo === 'vitalicio') {
-            this.assinaturaValida = true; this.trialIniciado = true; this.diasRestantesTrial = 9999;
+            this.assinaturaValida = true;
+            this.trialIniciado = true;
+            this.diasRestantesTrial = 9999;
+            this.statusAssinatura = 'ativo';
           } else if (!userSaas.trial_expira_em) {
-            this.trialIniciado = false; this.diasRestantesTrial = 7; this.assinaturaValida = true;
+            // Conta nova que ainda não gerou a 1ª rota
+            this.trialIniciado = false;
+            this.diasRestantesTrial = 7;
+            this.assinaturaValida = true;
+            this.statusAssinatura = 'trial';
           } else {
             this.trialIniciado = true;
-            const diff = Math.ceil((new Date(userSaas.trial_expira_em) - new Date()) / (1000 * 60 * 60 * 24));
-            this.diasRestantesTrial = Math.max(0, diff);
-            this.assinaturaValida = diff > 0 || this.statusAssinatura === 'ativo';
-            if (!this.assinaturaValida) this.modalAssinatura = true;
+            const agoraMs = Date.now();
+            const expMs = new Date(userSaas.trial_expira_em).getTime();
+            const diffMs = expMs - agoraMs;
+            const diffDias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+            this.diasRestantesTrial = Math.max(0, diffDias);
+
+            // REGRA BLINDADA: se a data passou (diffMs <= 0), ESTÁ VENCIDO!
+            if (diffMs <= 0) {
+              this.assinaturaValida = false;
+              this.statusAssinatura = 'vencido';
+              this.modalAssinatura = true; // Bloqueia a tela e abre o PIX na hora
+
+              // Atualiza imediatamente no Directus para o seu painel ver que venceu
+              if (userSaas.status_assinatura !== 'vencido') {
+                this.enfileirarSincronizacao('PATCH', `/items/drivexps_users/${userSaas.id}`, {
+                  status_assinatura: 'vencido'
+                });
+              }
+            } else {
+              this.assinaturaValida = true;
+              this.statusAssinatura = userSaas.status_assinatura || 'ativo';
+            }
           }
-        }
 
         localStorage.setItem('spxrotas_saas_cache', JSON.stringify({
           statusAssinatura: this.statusAssinatura,
