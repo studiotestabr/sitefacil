@@ -1,0 +1,255 @@
+/* ==========================================================================
+   PagUno v1.0.0 - Folha de Estilos Oficial
+   Visual Limpo, Alto Contraste para Leitura Fácil (Pai & Filho) & Modo Dia/Noite
+   Arquivo: /paguno/css/styles.css
+   ========================================================================== */
+
+[x-cloak] {
+  display: none !important;
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+/* ==========================================================================
+   1. TEMA CLARO (Padrão - Leitura Confortável e Alta Nitidez) & ESCURO
+   ========================================================================== */
+body.theme-claro {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+body.theme-escuro {
+  background-color: #090d16;
+  color: #f8fafc;
+}
+
+/* Superfícies no Modo Claro */
+body.theme-claro .card-superficie {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-claro .card-interno {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+body.theme-claro .texto-secundario {
+  color: #475569;
+}
+
+body.theme-claro .texto-principal {
+  color: #0f172a;
+}
+
+body.theme-claro .input-paguno {
+  background-color: #ffffff;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+body.theme-claro .input-paguno::placeholder {
+  color: #64748b;
+}
+
+/* Superfícies no Modo Escuro */
+body.theme-escuro .card-superficie {
+  background-color: #111827;
+  border-color: #1f2937;
+  color: #f8fafc;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-escuro .card-interno {
+  background-color: #0b111e;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+body.theme-escuro .texto-secundario {
+  color: #94a3b8;
+}
+
+body.theme-escuro .texto-principal {
+  color: #ffffff;
+}
+
+body.theme-escuro .input-paguno {
+  background-color: #050811;
+  border-color: #334155;
+  color: #ffffff;
+}
+
+body.theme-escuro .input-paguno::placeholder {
+  color: #64748b;
+}
+
+/* ==========================================================================
+   2. ESTADOS DAS PARCELAS (PAGO, AGUARDANDO ACEITE, REJEITADO, PENDENTE)
+   ========================================================================== */
+
+/* PAGO (Aceito e Baixado pelo Pai) */
+.parcela-pago {
+  border-left-width: 6px !important;
+  border-left-color: #10b981 !important;
+}
+
+body.theme-claro .parcela-pago {
+  background-color: #f0fdf4 !important;
+  border-color: #86efac !important;
+  border-left-color: #16a34a !important;
+}
+
+body.theme-escuro .parcela-pago {
+  background-color: #0a1f17 !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  border-left-color: #22c55e !important;
+}
+
+/* AGUARDANDO ACEITE DO PAI (Comprovante já enviado pelo Filho) */
+.parcela-aguardando {
+  border-left-width: 6px !important;
+  border-left-color: #f59e0b !important;
+  animation: pulsoSuaveAguardando 2.4s infinite alternate;
+}
+
+body.theme-claro .parcela-aguardando {
+  background-color: #fffbeb !important;
+  border-color: #fcd34d !important;
+  border-left-color: #d97706 !important;
+}
+
+body.theme-escuro .parcela-aguardando {
+  background-color: #1c180c !important;
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  border-left-color: #f59e0b !important;
+}
+
+@keyframes pulsoSuaveAguardando {
+  from { box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12); }
+  to { box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28); }
+}
+
+/* REJEITADO (Pai recusou / pediu reenvio) */
+.parcela-rejeitado {
+  border-left-width: 6px !important;
+  border-left-color: #ef4444 !important;
+}
+
+body.theme-claro .parcela-rejeitado {
+  background-color: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  border-left-color: #dc2626 !important;
+}
+
+body.theme-escuro .parcela-rejeitado {
+  background-color: #240f14 !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  border-left-color: #ef4444 !important;
+}
+
+/* PENDENTE (Normal ou Vencida) */
+.parcela-pendente {
+  border-left-width: 6px !important;
+  border-left-color: #64748b !important;
+}
+
+.parcela-vencida {
+  border-left-width: 6px !important;
+  border-left-color: #ea580c !important;
+}
+
+/* ==========================================================================
+   3. VISUALIZADOR DE COMPROVANTE (ALTA RESOLUÇÃO / ZOOM / DOWNLOAD JPG)
+   ========================================================================== */
+.comprovante-preview-box {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 2px dashed #059669;
+  background-color: #020617;
+  max-height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.comprovante-preview-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   4. BARRA DE PROGRESSO, BOTÕES DE AÇÃO & RODAPÉ FIXO
+   ========================================================================== */
+.barra-progresso-fill {
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-inferior-fixa {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  backdrop-filter: blur(12px);
+}
+
+body.theme-claro .nav-inferior-fixa {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #cbd5e1;
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-escuro .nav-inferior-fixa {
+  background-color: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid #1e293b;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Toast Flutuante */
+.toast-paguno {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 2px solid #10b981;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  max-width: 92vw;
+  text-align: center;
+  pointer-events: none;
+  animation: subirToast 0.2s ease-out;
+}
+
+@keyframes subirToast {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+  border-radius: 9999px;
+}

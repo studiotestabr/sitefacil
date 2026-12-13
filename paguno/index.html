@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PagUno - Controle de Empréstimo</title>
+
+  <meta name="description" content="Controle de parcelas, envio de comprovantes e baixa de pagamentos do Fiat Uno Drive 2018.">
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PagUno">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="./css/styles.css?v=1.0.0">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PDF.js (Converte comprovantes em PDF para JPG Base64 de alta leitura no navegador) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- Lógica Principal PagUno -->
+  <script src="./js/app.js?v=1.0.0"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <script>
+    window.pwaDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.pwaDeferredPrompt = e;
+      window.dispatchEvent(new CustomEvent('pwa-pronto-para-instalar'));
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[PagUno] ServiceWorker ativo!', reg.scope))
+          .catch(err => console.error('[PagUno] Erro no ServiceWorker:', err));
+      });
+    }
+  </script>
+</head>
+
+<body :class="tema === 'claro' ? 'theme-claro' : 'theme-escuro'"
+      class="theme-claro font-sans select-none min-h-screen flex flex-col pb-24 transition-colors duration-200"
+      x-data="pagUnoApp()">
+
+  <!-- 1. TELA DE CARREGAMENTO INICIAL -->
+  <div x-show="carregandoInicial" class="fixed inset-0 z-[200] bg-slate-950 text-white flex flex-col items-center justify-center p-6 gap-4">
+    <img src="./icon-192.png" alt="PagUno" class="w-20 h-20 rounded-3xl shadow-2xl border border-emerald-500/40 animate-pulse">
+    <h1 class="text-2xl font-black tracking-wide">Pag<span class="text-emerald-400">Uno</span></h1>
+    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 animate-pulse">Carregando sistema...</p>
+  </div>
+
+  <!-- 2. TELA DE LOGIN COM GOOGLE -->
+  <div x-show="!carregandoInicial && !usuarioLogado" class="min-h-screen flex flex-col items-center justify-center p-5 bg-slate-950 text-white" x-cloak>
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-7 space-y-6 shadow-2xl text-center">
+      <div class="flex justify-center">
+        <img src="./icon-192.png" alt="PagUno" class="w-20 h-20 rounded-3xl shadow-xl border border-emerald-500/40">
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-3xl font-black tracking-wide">Pag<span class="text-emerald-400">Uno</span></h1>
+        <p class="text-xs text-slate-400 font-medium leading-relaxed">
+          Controle familiar de pagamentos, comprovantes e baixas do empréstimo do <strong>Fiat Uno Drive 2018</strong>.
+        </p>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2 text-left text-xs text-slate-300">
+        <div class="flex items-center gap-2"><span class="text-emerald-400">📅</span><span>Parcelas dos dias <strong>05 e 20</strong> organizadas</span></div>
+        <div class="flex items-center gap-2"><span class="text-amber-400">📄</span><span>Envio de comprovante em <strong>PDF ou JPG</strong></span></div>
+        <div class="flex items-center gap-2"><span class="text-cyan-400">✅</span><span>Aceite e baixa do pagamento pelo <strong>Pai</strong></span></div>
+        <div class="flex items-center gap-2"><span class="text-emerald-400">📥</span><span>Consulta e download em <strong>JPG nítido</strong></span></div>
+      </div>
+
+      <button @click="loginGoogle()"
+              class="w-full bg-white hover:bg-slate-100 text-slate-900 font-black py-4 rounded-2xl text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-3 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        Entrar com o Google
+      </button>
+
+      <!-- Botão discreto para instalar antes ou depois -->
+      <div x-show="!isStandalone" class="pt-1">
+        <button @click="instalarPWA()" class="text-xs text-emerald-400 font-bold hover:underline">
+          📲 Instalar App no Celular
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. APLICAÇÃO PRINCIPAL (LOGADO) -->
+  <div x-show="!carregandoInicial && usuarioLogado" class="flex-1 flex flex-col" x-cloak>
+
+    <!-- CABEÇALHO SUPERIOR -->
+    <header class="bg-emerald-700 text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-lg space-y-2.5">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="./icon-192.png" alt="PagUno" class="w-9 h-9 rounded-xl border border-white/30 shadow-sm shrink-0">
+          <div class="min-w-0">
+            <h1 class="text-xl font-black tracking-wide leading-none flex items-center gap-1.5">
+              Pag<span class="text-emerald-200">Uno</span>
+            </h1>
+            <span class="text-[11px] font-bold text-emerald-100 block truncate mt-0.5"
+                  x-text="papelUsuario === 'pai' ? '👨 Perfil: Pai (Aprovador / Baixa)' : (papelUsuario === 'filho' ? '🧑 Perfil: Filho (Pagador)' : '👀 Modo Visualização')">
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span x-show="!estaOnline" class="bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase">Offline</span>
+
+          <button x-show="podeAlternarVisaoTeste"
+                  @click="alternarVisaoTeste()"
+                  class="bg-black/25 hover:bg-black/40 border border-white/25 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl active:scale-95 transition"
+                  title="Alternar visão para testar fluxo do Pai e do Filho">
+            <span x-text="papelUsuario === 'pai' ? '🔄 Ver como Filho' : '🔄 Ver como Pai'"></span>
+          </button>
+
+          <button @click="carregarDadosCompletos()"
+                  class="w-9 h-9 rounded-xl bg-black/20 border border-white/20 flex items-center justify-center text-sm active:scale-95 transition"
+                  title="Atualizar dados">
+            🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner discreto de instalação se ainda estiver no navegador -->
+      <div x-show="isMobile && !isStandalone" class="max-w-2xl mx-auto bg-black/25 border border-white/20 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+        <span class="font-bold text-emerald-50 truncate">📲 Instale o PagUno na tela inicial do celular</span>
+        <button @click="instalarPWA()" class="bg-white text-emerald-800 font-black px-2.5 py-1 rounded-lg text-[10px] shrink-0 active:scale-95 transition">
+          Instalar
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO CENTRAL -->
+    <main class="flex-1 max-w-2xl w-full mx-auto p-4 space-y-4">
+
+      <!-- CASO AINDA NÃO TENHA CONTRATO CONFIGURADO NO DIRECTUS -->
+      <template x-if="!emprestimo && !carregandoDados">
+        <div class="card-superficie border rounded-3xl p-5 space-y-4">
+          <div class="space-y-1 text-center">
+            <span class="text-4xl block">🚗</span>
+            <h2 class="text-xl font-black texto-principal">Configuração Inicial do PagUno</h2>
+            <p class="text-xs texto-secundario">
+              Preencha os e-mails Google de vocês dois. Ao salvar, o app já cria automaticamente as <strong>70 parcelas de R$ 500,00 (R$ 35.000,00)</strong> com as <strong>3 primeiras já marcadas como Pagas</strong>!
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Descrição do Empréstimo</label>
+              <input type="text" x-model="formConfig.titulo" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-sm font-bold">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Valor Inicial (R$)</label>
+                <input type="number" step="0.01" x-model="formConfig.valor_inicial" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-sm font-mono font-black">
+              </div>
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Parcela Padrão (R$)</label>
+                <input type="number" step="0.01" x-model="formConfig.valor_parcela_padrao" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-sm font-mono font-black">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Seu Nome (Filho)</label>
+                <input type="text" x-model="formConfig.nome_filho" placeholder="Seu nome" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-xs font-bold">
+              </div>
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Seu E-mail Google *</label>
+                <input type="email" x-model="formConfig.email_filho" placeholder="seu@gmail.com" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-xs font-mono">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">Nome do Pai</label>
+                <input type="text" x-model="formConfig.nome_pai" placeholder="Nome do seu pai" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-xs font-bold">
+              </div>
+              <div>
+                <label class="text-[11px] font-black uppercase texto-secundario block mb-1">E-mail Google do Pai *</label>
+                <input type="email" x-model="formConfig.email_pai" placeholder="pai@gmail.com" class="input-paguno w-full border rounded-xl px-3.5 py-2.5 text-xs font-mono">
+              </div>
+            </div>
+
+            <button @click="salvarConfiguracaoContrato(true)"
+                    :disabled="salvandoConfig || gerandoParcelasIniciais"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black py-4 rounded-2xl text-sm shadow-xl active:scale-95 transition">
+              <span x-show="!salvandoConfig && !gerandoParcelasIniciais">🚀 Salvar e Gerar 70 Parcelas (1 a 3 Pagas)</span>
+              <span x-show="salvandoConfig || gerandoParcelasIniciais">⏳ Criando parcelas no Directus...</span>
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- CASO O CONTRATO EXISTA MAS AS PARCELAS AINDA ESTEJAM ZERADAS -->
+      <template x-if="emprestimo && parcelas.length === 0 && !carregandoDados">
+        <div class="card-superficie border rounded-3xl p-6 text-center space-y-4">
+          <span class="text-4xl block">📋</span>
+          <h2 class="text-lg font-black texto-principal">Gerar Cronograma da Planilha</h2>
+          <p class="text-xs texto-secundario leading-relaxed">
+            O contrato está salvo, mas as parcelas ainda não foram geradas. Clique abaixo para criar as <strong>70 parcelas (R$ 35.000,00)</strong> já com as parcelas <strong>#1, #2 e #3 marcadas como Pagas</strong>.
+          </p>
+          <button @click="inicializar70ParcelasNoBanco()"
+                  :disabled="gerandoParcelasIniciais"
+                  class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black py-4 rounded-2xl text-sm shadow-lg active:scale-95 transition">
+            <span x-show="!gerandoParcelasIniciais">⚡ Gerar 70 Parcelas Agora</span>
+            <span x-show="gerandoParcelasIniciais">⏳ Gravando 70 parcelas...</span>
+          </button>
+        </div>
+      </template>
+
+      <!-- =================================================================== -->
+      <!-- ABA 1: RESUMO (PAINEL PRINCIPAL PAI & FILHO)                        -->
+      <!-- =================================================================== -->
+      <section x-show="emprestimo && parcelas.length > 0 && abaAtiva === 'resumo'" class="space-y-4">
+
+        <!-- CARD PRINCIPAL DO SALDO DEVEDOR -->
+        <div class="card-superficie border rounded-3xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-emerald-600 block">Fiat Uno Drive 2018</span>
+              <h2 class="text-lg font-black texto-principal leading-tight" x-text="emprestimo.titulo"></h2>
+            </div>
+            <span class="bg-emerald-500/15 text-emerald-600 border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-black font-mono shrink-0"
+                  x-text="`${percentualQuitado}% pago`"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="card-interno border rounded-2xl p-3.5">
+              <span class="text-[10px] font-black uppercase texto-secundario block">Saldo Restante</span>
+              <span class="text-2xl font-black font-mono text-orange-600 block mt-0.5" x-text="formatarMoeda(saldoRestanteAtual)"></span>
+            </div>
+            <div class="card-interno border rounded-2xl p-3.5">
+              <span class="text-[10px] font-black uppercase texto-secundario block">Total Já Pago</span>
+              <span class="text-2xl font-black font-mono text-emerald-600 block mt-0.5" x-text="formatarMoeda(totalPagoConfirmado)"></span>
+            </div>
+            <div class="card-interno border rounded-2xl p-3.5">
+              <span class="text-[10px] font-black uppercase texto-secundario block">Valor Emprestado</span>
+              <span class="text-xl font-black font-mono texto-principal block mt-1" x-text="formatarMoeda(valorInicialTotal)"></span>
+            </div>
+          </div>
+
+          <!-- BARRA DE PROGRESSO DA QUITAÇÃO -->
+          <div class="space-y-1.5">
+            <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+              <div class="barra-progresso-fill h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full"
+                   :style="`width: ${percentualQuitado}%`"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-bold texto-secundario">
+              <span x-text="`${parcelasPagasList.length} de ${parcelas.length} parcelas pagas`"></span>
+              <span x-text="`Faltam ${parcelas.length - parcelasPagasList.length}`"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALERTA DESTACADO PARA O PAI: COMPROVANTES AGUARDANDO ACEITE E BAIXA -->
+        <template x-if="parcelasAguardandoList.length > 0">
+          <div class="parcela-aguardando border-2 rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">⏳</span>
+                <div>
+                  <h3 class="text-sm font-black texto-principal"
+                      x-text="papelUsuario === 'pai' ? `Você tem ${parcelasAguardandoList.length} pagamento(s) para dar baixa!` : `${parcelasAguardandoList.length} pagamento(s) aguardando aceite do Pai`"></h3>
+                  <p class="text-[11px] texto-secundario font-semibold"
+                     x-text="`Total aguardando conferência: ${formatarMoeda(totalAguardandoAceite)}`"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <template x-for="p in parcelasAguardandoList" :key="p.id">
+                <div class="card-superficie border rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="bg-amber-500 text-slate-950 font-black font-mono text-xs px-2 py-0.5 rounded-lg" x-text="`#${p.numero_parcela}`"></span>
+                      <span class="text-sm font-black texto-principal font-mono" x-text="formatarMoeda(p.valor_pago || p.valor_parcela)"></span>
+                    </div>
+                    <p class="text-[11px] texto-secundario mt-1 truncate"
+                       x-text="`Prevista: ${formatarDataBR(p.data_prevista)} • ${p.forma_pagamento || 'PIX'}`"></p>
+                  </div>
+                  <button @click="abrirModalComprovante(p)"
+                          class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl shadow active:scale-95 transition shrink-0">
+                    <span x-text="papelUsuario === 'pai' ? '👁️ Conferir e Baixar' : '👁️ Ver Enviado'"></span>
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- ALERTA PARA O FILHO: COMPROVANTE RECUSADO PELO PAI -->
+        <template x-if="papelUsuario === 'filho' && parcelasRejeitadasList.length > 0">
+          <div class="parcela-rejeitado border-2 rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-sm font-black text-red-600 flex items-center gap-1.5">
+              <span>❌</span> Pagamento(s) que precisam de reenvio:
+            </h3>
+            <template x-for="p in parcelasRejeitadasList" :key="p.id">
+              <div class="card-superficie border rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="text-xs font-black texto-principal" x-text="`Parcela #${p.numero_parcela} (${formatarDataBR(p.data_prevista)})`"></span>
+                  <p class="text-xs text-red-500 font-bold mt-0.5" x-text="`Motivo do Pai: ${p.observacao_pai || 'Reenviar comprovante'}`"></p>
+                </div>
+                <button @click="abrirModalPagamento(p)"
+                        class="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-3 py-2.5 rounded-xl shrink-0 active:scale-95 transition">
+                  📤 Reenviar
+                </button>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <!-- PRÓXIMA PARCELA A PAGAR (DESTAQUE PARA O FILHO) -->
+        <template x-if="proximaParcelaAPagar">
+          <div class="card-superficie border rounded-3xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black uppercase tracking-wider texto-secundario">Próxima Parcela</span>
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full"
+                    :class="isParcelaVencida(proximaParcelaAPagar) ? 'bg-orange-500/20 text-orange-600' : 'bg-slate-500/15 texto-secundario'"
+                    x-text="getTextoStatus(proximaParcelaAPagar)"></span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-3xl font-black font-mono texto-principal" x-text="`#${proximaParcelaAPagar.numero_parcela}`"></span>
+                <p class="text-xs font-bold texto-secundario mt-0.5" x-text="`Vencimento: ${formatarDataBR(proximaParcelaAPagar.data_prevista)}`"></p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-black font-mono text-emerald-600" x-text="formatarMoeda(proximaParcelaAPagar.valor_parcela)"></span>
+              </div>
+            </div>
+
+            <button x-show="papelUsuario === 'filho'"
+                    @click="abrirModalPagamento(proximaParcelaAPagar)"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 rounded-2xl text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+              <span>💳</span> Informar Pagamento & Enviar Comprovante
+            </button>
+          </div>
+        </template>
+
+        <!-- ÚLTIMAS PARCELAS PAGAS -->
+        <div class="card-superficie border rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider texto-secundario">Últimos Pagamentos Baixados</h3>
+            <button @click="abaAtiva = 'parcelas'" class="text-xs font-black text-emerald-600 hover:underline">Ver todas (70) →</button>
+          </div>
+          <div class="space-y-2">
+            <template x-for="p in [...parcelasPagasList].reverse().slice(0, 4)" :key="p.id">
+              <div @click="p.comprovante_base64 ? abrirModalComprovante(p) : null"
+                   class="card-interno border rounded-2xl p-3 flex items-center justify-between gap-2"
+                   :class="p.comprovante_base64 ? 'cursor-pointer active:scale-[0.99]' : ''">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="bg-emerald-600 text-white font-black font-mono text-xs w-9 h-9 rounded-xl flex items-center justify-center shrink-0" x-text="`#${p.numero_parcela}`"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-black texto-principal truncate" x-text="`${formatarMoeda(p.valor_pago)} • ${p.forma_pagamento || 'PIX'}`"></p>
+                    <p class="text-[10px] texto-secundario" x-text="`Data: ${formatarDataBR(p.data_prevista)}`"></p>
+                  </div>
+                </div>
+                <div class="shrink-0">
+                  <span x-show="p.comprovante_base64" class="text-[10px] bg-emerald-500/15 text-emerald-600 border border-emerald-500/40 font-black px-2.5 py-1 rounded-lg">
+                    📎 JPG
+                  </span>
+                  <span x-show="!p.comprovante_base64" class="text-[10px] font-bold texto-secundario">✅ Pago</span>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 2: TODAS AS 70 PARCELAS (ESTILO PLANILHA INTERATIVA)            -->
+      <!-- =================================================================== -->
+      <section x-show="emprestimo && parcelas.length > 0 && abaAtiva === 'parcelas'" class="space-y-3">
+
+        <!-- BUSCA E BOTÃO PARCELA EXTRA -->
+        <div class="flex gap-2">
+          <input type="text"
+                 x-model="termoBusca"
+                 placeholder="🔍 Buscar nº da parcela, data ou obs..."
+                 class="input-paguno flex-1 border rounded-2xl px-4 py-3 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+          <button x-show="papelUsuario === 'filho'"
+                  @click="abrirModalParcelaExtra()"
+                  class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 rounded-2xl shadow active:scale-95 transition shrink-0"
+                  title="Lançar pagamento extra / adiantamento">
+            + Extra
+          </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="grid grid-cols-4 gap-1.5 text-[11px] font-black">
+          <button @click="filtroParcelas = 'todas'"
+                  class="py-2 rounded-xl border transition"
+                  :class="filtroParcelas === 'todas' ? 'bg-emerald-600 text-white border-emerald-500' : 'card-superficie texto-secundario'">
+            Todas (<span x-text="parcelas.length"></span>)
+          </button>
+          <button @click="filtroParcelas = 'pendentes'"
+                  class="py-2 rounded-xl border transition"
+                  :class="filtroParcelas === 'pendentes' ? 'bg-slate-700 text-white border-slate-600' : 'card-superficie texto-secundario'">
+            Pendentes
+          </button>
+          <button @click="filtroParcelas = 'aguardando_aceite'"
+                  class="py-2 rounded-xl border transition"
+                  :class="filtroParcelas === 'aguardando_aceite' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'card-superficie texto-secundario'">
+            Aceite (<span x-text="parcelasAguardandoList.length"></span>)
+          </button>
+          <button @click="filtroParcelas = 'pagas'"
+                  class="py-2 rounded-xl border transition"
+                  :class="filtroParcelas === 'pagas' ? 'bg-emerald-600 text-white border-emerald-500' : 'card-superficie texto-secundario'">
+            Pagas (<span x-text="parcelasPagasList.length"></span>)
+          </button>
+        </div>
+
+        <!-- LISTA DE PARCELAS -->
+        <div class="space-y-2.5">
+          <template x-for="p in parcelasFiltradas" :key="p.id">
+            <div class="card-superficie border rounded-2xl p-4 space-y-2.5 transition"
+                 :class="{
+                   'parcela-pago': p.status === 'pago',
+                   'parcela-aguardando': p.status === 'aguardando_aceite',
+                   'parcela-rejeitado': p.status === 'rejeitado',
+                   'parcela-vencida': p.status === 'pendente' && p.esta_vencida,
+                   'parcela-pendente': p.status === 'pendente' && !p.esta_vencida
+                 }">
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-mono font-black text-base px-2.5 py-1 rounded-xl border"
+                        :class="p.status === 'pago' ? 'bg-emerald-600 text-white border-emerald-500' : 'card-interno texto-principal'"
+                        x-text="`#${p.numero_parcela}`"></span>
+                  <div>
+                    <span class="text-sm font-black texto-principal block leading-none" x-text="formatarDataBR(p.data_prevista)"></span>
+                    <span class="text-[10px] font-bold texto-secundario mt-1 block" x-text="getTextoStatus(p)"></span>
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <span class="text-base font-black font-mono block"
+                        :class="p.status === 'pago' ? 'text-emerald-600' : 'texto-principal'"
+                        x-text="formatarMoeda(p.status === 'pago' || p.status === 'aguardando_aceite' ? (p.valor_pago || p.valor_parcela) : p.valor_parcela)"></span>
+                  <span class="text-[10px] font-mono font-bold texto-secundario block"
+                        x-text="`Saldo: ${formatarMoeda(p.saldo_apos_parcela)}`"></span>
+                </div>
+              </div>
+
+              <!-- OBSERVAÇÕES QUANDO EXISTIREM -->
+              <template x-if="p.observacao_pai && p.status === 'rejeitado'">
+                <div class="bg-red-500/15 border border-red-500/40 rounded-xl px-3 py-2 text-xs text-red-600 font-bold"
+                     x-text="`❌ Motivo do Pai: ${p.observacao_pai}`"></div>
+              </template>
+
+              <template x-if="p.observacao_filho && p.status !== 'pendente'">
+                <p class="text-[11px] texto-secundario italic" x-text="`Obs: ${p.observacao_filho}`"></p>
+              </template>
+
+              <!-- BOTÕES DE AÇÃO CONFORME STATUS E PERFIL -->
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <!-- Botão para Filho informar/reenviar -->
+                <button x-show="papelUsuario === 'filho' && (p.status === 'pendente' || p.status === 'rejeitado')"
+                        @click="abrirModalPagamento(p)"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-3 rounded-xl text-xs active:scale-95 transition">
+                  <span x-text="p.status === 'rejeitado' ? '📤 Reenviar Comprovante' : '💳 Pagar / Enviar Comprovante'"></span>
+                </button>
+
+                <!-- Botão para Pai dar baixa -->
+                <button x-show="papelUsuario === 'pai' && p.status === 'aguardando_aceite'"
+                        @click="abrirModalComprovante(p)"
+                        class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs active:scale-95 transition">
+                  👁️ Ver Comprovante & Dar Baixa
+                </button>
+
+                <!-- Botão para consultar / baixar JPG quando já tem comprovante -->
+                <button x-show="p.comprovante_base64 && !(papelUsuario === 'pai' && p.status === 'aguardando_aceite')"
+                        @click="abrirModalComprovante(p)"
+                        class="card-interno border font-black py-2 px-3 rounded-xl text-xs texto-principal active:scale-95 transition flex items-center gap-1.5">
+                  <span>🖼️</span> Ver / Baixar JPG
+                </button>
+
+                <!-- Pai pode dar baixa manual mesmo em pendente se recebeu em mãos -->
+                <button x-show="papelUsuario === 'pai' && p.status === 'pendente'"
+                        @click="abrirModalComprovante(p)"
+                        class="card-interno border font-bold py-2 px-3 rounded-xl text-xs texto-secundario active:scale-95 transition">
+                  ✅ Baixa Manual
+                </button>
+              </div>
+
+            </div>
+          </template>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 3: CENTRAL DE ACEITE / BAIXAS DO PAI                            -->
+      <!-- =================================================================== -->
+      <section x-show="emprestimo && parcelas.length > 0 && abaAtiva === 'pendentes_pai'" class="space-y-4">
+        <div class="card-superficie border rounded-3xl p-4 space-y-1">
+          <h2 class="text-lg font-black texto-principal">📥 Central de Comprovantes</h2>
+          <p class="text-xs texto-secundario">
+            Aqui ficam os pagamentos enviados aguardando aceite e todos os comprovantes já arquivados para consulta/download em JPG.
+          </p>
+        </div>
+
+        <template x-if="parcelasAguardandoList.length === 0">
+          <div class="card-superficie border rounded-3xl p-6 text-center space-y-2">
+            <span class="text-4xl block">✅</span>
+            <p class="text-sm font-black texto-principal">Tudo conferido por aqui!</p>
+            <p class="text-xs texto-secundario">Nenhum pagamento pendente de aceite neste momento.</p>
+          </div>
+        </template>
+
+        <template x-for="p in parcelasAguardandoList" :key="p.id">
+          <div class="parcela-aguardando border-2 rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="bg-amber-500 text-slate-950 font-black font-mono text-xs px-2.5 py-1 rounded-lg" x-text="`Parcela #${p.numero_parcela}`"></span>
+              <span class="text-lg font-black font-mono texto-principal" x-text="formatarMoeda(p.valor_pago || p.valor_parcela)"></span>
+            </div>
+            <div class="text-xs texto-secundario space-y-0.5">
+              <p x-text="`Vencimento previsto: ${formatarDataBR(p.data_prevista)}`"></p>
+              <p x-text="`Enviado em: ${formatarDataHoraBR(p.data_pagamento_informado)} (${p.forma_pagamento || 'PIX'})`"></p>
+              <p x-show="p.observacao_filho" class="font-bold texto-principal pt-1" x-text="`Obs do Filho: ${p.observacao_filho}`"></p>
+            </div>
+            <button @click="abrirModalComprovante(p)"
+                    class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow active:scale-95 transition">
+              <span x-text="papelUsuario === 'pai' ? '👁️ Abrir Comprovante, Baixar JPG ou Dar Baixa' : '👁️ Abrir Comprovante (JPG)'"></span>
+            </button>
+          </div>
+        </template>
+
+        <!-- HISTÓRICO DE COMPROVANTES ARQUIVADOS -->
+        <div class="card-superficie border rounded-3xl p-4 space-y-3">
+          <h3 class="text-xs font-black uppercase tracking-wider texto-secundario">Comprovantes Arquivados (Prontos para Download JPG)</h3>
+          <div class="space-y-2">
+            <template x-for="p in parcelas.filter(x => x.comprovante_base64 && x.status === 'pago')" :key="p.id">
+              <div class="card-interno border rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-xs font-black texto-principal block" x-text="`#${p.numero_parcela} • ${formatarMoeda(p.valor_pago)}`"></span>
+                  <span class="text-[10px] texto-secundario block" x-text="`Baixado em ${formatarDataHoraBR(p.data_baixa_pai)}`"></span>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button @click="abrirModalComprovante(p)" class="bg-slate-700 text-white text-[11px] font-bold px-2.5 py-2 rounded-xl">👁️ Ver</button>
+                  <button @click="baixarComprovanteJPG(p)" class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-2 rounded-xl">📥 JPG</button>
+                </div>
+              </div>
+            </template>
+            <template x-if="parcelas.filter(x => x.comprovante_base64 && x.status === 'pago').length === 0">
+              <p class="text-xs texto-secundario text-center py-3">Os novos comprovantes enviados aparecerão aqui para download em JPG.</p>
+            </template>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 4: CONFIGURAÇÕES & CONTA GOOGLE                                 -->
+      <!-- =================================================================== -->
+      <section x-show="abaAtiva === 'config'" class="space-y-4">
+        <div class="card-superficie border rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-black uppercase texto-secundario block">Conta Conectada</span>
+              <h3 class="text-base font-black texto-principal" x-text="usuarioNome"></h3>
+              <p class="text-xs font-mono texto-secundario" x-text="usuarioEmail"></p>
+            </div>
+            <button @click="deslogar()" class="bg-red-600/15 text-red-600 border border-red-500/40 font-black text-xs px-3.5 py-2 rounded-xl active:scale-95 transition">
+              Sair
+            </button>
+          </div>
+        </div>
+
+        <!-- TEMA CLARO / ESCURO -->
+        <div class="card-superficie border rounded-3xl p-5 space-y-3">
+          <span class="text-xs font-black uppercase tracking-wider texto-secundario block">Aparência do Aplicativo</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button @click="alternarTema('claro')"
+                    class="py-3 rounded-2xl text-xs font-black border transition"
+                    :class="tema === 'claro' ? 'bg-emerald-600 text-white border-emerald-500' : 'card-interno texto-secundario'">
+              ☀️ Modo Claro (Dia)
+            </button>
+            <button @click="alternarTema('escuro')"
+                    class="py-3 rounded-2xl text-xs font-black border transition"
+                    :class="tema === 'escuro' ? 'bg-emerald-600 text-white border-emerald-500' : 'card-interno texto-secundario'">
+              🌙 Modo Escuro
+            </button>
+          </div>
+        </div>
+
+        <!-- CONFIGURAÇÃO DOS E-MAILS PAI & FILHO -->
+        <div x-show="emprestimo" class="card-superficie border rounded-3xl p-5 space-y-3">
+          <span class="text-xs font-black uppercase tracking-wider texto-secundario block">Dados do Contrato (Pai & Filho)</span>
+          <div class="space-y-2.5">
+            <div>
+              <label class="text-[10px] font-bold texto-secundario uppercase block mb-1">Nome do Filho (Pagador)</label>
+              <input type="text" x-model="formConfig.nome_filho" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold texto-secundario uppercase block mb-1">E-mail Google do Filho</label>
+              <input type="email" x-model="formConfig.email_filho" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs font-mono">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold texto-secundario uppercase block mb-1">Nome do Pai (Aprovador)</label>
+              <input type="text" x-model="formConfig.nome_pai" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold texto-secundario uppercase block mb-1">E-mail Google do Pai</label>
+              <input type="email" x-model="formConfig.email_pai" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs font-mono">
+            </div>
+            <button @click="salvarConfiguracaoContrato(false)"
+                    :disabled="salvandoConfig"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider active:scale-95 transition">
+              💾 Atualizar Cadastro
+            </button>
+          </div>
+        </div>
+
+        <button x-show="!isStandalone" @click="instalarPWA()" class="w-full bg-slate-800 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider active:scale-95 transition">
+          📲 Instalar PagUno no Celular
+        </button>
+      </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA -->
+    <nav class="nav-inferior-fixa px-2 py-2">
+      <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
+        <button @click="abaAtiva = 'resumo'"
+                class="py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition"
+                :class="abaAtiva === 'resumo' ? 'bg-emerald-600 text-white shadow' : 'texto-secundario'">
+          <span class="text-base">📊</span>
+          <span>Resumo</span>
+        </button>
+
+        <button @click="abaAtiva = 'parcelas'"
+                class="py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition"
+                :class="abaAtiva === 'parcelas' ? 'bg-emerald-600 text-white shadow' : 'texto-secundario'">
+          <span class="text-base">📅</span>
+          <span>Parcelas</span>
+        </button>
+
+        <button @click="abaAtiva = 'pendentes_pai'"
+                class="py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition relative"
+                :class="abaAtiva === 'pendentes_pai' ? 'bg-emerald-600 text-white shadow' : 'texto-secundario'">
+          <span class="text-base">📎</span>
+          <span>Aceites</span>
+          <span x-show="parcelasAguardandoList.length > 0"
+                class="absolute top-1 right-4 bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 rounded-full"
+                x-text="parcelasAguardandoList.length"></span>
+        </button>
+
+        <button @click="abaAtiva = 'config'"
+                class="py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition"
+                :class="abaAtiva === 'config' ? 'bg-emerald-600 text-white shadow' : 'texto-secundario'">
+          <span class="text-base">⚙️</span>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: INFORMAR PAGAMENTO & ENVIAR COMPROVANTE (PDF OU JPG -> BASE64)   -->
+  <!-- ========================================================================= -->
+  <div x-show="modalPagamento" class="fixed inset-0 bg-black/85 z-[150] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm" x-cloak>
+    <div class="card-superficie border-2 border-emerald-500 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
+         @click.away="fecharModalPagamento()">
+
+      <div class="flex items-center justify-between border-b border-slate-300/30 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-emerald-600 block">Informar Pagamento</span>
+          <h3 class="text-lg font-black texto-principal"
+              x-text="`Parcela #${parcelaEmPagamento?.numero_parcela || ''} • ${formatarDataBR(parcelaEmPagamento?.data_prevista)}`"></h3>
+        </div>
+        <button @click="fecharModalPagamento()" class="text-2xl font-bold texto-secundario p-1 leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Valor Pago (R$)</label>
+            <input type="number" step="0.01" x-model="formPagamento.valor_pago"
+                   class="input-paguno w-full border rounded-xl px-3 py-2.5 text-base font-mono font-black">
+          </div>
+          <div>
+            <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Forma de Pagto</label>
+            <select x-model="formPagamento.forma_pagamento"
+                    class="input-paguno w-full border rounded-xl px-3 py-2.5 text-xs font-bold">
+              <option value="PIX">PIX</option>
+              <option value="Transferência">Transferência / TED</option>
+              <option value="Dinheiro">Dinheiro em Mãos</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Observação (Opcional)</label>
+          <input type="text" x-model="formPagamento.observacao_filho"
+                 placeholder="Ex: Pix enviado do Banco Inter"
+                 class="input-paguno w-full border rounded-xl px-3 py-2.5 text-xs font-medium">
+        </div>
+
+        <!-- UPLOAD PDF OU JPG COM CONVERSÃO AUTOMÁTICA PARA BASE64 JPG NÍTIDO -->
+        <div class="space-y-2">
+          <label class="text-[10px] font-black uppercase texto-secundario block">Comprovante (PDF ou Imagem JPG/PNG)</label>
+          <label class="block border-2 border-dashed border-emerald-500/70 bg-emerald-500/5 rounded-2xl p-4 text-center cursor-pointer active:scale-[0.99] transition">
+            <span class="text-2xl block mb-1">📎</span>
+            <span class="text-xs font-black texto-principal block"
+                  x-text="convertendoArquivo ? '⏳ Convertendo comprovante para JPG nítido...' : (formPagamento.comprovante_base64 ? '✅ Trocar Comprovante Anexado' : 'Toque para escolher PDF ou Foto/JPG')"></span>
+            <span class="text-[10px] texto-secundario block mt-0.5">Convertido automaticamente em JPG Base64 legível</span>
+            <input type="file" accept="application/pdf,image/*" @change="processarComprovanteUpload($event)" class="hidden">
+          </label>
+
+          <!-- PRÉVIA DO COMPROVANTE CONVERTIDO -->
+          <template x-if="formPagamento.comprovante_base64">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-bold text-emerald-600">
+                <span x-text="`Arquivo: ${formPagamento.comprovante_nome_origem}`"></span>
+                <span>Pronto em JPG!</span>
+              </div>
+              <div class="comprovante-preview-box">
+                <img :src="formPagamento.comprovante_base64" alt="Prévia do comprovante">
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button @click="fecharModalPagamento()" class="flex-1 card-interno border font-bold py-3.5 rounded-2xl text-xs">
+          Cancelar
+        </button>
+        <button @click="enviarInformacaoPagamento()"
+                :disabled="convertendoArquivo || enviandoPagamento"
+                class="flex-[2] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+          <span x-show="!enviandoPagamento">✅ Enviar para Aceite do Pai</span>
+          <span x-show="enviandoPagamento">⏳ Enviando...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: CONSULTAR / BAIXAR COMPROVANTE JPG & ACEITE / BAIXA DO PAI       -->
+  <!-- ========================================================================= -->
+  <div x-show="modalComprovante" class="fixed inset-0 bg-black/90 z-[160] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+    <div class="card-superficie border-2 border-amber-500 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[94vh] flex flex-col justify-between"
+         @click.away="fecharModalComprovante()">
+
+      <div class="flex items-center justify-between border-b border-slate-300/30 pb-3 shrink-0">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-600 block" x-text="getTextoStatus(parcelaVisualizando)"></span>
+          <h3 class="text-lg font-black texto-principal"
+              x-text="`Parcela #${parcelaVisualizando?.numero_parcela || ''} • ${formatarMoeda(parcelaVisualizando?.valor_pago || parcelaVisualizando?.valor_parcela)}`"></h3>
+        </div>
+        <button @click="fecharModalComprovante()" class="text-2xl font-bold texto-secundario p-1 leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3 overflow-y-auto flex-1 pr-1">
+        <div class="card-interno border rounded-2xl p-3 text-xs space-y-1">
+          <p><strong>Data Prevista:</strong> <span x-text="formatarDataBR(parcelaVisualizando?.data_prevista)"></span></p>
+          <p><strong>Forma:</strong> <span x-text="parcelaVisualizando?.forma_pagamento || 'PIX'"></span></p>
+          <p x-show="parcelaVisualizando?.data_pagamento_informado"><strong>Informado em:</strong> <span x-text="formatarDataHoraBR(parcelaVisualizando?.data_pagamento_informado)"></span></p>
+          <p x-show="parcelaVisualizando?.data_baixa_pai"><strong>Baixa do Pai em:</strong> <span x-text="formatarDataHoraBR(parcelaVisualizando?.data_baixa_pai)"></span></p>
+          <p x-show="parcelaVisualizando?.observacao_filho"><strong>Obs do Filho:</strong> <span x-text="parcelaVisualizando?.observacao_filho"></span></p>
+        </div>
+
+        <!-- IMAGEM DO COMPROVANTE + BOTÃO DE DOWNLOAD EM JPG -->
+        <template x-if="obterSrcImagemComprovante(parcelaVisualizando)">
+          <div class="space-y-2">
+            <div class="comprovante-preview-box">
+              <img :src="obterSrcImagemComprovante(parcelaVisualizando)" alt="Comprovante de Pagamento">
+            </div>
+            <button @click="baixarComprovanteJPG(parcelaVisualizando)"
+                    class="w-full bg-slate-800 hover:bg-slate-700 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition">
+              <span>📥</span> Baixar Comprovante em JPG (Alta Leitura)
+            </button>
+          </div>
+        </template>
+
+        <template x-if="!obterSrcImagemComprovante(parcelaVisualizando)">
+          <div class="card-interno border rounded-2xl p-4 text-center text-xs texto-secundario">
+            Nenhum arquivo de comprovante anexado nesta parcela.
+          </div>
+        </template>
+
+        <!-- ÁREA EXCLUSIVA DO PAI PARA DAR ACEITE/BAIXA OU RECUSAR -->
+        <template x-if="papelUsuario === 'pai' && parcelaVisualizando?.status !== 'pago'">
+          <div class="space-y-2.5 pt-1 border-t border-slate-300/30">
+            <label class="text-[10px] font-black uppercase texto-secundario block">Observação do Pai (obrigatória apenas se for recusar):</label>
+            <input type="text" x-model="motivoRecusaPai"
+                   placeholder="Ex: Recebido certinho! ou Comprovante ilegível"
+                   class="input-paguno w-full border rounded-xl px-3 py-2.5 text-xs font-medium">
+
+            <div class="grid grid-cols-2 gap-2">
+              <button @click="recusarComprovantePagamento(parcelaVisualizando)"
+                      :disabled="processandoBaixa"
+                      class="bg-red-600/15 hover:bg-red-600 text-red-600 hover:text-white border border-red-500/50 font-black py-3.5 rounded-2xl text-xs active:scale-95 transition">
+                ❌ Recusar / Reenviar
+              </button>
+              <button @click="aceitarBaixaPagamento(parcelaVisualizando)"
+                      :disabled="processandoBaixa"
+                      class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-xs shadow-lg active:scale-95 transition">
+                ✅ Aceitar e Dar Baixa
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- OPÇÃO DO PAI ESTORNAR BAIXA SE NECESSÁRIO -->
+        <template x-if="papelUsuario === 'pai' && parcelaVisualizando?.status === 'pago'">
+          <button @click="reabrirParcelaParaPendente(parcelaVisualizando)"
+                  :disabled="processandoBaixa"
+                  class="w-full text-center text-xs text-red-500 font-bold py-2 hover:underline">
+            ↩️ Estornar baixa desta parcela
+          </button>
+        </template>
+      </div>
+
+      <button @click="fecharModalComprovante()" class="w-full card-interno border font-bold py-3 rounded-2xl text-xs shrink-0">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: PARCELA EXTRA / ADIANTAMENTO                                    -->
+  <!-- ========================================================================= -->
+  <div x-show="modalParcelaExtra" class="fixed inset-0 bg-black/85 z-[155] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm" x-cloak>
+    <div class="card-superficie border-2 border-emerald-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl"
+         @click.away="modalParcelaExtra = false">
+      <div class="flex items-center justify-between border-b border-slate-300/30 pb-2.5">
+        <h3 class="text-base font-black texto-principal">➕ Pagamento Extra / Adiantamento</h3>
+        <button @click="modalParcelaExtra = false" class="text-2xl font-bold texto-secundario leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Data</label>
+          <input type="date" x-model="formExtra.data_prevista" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs font-bold">
+        </div>
+        <div>
+          <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" x-model="formExtra.valor_parcela" class="input-paguno w-full border rounded-xl px-3 py-2 text-sm font-mono font-black">
+        </div>
+        <div>
+          <label class="text-[10px] font-black uppercase texto-secundario block mb-1">Descrição</label>
+          <input type="text" x-model="formExtra.observacao_filho" class="input-paguno w-full border rounded-xl px-3 py-2 text-xs">
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button @click="modalParcelaExtra = false" class="flex-1 card-interno border font-bold py-3 rounded-2xl text-xs">Cancelar</button>
+        <button @click="criarParcelaExtra()" class="flex-1 bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs">Criar & Pagar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLUTUANTE -->
+  <div x-show="toastMensagem" class="toast-paguno" x-text="toastMensagem" x-cloak></div>
+
+</body>
+</html>
