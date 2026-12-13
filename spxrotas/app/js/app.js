@@ -46,6 +46,7 @@ function spxRotasApp() {
     modalAdicionarRadar: false,
     novoRadarTipo: 'fixo',
     salvandoAcaoGPS: false,
+    acaoGPSCoordSnapshot: null,
     dadosRelatorio: null,
 
     // Controle da Trava do Botão Voltar (Android) & Keep-Alive de Sessão
@@ -1599,11 +1600,48 @@ function spxRotasApp() {
     // HUB '+' NO GPS 3D (PINGO INTELIGENTE + MÃO ÚNICA + ADICIONAR RADAR)
     // =========================================================================
     abrirModalAcoesGPS() {
+      const dir = (this.ultimoHeadingEmMovimento !== null)
+        ? this.ultimoHeadingEmMovimento
+        : (this.headingAtual !== null && !isNaN(this.headingAtual) ? this.headingAtual : 0);
+      const rua = (this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via Monitorada').slice(0, 120);
+
+      // Congela coordenada, direção e via no exato milissegundo do toque no '+'
+      if (this.ultimaLatCarro && this.ultimaLngCarro) {
+        this.acaoGPSCoordSnapshot = {
+          lat: Number(this.ultimaLatCarro),
+          lng: Number(this.ultimaLngCarro),
+          dir: dir,
+          rua: rua,
+          timestamp: Date.now()
+        };
+      } else {
+        this.acaoGPSCoordSnapshot = null;
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              if (!this.acaoGPSCoordSnapshot) {
+                this.acaoGPSCoordSnapshot = {
+                  lat: Number(pos.coords.latitude),
+                  lng: Number(pos.coords.longitude),
+                  dir: (pos.coords.heading !== null && !isNaN(pos.coords.heading)) ? pos.coords.heading : dir,
+                  rua: rua,
+                  timestamp: Date.now()
+                };
+              }
+            },
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 3500 }
+          );
+        }
+      }
+
+      if ('vibrate' in navigator) navigator.vibrate(25);
       this.modalAcoesGPS = true;
     },
 
     fecharModalAcoesGPS() {
       this.modalAcoesGPS = false;
+      this.acaoGPSCoordSnapshot = null;
     },
 
     abrirModalMaoUnica() {
@@ -1613,6 +1651,7 @@ function spxRotasApp() {
 
     fecharModalMaoUnica() {
       this.modalMaoUnica = false;
+      this.acaoGPSCoordSnapshot = null;
     },
 
     abrirModalAdicionarRadar() {
@@ -1623,6 +1662,7 @@ function spxRotasApp() {
 
     fecharModalAdicionarRadar() {
       this.modalAdicionarRadar = false;
+      this.acaoGPSCoordSnapshot = null;
     },
 
     calcularPontoDeslocado(lat, lng, bearingDeg, distMetros) {
@@ -1645,14 +1685,20 @@ function spxRotasApp() {
 
     async reportarMaoUnica(modoSentido) {
       this.salvandoAcaoGPS = true;
+      const snap = this.acaoGPSCoordSnapshot;
+
       const obterCoordAtual = () => new Promise((resolve) => {
+        if (snap && snap.lat && snap.lng) {
+          resolve({ lat: snap.lat, lng: snap.lng, dir: snap.dir, rua: snap.rua });
+          return;
+        }
         if (this.ultimaLatCarro && this.ultimaLngCarro) {
-          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro });
+          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro, dir: null, rua: null });
           return;
         }
         if (!navigator.geolocation) { resolve(null); return; }
         navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, dir: pos.coords.heading, rua: null }),
           () => resolve(null),
           { enableHighAccuracy: true, timeout: 4000 }
         );
@@ -1665,16 +1711,16 @@ function spxRotasApp() {
           return;
         }
 
-        const dirBase = (this.ultimoHeadingEmMovimento !== null) ? this.ultimoHeadingEmMovimento : (this.headingAtual || 0);
-        const dirBloqueada = (modoSentido === 'sentido_oposto') ? ((dirBase + 180) % 360) : dirBase;
+        const dirBase = (pos.dir !== null && pos.dir !== undefined && !isNaN(pos.dir))
+          ? pos.dir
+          : ((this.ultimoHeadingEmMovimento !== null) ? this.ultimoHeadingEmMovimento : (this.headingAtual || 0));
         const pontoFrente = this.calcularPontoDeslocado(pos.lat, pos.lng, dirBase, 35);
 
-        // No modo 'sentido_oposto', consulta o trajeto de frente para trás (pontoFrente -> pos) para obter os nós da mão contrária
         const origem = (modoSentido === 'sentido_oposto') ? pontoFrente : pos;
         const destino = (modoSentido === 'sentido_oposto') ? pos : pontoFrente;
 
         let nodes = [];
-        let nomeVia = this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via reportada';
+        let nomeVia = pos.rua || this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via reportada';
 
         if (navigator.onLine) {
           try {
@@ -1697,7 +1743,6 @@ function spxRotasApp() {
           return;
         }
 
-        // Grava os pares consecutivos de nós OSM na tabela spxrotas_maos_unicas
         const cidadeAtual = (this.entregaNavegacao && !this.entregaNavegacao.is_gps_livre ? this.entregaNavegacao.cidade : '') || 'Brasil';
         const paresGravados = new Set();
 
@@ -1725,6 +1770,81 @@ function spxRotasApp() {
         this.fecharModalMaoUnica();
         if ('vibrate' in navigator) navigator.vibrate([70, 40, 70]);
         this.mostrarToast(`🚫 Mão única registrada na ${nomeVia}!`, 3200);
+      } finally {
+        this.salvandoAcaoGPS = false;
+      }
+    },
+
+    async salvarNovoRadar(velocidade) {
+      const vel = Number(velocidade) || 60;
+      this.salvandoAcaoGPS = true;
+      const snap = this.acaoGPSCoordSnapshot;
+
+      const obterCoordAtual = () => new Promise((resolve) => {
+        if (snap && snap.lat && snap.lng) {
+          resolve({ lat: snap.lat, lng: snap.lng, dir: snap.dir, rua: snap.rua });
+          return;
+        }
+        if (this.ultimaLatCarro && this.ultimaLngCarro) {
+          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro, dir: null, rua: null });
+          return;
+        }
+        if (!navigator.geolocation) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, dir: pos.coords.heading, rua: null }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 4000 }
+        );
+      });
+
+      try {
+        const pos = await obterCoordAtual();
+        if (!pos) {
+          alert('Não foi possível obter sua coordenada GPS atual.');
+          return;
+        }
+
+        const lat = Number(pos.lat.toFixed(7));
+        const lng = Number(pos.lng.toFixed(7));
+        const dir = (pos.dir !== null && pos.dir !== undefined && !isNaN(pos.dir))
+          ? Math.round(pos.dir)
+          : ((this.ultimoHeadingEmMovimento !== null)
+            ? Math.round(this.ultimoHeadingEmMovimento)
+            : (this.headingAtual !== null && !isNaN(this.headingAtual) ? Math.round(this.headingAtual) : null));
+
+        const rua = (pos.rua || this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via Monitorada').slice(0, 120);
+        const cidade = (this.entregaNavegacao && !this.entregaNavegacao.is_gps_livre ? this.entregaNavegacao.cidade : '') || 'Brasil';
+        const osmId = Date.now();
+
+        const payload = {
+          osm_id: osmId,
+          latitude: lat,
+          longitude: lng,
+          velocidade: vel,
+          tipo: this.novoRadarTipo || 'fixo',
+          direcao: dir,
+          rodovia_rua: rua,
+          cidade: cidade
+        };
+
+        this.listaRadares.push({
+          id: `local_${osmId}`,
+          latitude: lat,
+          longitude: lng,
+          velocidade: vel,
+          tipo: payload.tipo,
+          rodovia_rua: rua
+        });
+        localStorage.setItem('spxrotas_radares_cache', JSON.stringify(this.listaRadares));
+        this._ultimoRadaresRenderLat = null;
+        this.renderizarRadaresNaPistaGL(lat, lng);
+
+        this.enfileirarSincronizacao('POST', '/items/drivexps_radares', payload);
+
+        this.fecharModalAdicionarRadar();
+        if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
+        this.falarTexto(`Radar de ${vel} por hora salvo no ponto exato!`);
+        this.mostrarToast(`📷 Radar ${vel} km/h adicionado em ${rua}!`, 3200);
       } finally {
         this.salvandoAcaoGPS = false;
       }
