@@ -1,15 +1,15 @@
 /* ==========================================================================
-   SPXrotas Pro v3.5.1 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.6.0 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
-   Agrupamento Rigoroso por Endereço Exato (Rua + Número + Cidade, incluindo + +),
-   Baixa Unitária Automática para Números Diferentes na Mesma Parada SPX,
+   Parser Inteligente de Endereços em 3 Camadas (Sem Vírgula / Ruas Numeradas / S/N),
+   Hub '+' no GPS 3D (Pingo Inteligente + Reporte Mão Única + Add Radar Ao Vivo),
    GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
    user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
    de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
    em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre), Swipe Lateral na Aba Rua,
    Economia de Bateria, Status Conferido no Banco, Reordenação por Toque,
-   Recálculo Instantâneo Silencioso (Waze), Trava Botão Voltar Android (popstate),
-   Renovação de Sessão Directus Corrigida, Sync Blindado Entre Celulares,
+   Recálculo Instantâneo Silencioso (Waze) com Bearing Calibrado, Trava Botão
+   Voltar Android, Renovação de Sessão Directus, Sync Blindado Entre Celulares,
    Scanner 20-30cm, Conferência Visual/Áudio & Fila Amarelos Pós-Verdes
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
@@ -41,6 +41,11 @@ function spxRotasApp() {
     modalMoverPosicao: false,
     modalConfirmarPingo: false,
     modalGpsLivre: false,
+    modalAcoesGPS: false,
+    modalMaoUnica: false,
+    modalAdicionarRadar: false,
+    novoRadarTipo: 'fixo',
+    salvandoAcaoGPS: false,
     dadosRelatorio: null,
 
     // Controle da Trava do Botão Voltar (Android) & Keep-Alive de Sessão
@@ -248,7 +253,7 @@ function spxRotasApp() {
     isMobile: false,
 
     // =========================================================================
-    // NORMALIZAÇÃO E COMPARAÇÃO RIGOROSA DE ENDEREÇO EXATO (RUA + NÚMERO)
+    // NORMALIZAÇÃO E PARSER INTELIGENTE EM 3 CAMADAS (RUA + NÚMERO EXATO)
     // =========================================================================
     normalizarTextoBasico(txt) {
       return String(txt || '')
@@ -259,55 +264,104 @@ function spxRotasApp() {
         .trim();
     },
 
-    extrairRuaENumero(item) {
-      if (!item) return { rua: '', numero: '', cidade: '' };
-      const end = String(item.endereco || '').trim();
-      const partes = end.split(',');
-      let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
-      ruaRaw = ruaRaw
+    normalizarLogradouro(ruaRaw) {
+      let s = this.normalizarTextoBasico(ruaRaw);
+      if (!s) return '';
+      return s
         .replace(/^r\.?\s+/, 'rua ')
         .replace(/^av\.?\s+/, 'avenida ')
         .replace(/^est\.?\s+/, 'estrada ')
         .replace(/^rod\.?\s+/, 'rodovia ')
         .replace(/^al\.?\s+/, 'alameda ')
         .replace(/^trav\.?\s+|^tv\.?\s+/, 'travessa ')
+        .replace(/\bdr\.?\s+/g, 'doutor ')
+        .replace(/\bprof\.?\s+/g, 'professor ')
+        .replace(/\bpres\.?\s+/g, 'presidente ')
+        .replace(/\beng\.?\s+/g, 'engenheiro ')
+        .replace(/\bsta\.?\s+/g, 'santa ')
+        .replace(/\bsto\.?\s+/g, 'santo ')
         .replace(/[^\w\s]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    },
 
-      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
+    ehRadicalRuaNumerada(baseNorm) {
+      if (!baseNorm) return true;
+      if (/^(?:(?:rua|avenida|travessa|viela|alameda|estrada|rodovia|passagem|via|beco|loteamento|linha|setor|quadra)\s+)?(?:projetada|particular|principal|lateral|central|marginal|nova|antiga|sem nome|proj|part|auxiliar|acesso|servidao)?$/i.test(baseNorm)) {
+        return true;
+      }
+      if (/^(?:rua|avenida|travessa|viela|alameda|estrada|via|quadra|setor)\s+[a-z]$/i.test(baseNorm)) {
+        return true;
+      }
+      return false;
+    },
+
+    obterRuasLimpasDaCarga(lista) {
+      const setRuas = new Set();
+      (lista || []).forEach(p => {
+        const ruaParte = String(p?.endereco || '').split(',')[0] || '';
+        const norm = this.normalizarLogradouro(ruaParte);
+        if (norm && !/\d+\s*$/.test(norm)) {
+          setRuas.add(norm);
+        }
+      });
+      return setRuas;
+    },
+
+    extrairRuaENumero(item, ruasLimpasConhecidas = null) {
+      if (!item) return { rua: '', numero: '', cidade: '', isSN: false };
+      const end = String(item.endereco || '').trim();
+      const partes = end.split(',');
+      const ruaParte = (partes[0] || '').trim();
+      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '').trim();
+
+      let ruaNorm = this.normalizarLogradouro(ruaParte);
       let numero = '';
-      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw);
-      if (!isSN) {
+      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw) || /\b(?:s\s*\/\s*n)\b/i.test(ruaParte);
+      const regexComplemento = /^\s*(?:ap|apto|apartamento|casa|cs|bl|bloco|lote|lt|qd|quadra|sala|sl|loja|lj|fundos|fd|kit|kitnet|sob|sobreloja|torre|andar|cond|condominio|edf|edificio|ponto)\b/i;
+
+      // Trata casos sem vírgula antes do número (ex: "Avenida Vicente de Carvalho 720, 1107")
+      const matchTrailing = ruaNorm.match(/^(.*?)\s+(\d{1,5})\s*$/);
+      if (matchTrailing && !isSN) {
+        const baseSemNum = matchTrailing[1].trim();
+        const numTrailing = matchTrailing[2];
+        if (!this.ehRadicalRuaNumerada(baseSemNum)) {
+          const temNaLista = ruasLimpasConhecidas && ruasLimpasConhecidas.has(baseSemNum);
+          const segPareceComplemento = regexComplemento.test(segNumRaw);
+          const semVirgula = partes.length === 1;
+          const segSoDigitosComBaseLonga = (partes.length >= 2 && /^\d{1,5}$/.test(segNumRaw) && baseSemNum.split(' ').length >= 3 && temNaLista);
+
+          if (semVirgula || segPareceComplemento || temNaLista || segSoDigitosComBaseLonga) {
+            ruaNorm = baseSemNum;
+            numero = numTrailing;
+          }
+        }
+      }
+
+      if (!numero && !isSN) {
         const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
         if (m) numero = m[1];
       }
       if (!numero && !isSN && item.numero && /^\d{1,5}$/.test(String(item.numero).trim())) {
         numero = String(item.numero).trim();
       }
-      if (!numero && !isSN && partes.length === 1) {
-        const mFim = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
-        if (mFim) {
-          ruaRaw = mFim[1].trim();
-          numero = mFim[2];
-        }
-      }
 
       const cidade = this.normalizarTextoBasico(item.cidade || '');
-      return { rua: ruaRaw, numero, cidade };
+      return { rua: ruaNorm, numero, cidade, isSN: isSN || (!numero) };
     },
 
-    saoMesmoEnderecoExato(a, b) {
+    saoMesmoEnderecoExato(a, b, ruasLimpasConhecidas = null) {
       if (!a || !b) return false;
-      const infoA = this.extrairRuaENumero(a);
-      const infoB = this.extrairRuaENumero(b);
+      const dicRuas = ruasLimpasConhecidas || this.obterRuasLimpasDaCarga(this.entregas);
+      const infoA = this.extrairRuaENumero(a, dicRuas);
+      const infoB = this.extrairRuaENumero(b, dicRuas);
 
       if (!infoA.rua || !infoB.rua) return false;
       if (infoA.cidade && infoB.cidade && infoA.cidade !== infoB.cidade) return false;
       if (infoA.rua !== infoB.rua) return false;
 
-      // Se ambos possuem número predial: só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
-      if (infoA.numero && infoB.numero) {
+      // Se ambos possuem número predial real (não S/N): só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
+      if (!infoA.isSN && !infoB.isSN && infoA.numero && infoB.numero) {
         if (infoA.numero !== infoB.numero) return false;
         if (a.latitude && a.longitude && b.latitude && b.longitude) {
           const d = this.calcularDistancia(Number(a.latitude), Number(a.longitude), Number(b.latitude), Number(b.longitude));
@@ -316,7 +370,7 @@ function spxRotasApp() {
         return true;
       }
 
-      // Se algum é S/N (sem número), só agrupa se texto completo idêntico ou mesmo ponto (<= 25m) na mesma rua
+      // Se algum é S/N (mesmo com número aproximado ~NNNN), só agrupa se texto completo idêntico ou mesmo ponto físico (<= 25m) na mesma rua
       const endA = this.normalizarTextoBasico(a.endereco);
       const endB = this.normalizarTextoBasico(b.endereco);
       if (endA === endB) return true;
@@ -345,7 +399,6 @@ function spxRotasApp() {
 
       this.garantirEstadoGuardaHistorico();
 
-      // Chrome/Android exige interação para consolidar guarda de histórico em PWAs
       const ativarNaInteracao = () => {
         this.garantirEstadoGuardaHistorico();
       };
@@ -358,7 +411,6 @@ function spxRotasApp() {
     },
 
     tratarBotaoVoltarAndroid() {
-      // Sempre reempilha o estado de guarda para NUNCA voltar para banco.studiotesta.com.br ou Google
       try {
         window.history.pushState({ spxGuard: true }, '', window.location.pathname);
       } catch (e) {}
@@ -369,6 +421,18 @@ function spxRotasApp() {
       }
       if (this.menuAberto) {
         this.menuAberto = false;
+        return;
+      }
+      if (this.modalAdicionarRadar) {
+        this.fecharModalAdicionarRadar();
+        return;
+      }
+      if (this.modalMaoUnica) {
+        this.fecharModalMaoUnica();
+        return;
+      }
+      if (this.modalAcoesGPS) {
+        this.fecharModalAcoesGPS();
         return;
       }
       if (this.modalResumoBipagem) {
@@ -1365,7 +1429,6 @@ function spxRotasApp() {
             body: JSON.stringify(item.payload)
           });
 
-          // Se falhar por campo extra não permitido (400/403), tenta salvar ao menos o status puro!
           if (res && (res.status === 400 || res.status === 403) && item.metodo === 'PATCH' && item.endpoint.startsWith('/items/entregas/') && item.payload?.status !== undefined && Object.keys(item.payload).length > 1) {
             res = await this.fetchDirectus(item.endpoint, {
               method: 'PATCH',
@@ -1378,7 +1441,6 @@ function spxRotasApp() {
             this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
             this.salvarFilaSyncLocal();
           } else if (res && (res.status === 400 || res.status === 403)) {
-            // Não deixa um item rejeitado travar o resto da fila de sincronização
             this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
             this.salvarFilaSyncLocal();
           } else {
@@ -1534,9 +1596,215 @@ function spxRotasApp() {
     },
 
     // =========================================================================
+    // HUB '+' NO GPS 3D (PINGO INTELIGENTE + MÃO ÚNICA + ADICIONAR RADAR)
+    // =========================================================================
+    abrirModalAcoesGPS() {
+      this.modalAcoesGPS = true;
+    },
+
+    fecharModalAcoesGPS() {
+      this.modalAcoesGPS = false;
+    },
+
+    abrirModalMaoUnica() {
+      this.modalAcoesGPS = false;
+      this.modalMaoUnica = true;
+    },
+
+    fecharModalMaoUnica() {
+      this.modalMaoUnica = false;
+    },
+
+    abrirModalAdicionarRadar() {
+      this.modalAcoesGPS = false;
+      this.novoRadarTipo = 'fixo';
+      this.modalAdicionarRadar = true;
+    },
+
+    fecharModalAdicionarRadar() {
+      this.modalAdicionarRadar = false;
+    },
+
+    calcularPontoDeslocado(lat, lng, bearingDeg, distMetros) {
+      const R = 6371e3;
+      const d = distMetros / R;
+      const brng = (bearingDeg * Math.PI) / 180;
+      const lat1 = (lat * Math.PI) / 180;
+      const lng1 = (lng * Math.PI) / 180;
+
+      const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(brng));
+      const lng2 = lng1 + Math.atan2(
+        Math.sin(brng) * Math.sin(d) * Math.cos(lat1),
+        Math.cos(d) - Math.sin(lat1) * Math.sin(lat2)
+      );
+      return {
+        lat: (lat2 * 180) / Math.PI,
+        lng: (lng2 * 180) / Math.PI
+      };
+    },
+
+    async reportarMaoUnica(modoSentido) {
+      this.salvandoAcaoGPS = true;
+      const obterCoordAtual = () => new Promise((resolve) => {
+        if (this.ultimaLatCarro && this.ultimaLngCarro) {
+          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro });
+          return;
+        }
+        if (!navigator.geolocation) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 4000 }
+        );
+      });
+
+      try {
+        const pos = await obterCoordAtual();
+        if (!pos) {
+          alert('Não foi possível obter sua coordenada GPS atual.');
+          return;
+        }
+
+        const dirBase = (this.ultimoHeadingEmMovimento !== null) ? this.ultimoHeadingEmMovimento : (this.headingAtual || 0);
+        const dirBloqueada = (modoSentido === 'sentido_oposto') ? ((dirBase + 180) % 360) : dirBase;
+        const pontoFrente = this.calcularPontoDeslocado(pos.lat, pos.lng, dirBase, 35);
+
+        // No modo 'sentido_oposto', consulta o trajeto de frente para trás (pontoFrente -> pos) para obter os nós da mão contrária
+        const origem = (modoSentido === 'sentido_oposto') ? pontoFrente : pos;
+        const destino = (modoSentido === 'sentido_oposto') ? pos : pontoFrente;
+
+        let nodes = [];
+        let nomeVia = this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via reportada';
+
+        if (navigator.onLine) {
+          try {
+            const urlNodes = `${this.OSRM_ROUTER_URL}/route/v1/driving/${origem.lng},${origem.lat};${destino.lng},${destino.lat}?annotations=nodes&overview=false`;
+            const res = await fetch(urlNodes, { signal: AbortSignal.timeout(3500) });
+            if (res.ok) {
+              const data = await res.json();
+              const leg = data?.routes?.[0]?.legs?.[0];
+              if (leg?.annotation?.nodes && leg.annotation.nodes.length >= 2) {
+                nodes = leg.annotation.nodes;
+              }
+              const stepName = leg?.steps?.[0]?.name;
+              if (stepName && stepName.trim()) nomeVia = stepName.trim();
+            }
+          } catch (e) {}
+        }
+
+        if (nodes.length < 2) {
+          alert('⚠️ Sinal de internet ou malha OSRM indisponível no momento para capturar os nós da rua.');
+          return;
+        }
+
+        // Grava os pares consecutivos de nós OSM na tabela spxrotas_maos_unicas
+        const cidadeAtual = (this.entregaNavegacao && !this.entregaNavegacao.is_gps_livre ? this.entregaNavegacao.cidade : '') || 'Brasil';
+        const paresGravados = new Set();
+
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const u = String(nodes[i]);
+          const v = String(nodes[i + 1]);
+          if (u === v) continue;
+          const chave = `${u}_${v}`;
+          if (paresGravados.has(chave)) continue;
+          paresGravados.add(chave);
+
+          this.enfileirarSincronizacao('POST', '/items/spxrotas_maos_unicas', {
+            rua: nomeVia,
+            cidade: cidadeAtual,
+            from_node: u,
+            to_node: v,
+            latitude: String(Number(pos.lat).toFixed(7)),
+            longitude: String(Number(pos.lng).toFixed(7)),
+            reportado_por: this.usuarioId || 'motorista_app',
+            status: 'ativo'
+          });
+          if (paresGravados.size >= 2) break;
+        }
+
+        this.fecharModalMaoUnica();
+        if ('vibrate' in navigator) navigator.vibrate([70, 40, 70]);
+        this.mostrarToast(`🚫 Mão única registrada na ${nomeVia}!`, 3200);
+      } finally {
+        this.salvandoAcaoGPS = false;
+      }
+    },
+
+    async salvarNovoRadar(velocidade) {
+      const vel = Number(velocidade) || 60;
+      this.salvandoAcaoGPS = true;
+
+      const obterCoordAtual = () => new Promise((resolve) => {
+        if (this.ultimaLatCarro && this.ultimaLngCarro) {
+          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro });
+          return;
+        }
+        if (!navigator.geolocation) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 4000 }
+        );
+      });
+
+      try {
+        const pos = await obterCoordAtual();
+        if (!pos) {
+          alert('Não foi possível obter sua coordenada GPS atual.');
+          return;
+        }
+
+        const lat = Number(pos.lat.toFixed(7));
+        const lng = Number(pos.lng.toFixed(7));
+        const dir = (this.ultimoHeadingEmMovimento !== null)
+          ? Math.round(this.ultimoHeadingEmMovimento)
+          : (this.headingAtual !== null && !isNaN(this.headingAtual) ? Math.round(this.headingAtual) : null);
+
+        const rua = (this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via Monitorada').slice(0, 120);
+        const cidade = (this.entregaNavegacao && !this.entregaNavegacao.is_gps_livre ? this.entregaNavegacao.cidade : '') || 'Brasil';
+        const osmId = Date.now();
+
+        const payload = {
+          osm_id: osmId,
+          latitude: lat,
+          longitude: lng,
+          velocidade: vel,
+          tipo: this.novoRadarTipo || 'fixo',
+          direcao: dir,
+          rodovia_rua: rua,
+          cidade: cidade
+        };
+
+        // Injeta imediatamente na pista local e no cache offline
+        this.listaRadares.push({
+          id: `local_${osmId}`,
+          latitude: lat,
+          longitude: lng,
+          velocidade: vel,
+          tipo: payload.tipo,
+          rodovia_rua: rua
+        });
+        localStorage.setItem('spxrotas_radares_cache', JSON.stringify(this.listaRadares));
+        this._ultimoRadaresRenderLat = null;
+        this.renderizarRadaresNaPistaGL(lat, lng);
+
+        // Envia para o Directus (tabela drivexps_radares) via fila offline-first
+        this.enfileirarSincronizacao('POST', '/items/drivexps_radares', payload);
+
+        this.fecharModalAdicionarRadar();
+        if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
+        this.falarTexto(`Radar de ${vel} por hora salvo no ponto atual!`);
+        this.mostrarToast(`📷 Radar ${vel} km/h adicionado em ${rua}!`, 3200);
+      } finally {
+        this.salvandoAcaoGPS = false;
+      }
+    },
+
+    // =========================================================================
     // PINGO INTELIGENTE EM 3 CAMADAS (RESOLVE DESVIOS > 450m SEM ABRIR BRECHA)
     // =========================================================================
     async corrigirPingoPeloGPS(entrega) {
+      this.modalAcoesGPS = false;
       if (!entrega || entrega.is_gps_livre) {
         alert('Nenhum pacote selecionado para fixar o portão.');
         return;
@@ -1747,7 +2015,6 @@ function spxRotasApp() {
             const codigos = await this.detectorCodigoBarras.detect(video);
             if (!codigos || codigos.length === 0) return;
 
-            // Filtro de proximidade (20 a 30 cm) + área central da mira: ignora caixas no chão ao abaixar o celular
             const minDim = Math.min(vw, vh);
             let melhorCandidato = null;
             let melhorRazao = 0;
@@ -1761,7 +2028,6 @@ function spxRotasApp() {
                 const cx = box.x + box.width / 2;
                 const cy = box.y + box.height / 2;
 
-                // Deve estar dentro da zona central da mira (14% a 86%)
                 const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
                 if (!naMiraCentro) continue;
 
@@ -1770,7 +2036,6 @@ function spxRotasApp() {
 
                 const fmt = (c.format || '').toLowerCase();
                 const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
-                // A ~20-30cm: código de barras 1D ocupa >= 13.5% da largura útil; QR Code >= 7%
                 const limiarMinimo = is2D ? 0.07 : 0.135;
 
                 if (razao >= limiarMinimo && razao > melhorRazao) {
@@ -2133,7 +2398,6 @@ function spxRotasApp() {
               localStorage.setItem('directus_refresh_token', data.data.refresh_token);
             }
           } else {
-            // Modo session via HttpOnly cookie: limpa eventual token Bearer antigo em conflito
             this.tokenAcesso = null;
             localStorage.removeItem('directus_token');
           }
@@ -2187,9 +2451,9 @@ function spxRotasApp() {
 
     get entregasOrdenadasParaSacola() {
       const rank = (e) => {
-        if (e.status === 'entregue') return 2; // Vermelhos por último
-        if (e.status === 'ausente') return 1;  // Amarelos após os verdes, acima dos vermelhos
-        return 0;                              // Laranjas / Verdes no topo
+        if (e.status === 'entregue') return 2;
+        if (e.status === 'ausente') return 1;
+        return 0;
       };
       return [...this.entregas].sort((a, b) => {
         const rA = rank(a);
@@ -2230,7 +2494,8 @@ function spxRotasApp() {
     get pacotesMesmoLocal() {
       if (!this.entregaAtual) return [];
       const cur = this.entregaAtual;
-      const lista = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, cur));
+      const dicRuas = this.obterRuasLimpasDaCarga(this.entregas);
+      const lista = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, cur, dicRuas));
 
       if (lista.length > 1 && 'vibrate' in navigator) navigator.vibrate(80);
       return lista;
@@ -2323,14 +2588,12 @@ function spxRotasApp() {
         }
       }, 10000);
 
-      // Keep-Alive automático da sessão Directus a cada 12 minutos
       this.intervaloKeepAliveSessao = setInterval(() => {
         if (navigator.onLine && this.usuarioLogado) {
           this.manterSessaoViva(false);
         }
       }, 720000);
 
-      // Heartbeat leve de posição ao vivo (para quem usa o app na rua ou com Waze/Maps)
       this.intervaloGpsAoVivo = setInterval(() => {
         if (document.visibilityState === 'visible' && this.modo !== 'navegacao') {
           this.capturarPosicaoAoVivoSilenciosa(false);
@@ -2737,8 +3000,8 @@ function spxRotasApp() {
     },
 
     async concluirEntrega(entrega) {
-      // Só agrupa para baixa conjunta se forem pacotes no EXATO MESMO ENDEREÇO (Rua + Número)
-      const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega));
+      const dicRuas = this.obterRuasLimpasDaCarga(this.entregas);
+      const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega, dicRuas));
       if (mesmoLocal.length > 1) {
         const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
         const conf = confirm(`Há ${mesmoLocal.length} pacotes neste mesmo endereço (${endCurto}). Deseja marcar TODOS como entregues?`);
@@ -2833,7 +3096,6 @@ function spxRotasApp() {
           });
           if (res && res.ok) return;
 
-          // Fallback imediato: se Directus rejeitar campos extras (400/403), garante a gravação do status puro
           if (res && (res.status === 400 || res.status === 403) && Object.keys(payloadBanco).length > 1) {
             const resPuro = await this.fetchDirectus(`/items/entregas/${id}`, {
               method: 'PATCH',
@@ -3189,7 +3451,6 @@ function spxRotasApp() {
           const layers = this.mapaNavGL.getStyle().layers || [];
 
           if (isClaro) {
-            // Modo Dia / Sol Forte (Moto no Guidão): ruas claras nítidas e rótulos pretos com halo branco grosso
             layers.forEach(l => {
               const id = l.id.toLowerCase();
               if (l.type === 'symbol' && (id.includes('label') || id.includes('name') || id.includes('street'))) {
@@ -3325,12 +3586,16 @@ function spxRotasApp() {
 
       if (navigator.onLine) {
         const baseQuery = `overview=full&geometries=geojson&steps=true`;
-        const usarBearing = isRecalculo && this.velocidadeGPS >= 8 && this.headingAtual !== null && !isNaN(this.headingAtual);
-        const dirArredondada = usarBearing ? ((Math.round(this.headingAtual) % 360) + 360) % 360 : null;
+        // Usa o último bearing válido conhecido mesmo parado (< 8 km/h) no recálculo ou em movimento >= 3.5 km/h
+        const dirParaOSRM = (this.velocidadeGPS >= 3.5 && this.headingAtual !== null && !isNaN(this.headingAtual))
+          ? this.headingAtual
+          : this.ultimoHeadingEmMovimento;
+        const usarBearing = (isRecalculo || this.velocidadeGPS >= 3.5) && dirParaOSRM !== null && !isNaN(dirParaOSRM);
+        const dirArredondada = usarBearing ? ((Math.round(dirParaOSRM) % 360) + 360) % 360 : null;
 
         if (usarBearing && dirArredondada !== null) {
           try {
-            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},75;`;
+            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},90;`;
             const resBearing = await fetch(urlComBearing, { signal: AbortSignal.timeout(2200) });
             if (resBearing.ok) {
               const dataBearing = await resBearing.json();
@@ -3615,7 +3880,6 @@ function spxRotasApp() {
         this.headingAtual = this.smoothHeadingApp(this.headingAtual, headingAlvo, 0.45);
       }
 
-      // Atualiza localização ao vivo da frota no JSON telemetria (sem afetar odômetro se for GPS Livre)
       this.atualizarPosicaoAoVivoTelemetria(rawLat, rawLng, this.velocidadeGPS, this.headingAtual, false);
 
       if (isSemDestino) {
@@ -3668,7 +3932,6 @@ function spxRotasApp() {
         if ('vibrate' in navigator) navigator.vibrate([100, 50, 100, 50, 100]);
       }
 
-      // RECÁLCULO INSTANTÂNEO E SILENCIOSO ESTILO WAZE (SEM FALA ESTRESSANTE)
       const agora = Date.now();
       const foraDaLinhaForte = snap.distRota > 25;
       const foraDaLinhaLeve = snap.distRota > 18;
@@ -3895,6 +4158,10 @@ function spxRotasApp() {
       this._ultimoRadaresRenderLng = null;
       this._ultPosOffRoadRecalc = null;
 
+      this.modalAcoesGPS = false;
+      this.modalMaoUnica = false;
+      this.modalAdicionarRadar = false;
+
       if (!this.entregaNavegacao?.is_gps_livre) {
         this.sincronizarTelemetriaRotaBanco(true);
       } else {
@@ -3980,7 +4247,6 @@ function spxRotasApp() {
               try { telNuvem = JSON.parse(telNuvem); } catch (e) { telNuvem = null; }
             }
 
-            // Só permite que cache local sobrescreva o servidor se houver alteração PENDENTE na syncQueue deste aparelho
             const mapaStatusPendenteSync = new Map();
             const mapaOrdemPendenteSync = new Map();
             (this.syncQueue || []).forEach(q => {
@@ -4018,13 +4284,11 @@ function spxRotasApp() {
               auditoriaLocal = JSON.parse(localStorage.getItem(`spxrotas_auditoria_${rotaId}`) || '{}');
             } catch (e) {}
 
-            // Reconstruir idsConferidos fielmente a partir do banco/nuvem (e pendências locais)
             const novosConferidos = new Set();
 
             entregasServidor.forEach(e => {
               const idStr = String(e.id);
 
-              // Se há atualização pendente na fila offline deste celular, aplica por cima do servidor
               if (mapaStatusPendenteSync.has(idStr)) {
                 e.status = mapaStatusPendenteSync.get(idStr);
               } else if (e.status === 'pendente' && conferidosNuvemSet.has(e.id)) {
@@ -4064,9 +4328,10 @@ function spxRotasApp() {
               }
             });
 
-            // Recalcula total_no_local por endereço exato (inclui avulsos + + e exclui números diferentes)
+            // Recalcula total_no_local por endereço exato em 3 camadas
+            const dicRuas = this.obterRuasLimpasDaCarga(entregasServidor);
             entregasServidor.forEach(e => {
-              e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x)).length || 1;
+              e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x, dicRuas)).length || 1;
             });
 
             this.idsConferidos = novosConferidos;
@@ -4266,9 +4531,9 @@ function spxRotasApp() {
         });
       }
 
-      // Contagem rigorosa por endereço exato (inclui + + no mesmo endereço e separa números diferentes)
+      const dicRuas = this.obterRuasLimpasDaCarga(lista);
       lista.forEach(i => {
-        i.total_no_local = lista.filter(x => this.saoMesmoEnderecoExato(i, x)).length || 1;
+        i.total_no_local = lista.filter(x => this.saoMesmoEnderecoExato(i, x, dicRuas)).length || 1;
       });
 
       return lista;
@@ -4553,7 +4818,6 @@ function spxRotasApp() {
           if (d?.data?.id) {
             extrair(d.data);
             this._ultimoRefreshSessaoMs = Date.now();
-            // Renova preventivamente logo após confirmar login para estender validade do cookie
             setTimeout(() => this.manterSessaoViva(true), 2000);
             return;
           }

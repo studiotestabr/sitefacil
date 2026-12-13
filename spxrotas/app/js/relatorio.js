@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SPXrotas Pro v1.5.1 - Módulo de Telemetria Real, Custos e Relatório PDF
+   SPXrotas Pro v1.6.0 - Módulo de Telemetria Real, Custos e Relatório PDF
    Cálculo Fiel de KM Percorrido (GPS + Fallback Geometria Viária), Tempo em Trânsito,
-   Tempo de Atendimento, Normalização Exata de Paradas Únicas, Gastos &
-   Impressão Completa Sem Limite de 50 Pacotes
+   Tempo de Atendimento, Normalização Inteligente de Paradas Únicas (3 Camadas),
+   Gastos & Impressão Completa Sem Limite de 50 Pacotes
    Arquivo: /spxrotas/app/js/relatorio.js
    ========================================================================== */
 
@@ -23,45 +23,86 @@
     },
 
     /**
-     * Extrai chave única de imóvel físico alinhada com app.js (Rua + Número + Cidade)
+     * Normaliza logradouro expandindo abreviações comuns
      */
-    extrairChaveEnderecoUnico(item) {
-      if (!item) return '';
-      const end = String(item.endereco || '').trim();
-      const partes = end.split(',');
-      let ruaRaw = this.normalizarTextoBasico(partes[0] || '');
-      ruaRaw = ruaRaw
+    normalizarLogradouro(ruaRaw) {
+      let s = this.normalizarTextoBasico(ruaRaw);
+      if (!s) return '';
+      return s
         .replace(/^r\.?\s+/, 'rua ')
         .replace(/^av\.?\s+/, 'avenida ')
         .replace(/^est\.?\s+/, 'estrada ')
         .replace(/^rod\.?\s+/, 'rodovia ')
         .replace(/^al\.?\s+/, 'alameda ')
         .replace(/^trav\.?\s+|^tv\.?\s+/, 'travessa ')
+        .replace(/\bdr\.?\s+/g, 'doutor ')
+        .replace(/\bprof\.?\s+/g, 'professor ')
+        .replace(/\bpres\.?\s+/g, 'presidente ')
+        .replace(/\beng\.?\s+/g, 'engenheiro ')
+        .replace(/\bsta\.?\s+/g, 'santa ')
+        .replace(/\bsto\.?\s+/g, 'santo ')
         .replace(/[^\w\s]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    },
 
-      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '');
+    /**
+     * Protege números que fazem parte oficial do nome da rua (ex: "Rua Projetada 57", "Rua 12", "Via 2")
+     */
+    ehRadicalRuaNumerada(baseNorm) {
+      if (!baseNorm) return true;
+      if (/^(?:(?:rua|avenida|travessa|viela|alameda|estrada|rodovia|passagem|via|beco|loteamento|linha|setor|quadra)\s+)?(?:projetada|particular|principal|lateral|central|marginal|nova|antiga|sem nome|proj|part|auxiliar|acesso|servidao)?$/i.test(baseNorm)) {
+        return true;
+      }
+      if (/^(?:rua|avenida|travessa|viela|alameda|estrada|via|quadra|setor)\s+[a-z]$/i.test(baseNorm)) {
+        return true;
+      }
+      return false;
+    },
+
+    /**
+     * Extrai chave única de imóvel físico alinhada com n8n e app.js (3 camadas)
+     */
+    extrairChaveEnderecoUnico(item, ruasLimpasConhecidas = null) {
+      if (!item) return '';
+      const end = String(item.endereco || '').trim();
+      const partes = end.split(',');
+      const ruaParte = (partes[0] || '').trim();
+      const segNumRaw = (partes[1] || '').replace(/\b\d{5}-?\d{3}\b/g, '').trim();
+
+      let ruaNorm = this.normalizarLogradouro(ruaParte);
       let numero = '';
-      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw);
-      if (!isSN) {
+      const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw) || /\b(?:s\s*\/\s*n)\b/i.test(ruaParte);
+      const regexComplemento = /^\s*(?:ap|apto|apartamento|casa|cs|bl|bloco|lote|lt|qd|quadra|sala|sl|loja|lj|fundos|fd|kit|kitnet|sob|sobreloja|torre|andar|cond|condominio|edf|edificio|ponto)\b/i;
+
+      const matchTrailing = ruaNorm.match(/^(.*?)\s+(\d{1,5})\s*$/);
+      if (matchTrailing && !isSN) {
+        const baseSemNum = matchTrailing[1].trim();
+        const numTrailing = matchTrailing[2];
+        if (!this.ehRadicalRuaNumerada(baseSemNum)) {
+          const temNaLista = ruasLimpasConhecidas && ruasLimpasConhecidas.has(baseSemNum);
+          const segPareceComplemento = regexComplemento.test(segNumRaw);
+          const semVirgula = partes.length === 1;
+          const segSoDigitosComBaseLonga = (partes.length >= 2 && /^\d{1,5}$/.test(segNumRaw) && baseSemNum.split(' ').length >= 3 && temNaLista);
+
+          if (semVirgula || segPareceComplemento || temNaLista || segSoDigitosComBaseLonga) {
+            ruaNorm = baseSemNum;
+            numero = numTrailing;
+          }
+        }
+      }
+
+      if (!numero && !isSN) {
         const m = segNumRaw.match(/(?:n[º°o.]*\s*)?(\d{1,5})\b/i);
         if (m) numero = m[1];
       }
       if (!numero && !isSN && item.numero && /^\d{1,5}$/.test(String(item.numero).trim())) {
         numero = String(item.numero).trim();
       }
-      if (!numero && !isSN && partes.length === 1) {
-        const mFim = ruaRaw.match(/^(.*?)\s+(\d{1,5})\s*$/);
-        if (mFim) {
-          ruaRaw = mFim[1].trim();
-          numero = mFim[2];
-        }
-      }
 
       const cidade = this.normalizarTextoBasico(item.cidade || '');
-      if (ruaRaw && numero) {
-        return `${ruaRaw}_${numero}_${cidade}`;
+      if (ruaNorm && numero && !isSN) {
+        return `${ruaNorm}_${numero}_${cidade}`;
       }
       return `${this.normalizarTextoBasico(end)}_${cidade}`;
     },
@@ -166,10 +207,20 @@
       const pendentes = ordenadas.filter(p => p.status === 'pendente' || p.status === 'conferido' || !p.status);
       const avulsos = ordenadas.filter(p => !p.parada_shopee || Number(p.parada_shopee) <= 0 || p.parada_shopee === '-');
 
+      // Coleta ruas limpas da carga antes de agrupar imóveis únicos
+      const ruasLimpasNaRota = new Set();
+      ordenadas.forEach(p => {
+        const ruaParte = String(p.endereco || '').split(',')[0] || '';
+        const norm = this.normalizarLogradouro(ruaParte);
+        if (norm && !/\d+\s*$/.test(norm)) {
+          ruasLimpasNaRota.add(norm);
+        }
+      });
+
       // Agrupamento rigoroso por Imóvel Físico (Rua normalizada + Número exato + Cidade)
       const chavesParadas = new Set();
       ordenadas.forEach(p => {
-        chavesParadas.add(this.extrairChaveEnderecoUnico(p));
+        chavesParadas.add(this.extrairChaveEnderecoUnico(p, ruasLimpasNaRota));
       });
       const totalParadasUnicas = chavesParadas.size || totalPacotes;
 
