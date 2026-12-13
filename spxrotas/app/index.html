@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Estilos com Cache-Busting Alinhado ao SW -->
-  <link rel="stylesheet" href="./css/styles.css?v=9.5.0">
+  <link rel="stylesheet" href="./css/styles.css?v=9.6.0">
 
   <!-- Leaflet 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -36,10 +36,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <!-- Módulo Dedicado de Relatórios e Custos SPXrotas -->
-  <script src="./js/relatorio.js?v=9.5.0"></script>
+  <script src="./js/relatorio.js?v=9.6.0"></script>
 
   <!-- Script Principal Unificado SPXrotas -->
-  <script src="./js/app.js?v=9.5.0"></script>
+  <script src="./js/app.js?v=9.6.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -384,7 +384,7 @@
             SPX<span class="text-slate-950 font-black">rotas</span>
           </h1>
 
-          <!-- STATUS DE CONEXÃO & FILA OFFLINE (IMUNIDADE CONTRA QUEDA DE SINAL) -->
+          <!-- STATUS DE CONEXÃO & FILA OFFLINE -->
           <div class="flex items-center gap-2">
             <template x-if="!estaOnline">
               <span class="badge-offline-status badge-offline-ativo">📡 Sem Sinal (Offline)</span>
@@ -430,7 +430,7 @@
         </nav>
       </header>
 
-      <!-- MODO 1: SACOLAS (ORGANIZAÇÃO NO MÉTODO CANETÃO + CONFERÊNCIA LARANJA ➔ VERDE VIVO + REORDENAÇÃO FLUIDA + VOLUMOSOS) -->
+      <!-- MODO 1: SACOLAS -->
       <main x-show="modo === 'carregamento'" class="p-4 space-y-3.5 max-w-4xl mx-auto w-full">
         
         <!-- CARD UNIFICADO DE BIPAGEM E CONFERÊNCIA NO TOPO -->
@@ -459,7 +459,7 @@
           </button>
         </div>
 
-        <!-- FAIXA DE STATUS DE CONFERÊNCIA (AVISO VISUAL CLARO DE FALTANTES OU 100%) -->
+        <!-- FAIXA DE STATUS DE CONFERÊNCIA -->
         <template x-if="entregas.length > 0 && (idsConferidos.size > 0 || entregas.some(e => e.status === 'conferido'))">
           <div>
             <div x-show="pacotesAguardandoBipagem.length > 0"
@@ -490,7 +490,7 @@
           </div>
         </template>
 
-        <!-- LISTA DAS ENTREGAS NA ABA SACOLAS (ORDENAÇÃO ÚNICA CANETÃO #1, #2...) -->
+        <!-- LISTA DAS ENTREGAS NA ABA SACOLAS -->
         <div class="space-y-3">
           <template x-for="item in entregasOrdenadasParaSacola" :key="item.id">
             <div :data-sacola-card-id="item.id"
@@ -513,7 +513,7 @@
                    'card-alvo-abaixo': String(cardAlvoId) === String(item.id) && cardAlvoPosicao === 'abaixo'
                  }">
               
-              <!-- CASO 1: PACOTES COM ROTA NORMAL (CANETÃO, ORDEM, PARADA SPX, SACOLA) -->
+              <!-- CASO 1: PACOTES COM ROTA NORMAL -->
               <template x-if="item.parada_shopee && Number(item.parada_shopee) > 0 && !(typeof item.parada_shopee === 'string' && item.parada_shopee.includes('+'))">
                 <div class="grid grid-cols-4 gap-2 text-center">
                   <div class="bg-[#1c1815] border-2 rounded-2xl py-2 px-1 flex flex-col justify-center shadow-inner"
@@ -547,7 +547,7 @@
                 </div>
               </template>
 
-              <!-- CASO 2: PACOTES AVULSOS + + (LAYOUT PERSONALIZADO COM FINAL DO RASTREIO) -->
+              <!-- CASO 2: PACOTES AVULSOS + + -->
               <template x-if="!item.parada_shopee || Number(item.parada_shopee) <= 0 || item.parada_shopee === '-' || (typeof item.parada_shopee === 'string' && item.parada_shopee.includes('+'))">
                 <div class="grid grid-cols-4 gap-2 text-center">
                   <div class="bg-[#1c1815] border-2 rounded-2xl py-2 px-1 flex flex-col justify-center shadow-inner col-span-1"
@@ -578,7 +578,7 @@
                 </div>
               </template>
 
-              <!-- TAGS VISUAIS DINÂMICAS + AVISO FORA DA SACOLA -->
+              <!-- TAGS VISUAIS DINÂMICAS + NÚMERO APROXIMADO S/N + AVISO FORA DA SACOLA -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <template x-if="item.is_volumoso">
                   <span class="badge-fora-sacola js-no-drag" @click.stop="abrirModalVolumoso(item)">
@@ -599,6 +599,7 @@
                 </span>
                 <span x-show="item.status === 'ausente'" class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">⚠️ Ausente / Na Volta</span>
                 <span x-show="item.status === 'entregue'" class="bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">✅ Entregue</span>
+                <span x-show="item.numero && String(item.numero).startsWith('~')" class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase font-mono" x-text="`📍 Nº Aprox: ${item.numero}`"></span>
                 <span x-show="item.gps_suspeito" class="bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-0.5 rounded-md font-black text-[10px] uppercase">❓ Verificar GPS</span>
                 <span x-show="item.total_no_local > 1" class="bg-yellow-500/20 text-yellow-400 border border-yellow-500/50 px-2 py-0.5 rounded-md font-black text-[10px]" x-text="`⚠️ ${item.total_no_local} PACOTES NO MESMO ENDEREÇO`"></span>
               </div>
@@ -609,7 +610,7 @@
                 <p class="text-base font-bold text-gray-300" x-text="`${item.bairro} - ${item.cidade}`"></p>
               </div>
 
-              <!-- RASTREIO + BOTÃO MOVER POSIÇÃO (ANTES BIPAGEM) + NOTA VOLUMOSO + REABRIR -->
+              <!-- RASTREIO + BOTÃO MOVER POSIÇÃO + NOTA VOLUMOSO + REABRIR -->
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-800/80 text-xs">
                 <div class="flex items-center gap-2">
                   <span class="text-gray-400 font-medium">Rastreio:</span>
@@ -643,7 +644,7 @@
         </div>
       </main>
 
-      <!-- MODO 2: RUA (COCKPIT INTELIGENTE COM SWIPE LATERAL + CONTROLES NO RODAPÉ + ALERTA VOLUMOSOS + GPS PÓS-ROTA) -->
+      <!-- MODO 2: RUA (COCKPIT INTELIGENTE) -->
       <main x-show="modo === 'rua'" class="p-4 max-w-xl mx-auto w-full relative">
         <template x-if="entregaAtual">
           <div @touchstart="iniciarSwipeRua($event)"
@@ -670,7 +671,7 @@
               <p class="text-xs text-white font-bold pl-7" x-text="`Guardado em: ${entregaAtual.nota_local || 'Veículo'} • Tipo: ${entregaAtual.nota_tipo || 'Caixa Grande'} ${entregaAtual.nota_volumoso ? '• Obs: ' + entregaAtual.nota_volumoso : ''}`"></p>
             </div>
 
-            <!-- CASO 1: PACOTES COM ROTA NORMAL (CANETÃO, ORDEM, PARADA SPX, SACOLA) -->
+            <!-- CASO 1: PACOTES COM ROTA NORMAL -->
             <template x-if="entregaAtual.parada_shopee && Number(entregaAtual.parada_shopee) > 0 && !(typeof entregaAtual.parada_shopee === 'string' && entregaAtual.parada_shopee.includes('+'))">
               <div class="grid grid-cols-4 gap-2 text-center">
                 <div class="bg-[#1c1815] border-2 border-orange-500/80 rounded-2xl py-2 px-1 flex flex-col justify-center shadow-inner">
@@ -692,7 +693,7 @@
               </div>
             </template>
 
-            <!-- CASO 2: PACOTES AVULSOS + + (LAYOUT PERSONALIZADO) -->
+            <!-- CASO 2: PACOTES AVULSOS + + -->
             <template x-if="!entregaAtual.parada_shopee || Number(entregaAtual.parada_shopee) <= 0 || entregaAtual.parada_shopee === '-' || (typeof entregaAtual.parada_shopee === 'string' && entregaAtual.parada_shopee.includes('+'))">
               <div class="grid grid-cols-4 gap-2 text-center">
                 <div class="bg-[#1c1815] border-2 border-orange-500/80 rounded-2xl py-2 px-1 flex flex-col justify-center shadow-inner col-span-1">
@@ -729,8 +730,12 @@
               </div>
             </div>
 
-            <!-- ENDEREÇO DA ENTREGA -->
+            <!-- ENDEREÇO DA ENTREGA + TAG Nº APROXIMADO S/N -->
             <div class="space-y-1.5 pt-1">
+              <div x-show="entregaAtual.numero && String(entregaAtual.numero).startsWith('~')" class="inline-flex items-center gap-1.5 bg-cyan-500/15 text-cyan-300 border border-cyan-500/50 px-2.5 py-1 rounded-xl font-black text-xs font-mono">
+                <span>📍</span>
+                <span x-text="`Altura Aproximada na Via: Nº ${entregaAtual.numero}`"></span>
+              </div>
               <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight break-words" x-text="entregaAtual.endereco"></h2>
               <p class="text-lg sm:text-xl text-gray-200 font-black" x-text="`${entregaAtual.bairro} - ${entregaAtual.cidade}`"></p>
             </div>
@@ -862,7 +867,7 @@
 
     </div>
 
-    <!-- RODAPÉ FIXO DE TROCA RÁPIDA NA ABA RUA (◀ DESLIZE PARA TROCAR ▶) -->
+    <!-- RODAPÉ FIXO DE TROCA RÁPIDA NA ABA RUA -->
     <div x-show="modo === 'rua' && entregaAtual && naoEntreguesOrdenados.length > 1"
          class="rodape-swipe-rua"
          x-cloak>
@@ -873,7 +878,7 @@
       </div>
     </div>
 
-    <!-- MODO 6: NAVEGAÇÃO 3D NATIVA (OTIMIZADA PARA ECONOMIA DE BATERIA SEM BLUR SOBRE WEBGL) -->
+    <!-- MODO 6: NAVEGAÇÃO 3D NATIVA -->
     <main x-show="modo === 'navegacao'" class="fixed inset-0 z-[250] bg-gray-950 flex flex-col justify-between overflow-hidden" x-cloak>
       
       <!-- PAINEL SUPERIOR FLUTUANTE ESTILO WAZE -->
@@ -912,7 +917,7 @@
 
       <div class="absolute inset-0 w-full h-full z-10" id="mapaNavGL"></div>
 
-      <!-- 🏎️ VELOCÍMETRO ERGONÔMICO (COM ELEVAÇÃO DINÂMICA QUANDO HOUVER VOLUMOSO) -->
+      <!-- 🏎️ VELOCÍMETRO ERGONÔMICO -->
       <div class="waze-speed-wrapper" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && entregaNavegacao?.is_volumoso}">
         <div class="waze-speed-circle" :class="{'alerta-excesso': radarExcessoVelocidade}">
           <span class="text-2xl font-black text-white font-mono leading-none" x-text="velocidadeGPS">0</span>
@@ -920,11 +925,11 @@
         </div>
       </div>
 
-      <!-- 🎯 BOTÕES EMPILHADOS À DIREITA (COM ELEVAÇÃO DINÂMICA LIVRE DA COBERTURA DO PAINEL) -->
+      <!-- 🎯 BOTÕES EMPILHADOS À DIREITA (+, SOS, Mira) -->
       <div class="waze-botoes-laterais" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && entregaNavegacao?.is_volumoso}">
-        <!-- 1. Botão Azul do Pingo Inteligente (Oculto no modo GPS Livre) -->
-        <button x-show="!entregaNavegacao?.is_gps_livre" @click="corrigirPingoPeloGPS(entregaNavegacao)" class="btn-pingo-flutuante" title="Fixar Portão Aqui (Pingo Inteligente)">
-          📍
+        <!-- 1. Botão '+' Hub de Ações (Pingo Inteligente + Mão Única + Add Radar) -->
+        <button @click="abrirModalAcoesGPS()" class="btn-pingo-flutuante text-3xl font-black leading-none" title="Ações na Pista (Pino, Mão Única, Radar)">
+          +
         </button>
 
         <!-- 2. Botão Vermelho S.O.S -->
@@ -938,7 +943,7 @@
         </button>
       </div>
 
-      <!-- PAINEL INFERIOR DO NAVEGADOR COM AVISO DE VOLUMOSO OU MODO LIVRE -->
+      <!-- PAINEL INFERIOR DO NAVEGADOR -->
       <div class="absolute bottom-0 left-0 right-0 z-[600] bg-gray-950/95 border-t-2 border-gray-800 p-4 space-y-2.5 pb-6">
         
         <!-- AVISO DE MODO LIVRE / VOLTA PARA CASA -->
@@ -1001,8 +1006,13 @@
 
         <div class="flex items-center justify-between gap-3 pt-1">
           <div class="flex-1 min-w-0 pr-1">
-            <h4 class="text-base sm:text-lg font-black text-white leading-tight break-words" 
-                x-text="entregaNavegacao ? (entregaNavegacao.is_gps_livre ? entregaNavegacao.endereco : limparEnderecoVisual(entregaNavegacao.endereco)) : ''"></h4>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h4 class="text-base sm:text-lg font-black text-white leading-tight break-words" 
+                  x-text="entregaNavegacao ? (entregaNavegacao.is_gps_livre ? entregaNavegacao.endereco : limparEnderecoVisual(entregaNavegacao.endereco)) : ''"></h4>
+              <span x-show="entregaNavegacao && !entregaNavegacao.is_gps_livre && entregaNavegacao.numero && String(entregaNavegacao.numero).startsWith('~')"
+                    class="text-[10px] bg-cyan-500/15 text-cyan-300 border border-cyan-500/50 px-2 py-0.5 rounded font-black font-mono"
+                    x-text="`📍 ${entregaNavegacao?.numero || ''}`"></span>
+            </div>
             <p class="text-xs sm:text-sm font-bold text-gray-300 truncate mt-0.5" 
                x-text="entregaNavegacao ? `${entregaNavegacao.bairro} - ${entregaNavegacao.cidade}` : ''"></p>
           </div>
@@ -1016,7 +1026,7 @@
       </div>
     </main>
 
-    <!-- MODO 7: BIPADOR DE SACOLAS COM VOZ (MÁX. 20-30CM + BOTÃO DE VOLUMOSOS) -->
+    <!-- MODO 7: BIPADOR DE SACOLAS COM VOZ -->
     <main x-show="modo === 'bipador'" class="fixed inset-0 z-[260] bg-black flex flex-col justify-between p-3.5 sm:p-4 overflow-hidden select-none" x-cloak>
       
       <div class="flex items-center justify-between border-b border-gray-800/80 pb-2.5 shrink-0">
@@ -1134,7 +1144,128 @@
 
   </div>
 
-  <!-- MODAL DE RESUMO DE CONFERÊNCIA DA BIPAGEM (SUCESSO OU PACOTES FALTANTES) -->
+  <!-- MODAL HUB DE AÇÕES DO BOTÃO '+' NO GPS 3D (PINGO + MÃO ÚNICA + ADD RADAR) -->
+  <div x-show="modalAcoesGPS" class="fixed inset-0 bg-black/85 z-[700] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+    <div class="bg-gray-900 border-2 border-cyan-500/80 rounded-3xl w-full max-w-sm p-5 space-y-3 shadow-2xl text-left" @click.away="fecharModalAcoesGPS()">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div>
+          <h3 class="text-base font-black text-white leading-tight">Ações Rápidas na Pista</h3>
+          <span class="text-[11px] text-cyan-400 font-bold" x-text="nomeRuaAtualCarro || 'Sua posição atual'"></span>
+        </div>
+        <button @click="fecharModalAcoesGPS()" class="text-gray-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button x-show="entregaNavegacao && !entregaNavegacao.is_gps_livre"
+                @click="corrigirPingoPeloGPS(entregaNavegacao)"
+                class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">📍</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Fixar Portão Aqui (Pingo)</span>
+            <span class="text-[10px] opacity-90 font-medium block mt-0.5">Corrige o pino da entrega na posição atual</span>
+          </div>
+        </button>
+
+        <button @click="abrirModalMaoUnica()"
+                class="w-full bg-orange-600 hover:bg-orange-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">🚫</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Reportar Mão Única / Contramão</span>
+            <span class="text-[10px] opacity-90 font-medium block mt-0.5">Fecha o sentido proibido no mapa do OSRM</span>
+          </div>
+        </button>
+
+        <button @click="abrirModalAdicionarRadar()"
+                class="w-full bg-red-600 hover:bg-red-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">📷</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Adicionar Radar Aqui</span>
+            <span class="text-[10px] opacity-90 font-medium block mt-0.5">Grava em Drivexps Radares e alerta na hora</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REPORTAR MÃO ÚNICA / CONTRAMÃO -->
+  <div x-show="modalMaoUnica" class="fixed inset-0 bg-black/90 z-[710] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+    <div class="bg-gray-900 border-2 border-orange-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalMaoUnica()">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🚫</span>
+          <div>
+            <h3 class="text-base font-black text-white leading-tight">Reportar Mão Única</h3>
+            <span class="text-xs text-orange-400 font-bold truncate max-w-[210px] block" x-text="nomeRuaAtualCarro || 'Via atual'"></span>
+          </div>
+        </div>
+        <button @click="fecharModalMaoUnica()" class="text-gray-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+
+      <p class="text-xs text-gray-300 leading-relaxed">
+        Escolha como o carro está posicionado agora para bloquearmos o sentido proibido no OSRM:
+      </p>
+
+      <div class="space-y-2.5">
+        <button @click="reportarMaoUnica('sentido_oposto')" :disabled="salvandoAcaoGPS"
+                class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">✅</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Estou na MÃO CERTA</span>
+            <span class="text-[10px] opacity-90 block mt-0.5">Bloqueia quem tentar vir no sentido contrário</span>
+          </div>
+        </button>
+
+        <button @click="reportarMaoUnica('este_sentido')" :disabled="salvandoAcaoGPS"
+                class="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">🚫</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Este Sentido é CONTRAMÃO</span>
+            <span class="text-[10px] opacity-90 block mt-0.5">Bloqueia entrar na direção que estou olhando</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADICIONAR RADAR NO PONTO ATUAL (INJETA EM DRIVEXPS RADARES) -->
+  <div x-show="modalAdicionarRadar" class="fixed inset-0 bg-black/90 z-[710] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+    <div class="bg-gray-900 border-2 border-red-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalAdicionarRadar()">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📷</span>
+          <div>
+            <h3 class="text-base font-black text-white leading-tight">Adicionar Radar Aqui</h3>
+            <span class="text-xs text-red-400 font-bold truncate max-w-[210px] block" x-text="nomeRuaAtualCarro || 'Via Monitorada'"></span>
+          </div>
+        </div>
+        <button @click="fecharModalAdicionarRadar()" class="text-gray-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[10px] font-black uppercase text-gray-400 tracking-wider block">Tipo do Equipamento:</label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" @click="novoRadarTipo = 'fixo'" class="pilula-volumoso justify-center" :class="{'selecionada': novoRadarTipo === 'fixo'}">📷 Fixo</button>
+          <button type="button" @click="novoRadarTipo = 'semaforo'" class="pilula-volumoso justify-center" :class="{'selecionada': novoRadarTipo === 'semaforo'}">🚦 Semáforo</button>
+          <button type="button" @click="novoRadarTipo = 'lombada'" class="pilula-volumoso justify-center" :class="{'selecionada': novoRadarTipo === 'lombada'}">〰️ Lombada</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-[10px] font-black uppercase text-gray-400 tracking-wider block">Toque no Limite da Placa (km/h):</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <template x-for="vel in [30, 40, 50, 60, 70, 80, 90, 100, 110]" :key="vel">
+            <button type="button" @click="salvarNovoRadar(vel)" :disabled="salvandoAcaoGPS"
+                    class="bg-white hover:bg-red-50 border-4 border-red-600 rounded-2xl py-2.5 flex flex-col items-center justify-center shadow-lg active:scale-95 transition">
+              <span class="text-xl font-black font-mono text-slate-950 leading-none" x-text="vel"></span>
+              <span class="text-[8px] font-black text-slate-600 uppercase mt-0.5">km/h</span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE RESUMO DE CONFERÊNCIA DA BIPAGEM -->
   <div x-show="modalResumoBipagem" class="fixed inset-0 bg-black/90 z-[345] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl text-left max-h-[88vh] flex flex-col justify-between"
          :class="(resumoBipagemDados?.faltantes?.length || 0) === 0 ? 'border-emerald-500' : 'border-amber-500'"
@@ -1202,7 +1333,7 @@
   </div>
 
   <!-- MODAL DE CONFIRMAÇÃO INTELIGENTE DO PINGO (DESVIOS > 450m ATÉ 4km) -->
-  <div x-show="modalConfirmarPingo" class="fixed inset-0 bg-black/90 z-[340] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+  <div x-show="modalConfirmarPingo" class="fixed inset-0 bg-black/90 z-[700] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left"
          :class="pingoPendenteDados?.ruaBateu ? 'border-emerald-500' : 'border-amber-500'"
          @click.away="fecharModalConfirmarPingo()">
@@ -1314,7 +1445,7 @@
     </div>
   </div>
 
-  <!-- MODAL RÁPIDO PARA MOVER POSIÇÃO DO CANETÃO (PULO DIRETO ANTES DA BIPAGEM) -->
+  <!-- MODAL RÁPIDO PARA MOVER POSIÇÃO DO CANETÃO -->
   <div x-show="modalMoverPosicao" class="fixed inset-0 bg-black/90 z-[325] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-cyan-500/80 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalMoverPosicao()">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
@@ -1353,7 +1484,7 @@
     </div>
   </div>
 
-  <!-- 14. MODAL DE OBJETO VOLUMOSO (PÍLULAS DE 1 TOQUE + NOTA DE ALOCAÇÃO) -->
+  <!-- 14. MODAL DE OBJETO VOLUMOSO -->
   <div x-show="modalVolumoso" class="fixed inset-0 bg-black/90 z-[320] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-orange-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalVolumoso()">
       
@@ -1427,7 +1558,7 @@
     </div>
   </div>
 
-  <!-- 8. MODAL CARREGAR SUA ROTA (AUTO-COMPLETE COM NÚMERO EXATO + UPLOAD DIRETO DO CELULAR) -->
+  <!-- 8. MODAL CARREGAR SUA ROTA -->
   <div x-show="modalImportar" class="fixed inset-0 bg-black/90 z-[140] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 rounded-3xl w-full max-w-lg border border-gray-800 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[95vh] overflow-y-auto" @click.away="modalImportar = false">
       
@@ -1438,7 +1569,6 @@
         <button @click="modalImportar = false" class="text-gray-400 hover:text-white text-3xl font-bold leading-none p-1 transition">&times;</button>
       </div>
 
-      <!-- 1º PASSO: ONDE A ROTA COMEÇA E TERMINA (COM AUTO-COMPLETE WAZE/UBER/IFOOD E FIXAÇÃO DE NÚMERO) -->
       <div class="bg-gray-950 p-4 rounded-2xl border-2 border-orange-500/70 space-y-3 shadow-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -1457,7 +1587,6 @@
         </p>
 
         <div class="space-y-3 pt-1">
-          <!-- CAMPO PARTIDA COM AUTO-COMPLETE E DESTAQUE PARA NÚMERO EXATO -->
           <div class="relative">
             <label class="text-[10px] font-bold text-gray-300 block mb-1">Ponto de Partida * (Galpão CD ou onde o carro sai):</label>
             <div class="relative">
@@ -1470,7 +1599,6 @@
               <span x-show="buscandoSugestoesPartida" class="absolute right-2.5 top-2.5 text-xs text-orange-400 animate-spin">⏳</span>
             </div>
 
-            <!-- LISTA SUSPENSA DE SUGESTÕES ESTILO WAZE / IFOOD -->
             <div x-show="sugestoesPartida.length > 0" 
                  @click.away="sugestoesPartida = []" 
                  class="absolute z-50 left-0 right-0 mt-1 bg-gray-900 border border-orange-500/70 rounded-xl shadow-2xl overflow-hidden max-h-52 overflow-y-auto">
@@ -1492,7 +1620,6 @@
             </div>
           </div>
 
-          <!-- CAMPO RETORNO COM AUTO-COMPLETE E DESTAQUE PARA NÚMERO EXATO -->
           <div class="relative">
             <label class="text-[10px] font-bold text-gray-300 block mb-1">Ponto de Retorno * (Sua casa ou onde a rota encerra):</label>
             <div class="relative">
@@ -1505,7 +1632,6 @@
               <span x-show="buscandoSugestoesChegada" class="absolute right-2.5 top-2.5 text-xs text-orange-400 animate-spin">⏳</span>
             </div>
 
-            <!-- LISTA SUSPENSA DE SUGESTÕES ESTILO WAZE / IFOOD -->
             <div x-show="sugestoesChegada.length > 0" 
                  @click.away="sugestoesChegada = []" 
                  class="absolute z-50 left-0 right-0 mt-1 bg-gray-900 border border-orange-500/70 rounded-xl shadow-2xl overflow-hidden max-h-52 overflow-y-auto">
@@ -1533,7 +1659,6 @@
         </div>
       </div>
 
-      <!-- 2º PASSO: SUBIR O ARQUIVO .XLSX DIRETO DO CELULAR -->
       <div class="space-y-2 bg-gray-950 p-4 rounded-2xl border-2 transition-all"
            :class="temPartidaEChegadaValida ? 'border-orange-500/70 shadow-lg' : 'border-gray-800 opacity-50 pointer-events-none'">
         <div class="flex items-center justify-between">
@@ -1655,7 +1780,6 @@
           </div>
         </div>
 
-        <!-- RAIO-X POR BAIRRO -->
         <div class="bg-gray-950 p-4 rounded-2xl border border-gray-800 space-y-2">
           <span class="font-black text-sm text-white flex items-center gap-1.5 block">
             <span>📍</span> Volume por Região / Bairro
@@ -1673,7 +1797,6 @@
           </div>
         </div>
 
-        <!-- DEVOLUÇÃO / AUSENTES -->
         <div x-show="dadosRelatorio?.listaAusentes && dadosRelatorio.listaAusentes.length > 0" class="bg-yellow-500/10 border border-yellow-500/40 p-4 rounded-2xl space-y-2">
           <span class="font-black text-sm text-yellow-300 flex items-center gap-1.5 block">
             <span>⚠️</span> Devolução no CD (<span x-text="dadosRelatorio?.listaAusentes?.length"></span> Ausentes)
@@ -1771,7 +1894,6 @@
         <p class="text-xs text-gray-400">Preencha seus dados para liberar o acesso ao SPXrotas.</p>
       </div>
 
-      <!-- SEÇÃO OBRIGATÓRIA (BANCO DIRECTUS) -->
       <div class="space-y-3 text-left bg-gray-950 p-3.5 rounded-2xl border border-gray-800">
         <span class="text-[10px] font-black text-orange-400 uppercase tracking-wider block">Obrigatório para o Sistema</span>
         <div>
@@ -1788,7 +1910,6 @@
         </div>
       </div>
 
-      <!-- SEÇÃO OPCIONAL (CACHE NO CELULAR) -->
       <div class="space-y-3 text-left bg-gray-950 p-3.5 rounded-2xl border border-gray-800">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-black text-gray-400 uppercase tracking-wider block">Opcional (Fica no seu celular)</span>
@@ -1828,7 +1949,6 @@
   <div x-show="tutorialAberto" class="fixed inset-0 bg-black/85 z-[100] flex items-center justify-center p-4 backdrop-blur-sm" x-cloak>
     <div class="bg-gray-900 border-2 border-orange-500 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl text-center transition-all z-[120]">
       
-      <!-- Passo 1: Boas-Vindas -->
       <template x-if="passoTutorial === 1">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-orange-500/20 text-orange-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-orange-500/40">👋</div>
@@ -1838,7 +1958,6 @@
         </div>
       </template>
 
-      <!-- Passo 2: Partida e Chegada -->
       <template x-if="passoTutorial === 2">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-emerald-500/40">📍</div>
@@ -1847,7 +1966,6 @@
         </div>
       </template>
 
-      <!-- Passo 3: Importação Direta do Romaneio -->
       <template x-if="passoTutorial === 3">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-emerald-500/40">📊</div>
@@ -1856,7 +1974,6 @@
         </div>
       </template>
 
-      <!-- Passo 4: O Método Canetão -->
       <template x-if="passoTutorial === 4">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-orange-500/20 text-orange-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-orange-500/40">👜</div>
@@ -1865,7 +1982,6 @@
         </div>
       </template>
 
-      <!-- Passo 5: Bipador com Voz & Volumosos -->
       <template x-if="passoTutorial === 5">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-amber-500/40">📸</div>
@@ -1874,7 +1990,6 @@
         </div>
       </template>
 
-      <!-- Passo 6: Cockpit da Rua -->
       <template x-if="passoTutorial === 6">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-blue-500/40">🚗</div>
@@ -1883,16 +1998,14 @@
         </div>
       </template>
 
-      <!-- Passo 7: Pingo Inteligente & S.O.S -->
       <template x-if="passoTutorial === 7">
         <div class="space-y-3.5">
-          <div class="w-16 h-16 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-red-500/40">🆘</div>
-          <h3 class="text-2xl font-black text-white">Pingo Inteligente & S.O.S</h3>
-          <p class="text-xs text-gray-300 leading-relaxed">Pingo da Shopee errado? Toque no botão azul 📍 direto no GPS na porta do cliente. E se tiver algum imprevisto, aperte SOS para alertar seu contato de emergência.</p>
+          <div class="w-16 h-16 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-red-500/40">➕</div>
+          <h3 class="text-2xl font-black text-white">Botão + (Pino, Mão Única & Radar)</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">No GPS 3D, toque no botão azul + para fixar o portão exato do cliente, reportar uma rua que virou mão única ou cadastrar um novo radar com 1 toque!</p>
         </div>
       </template>
 
-      <!-- Passo 8: Rumo à Pista! -->
       <template x-if="passoTutorial === 8">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-purple-500/40">🏁</div>
@@ -1901,7 +2014,6 @@
         </div>
       </template>
 
-      <!-- Navegação dos Passos -->
       <div class="flex items-center justify-between pt-3 border-t border-gray-800">
         <div>
           <button x-show="passoTutorial === 1" @click="concluirTutorial()" class="text-xs text-gray-400 hover:text-white font-bold py-2 px-2.5">Pular</button>
