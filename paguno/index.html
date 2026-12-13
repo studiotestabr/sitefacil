@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="./css/styles.css?v=1.2.0">
+  <link rel="stylesheet" href="./css/styles.css?v=2.0.0">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -26,7 +26,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <!-- Lógica Principal PagUno -->
-  <script src="./js/app.js?v=1.2.0"></script>
+  <script src="./js/app.js?v=2.0.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -77,7 +77,7 @@
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2 text-left text-xs text-slate-300">
         <div class="flex items-center gap-2"><span class="text-emerald-400">📅</span><span>Parcelas dos dias <strong>05 e 20</strong> organizadas</span></div>
         <div class="flex items-center gap-2"><span class="text-amber-400">📄</span><span>Envio de comprovante em <strong>PDF ou JPG</strong></span></div>
-        <div class="flex items-center gap-2"><span class="text-cyan-400">✅</span><span>Aceite e baixa do pagamento pelo <strong>Pai</strong></span></div>
+        <div class="flex items-center gap-2"><span class="text-cyan-400">✅</span><span>Aceite e baixa oficial exclusivamente pelo <strong>Pai</strong></span></div>
         <div class="flex items-center gap-2"><span class="text-emerald-400">📥</span><span>Consulta e download em <strong>JPG nítido</strong></span></div>
       </div>
 
@@ -100,10 +100,24 @@
     </div>
   </div>
 
-  <!-- 3. APLICAÇÃO PRINCIPAL (LOGADO) -->
-  <div x-show="!carregandoInicial && usuarioLogado" class="flex-1 flex flex-col" x-cloak>
+  <!-- 3. BLOQUEIO PARA CONTA NÃO AUTORIZADA -->
+  <div x-show="!carregandoInicial && usuarioLogado && papelUsuario === 'visitante'" class="min-h-screen flex flex-col items-center justify-center p-6 bg-slate-950 text-white text-center" x-cloak>
+    <div class="bg-slate-900 border border-red-500/50 rounded-3xl p-6 max-w-sm space-y-4">
+      <span class="text-4xl block">🔒</span>
+      <h2 class="text-lg font-black text-white">Conta Não Autorizada</h2>
+      <p class="text-xs text-slate-300">
+        Você está conectado como <strong x-text="usuarioEmail || usuarioNome"></strong>. Este app é de uso exclusivo do <strong>Sidnei Testa</strong> e do <strong>José Osvaldo Testa</strong>.
+      </p>
+      <button @click="deslogar()" class="w-full bg-red-600 text-white font-black py-3 rounded-2xl text-xs uppercase">
+        Sair e Conectar com a Conta Certa
+      </button>
+    </div>
+  </div>
 
-    <!-- CABEÇALHO SUPERIOR -->
+  <!-- 4. APLICAÇÃO PRINCIPAL (FILHO OU PAI) -->
+  <div x-show="!carregandoInicial && usuarioLogado && (papelUsuario === 'filho' || papelUsuario === 'pai')" class="flex-1 flex flex-col" x-cloak>
+
+    <!-- CABEÇALHO SUPERIOR (FIXO E SEM BOTÃO DE ALTERNAR) -->
     <header class="bg-emerald-700 text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-lg space-y-2.5">
       <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -113,13 +127,11 @@
               Pag<span class="text-emerald-200">Uno</span>
             </h1>
             
-            <!-- BADGE CLICÁVEL DO PERFIL (PERMITE TROCAR COM 1 TOQUE) -->
-            <button @click="alternarPapelUsuarioManual()"
-                    class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black tracking-wide transition active:scale-95"
-                    :class="papelUsuario === 'pai' ? 'bg-amber-400 text-slate-950 shadow-sm' : 'bg-emerald-900/70 text-emerald-100 border border-emerald-500/40'">
-              <span x-text="papelUsuario === 'pai' ? '👨 Perfil: Pai (José Osvaldo - Recebedor)' : '🧑 Perfil: Filho (Sidnei - Pagador)'"></span>
-              <span class="text-[9px] opacity-75">⇄</span>
-            </button>
+            <!-- IDENTIFICAÇÃO FIXA E INVIOLÁVEL DO PERFIL -->
+            <div class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm"
+                 :class="isPai ? 'bg-amber-400 text-slate-950' : 'bg-emerald-900 text-emerald-100 border border-emerald-500/40'">
+              <span x-text="isPai ? '👨 Pai: José Osvaldo (Recebedor)' : '🧑 Filho: Sidnei (Pagador)'"></span>
+            </div>
           </div>
         </div>
 
@@ -164,12 +176,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="card-interno border rounded-2xl p-3.5">
               <span class="text-[10px] font-black uppercase texto-secundario block"
-                    x-text="papelUsuario === 'pai' ? 'Saldo a Receber' : 'Saldo Devedor'"></span>
+                    x-text="isPai ? 'Saldo a Receber' : 'Saldo Devedor'"></span>
               <span class="text-2xl font-black font-mono text-orange-600 block mt-0.5" x-text="formatarMoeda(saldoRestanteAtual)"></span>
             </div>
             <div class="card-interno border rounded-2xl p-3.5">
               <span class="text-[10px] font-black uppercase texto-secundario block"
-                    x-text="papelUsuario === 'pai' ? 'Total Já Recebido' : 'Total Já Pago'"></span>
+                    x-text="isPai ? 'Total Já Recebido' : 'Total Já Pago'"></span>
               <span class="text-2xl font-black font-mono text-emerald-600 block mt-0.5" x-text="formatarMoeda(totalPagoConfirmado)"></span>
             </div>
             <div class="card-interno border rounded-2xl p-3.5">
@@ -191,10 +203,10 @@
           </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- VISÃO EXCLUSIVA DO PAI: PAGAMENTOS PARA BAIXAR -->
-        <!-- ========================================== -->
-        <template x-if="papelUsuario === 'pai'">
+        <!-- =============================================================== -->
+        <!-- VISÃO EXCLUSIVA DO PAI: PAGAMENTOS PARA BAIXAR                  -->
+        <!-- =============================================================== -->
+        <template x-if="isPai">
           <div class="space-y-3">
             <template x-if="parcelasAguardandoList.length > 0">
               <div class="parcela-aguardando border-2 rounded-3xl p-4 space-y-3">
@@ -202,7 +214,7 @@
                   <span class="text-3xl">📥</span>
                   <div>
                     <h3 class="text-base font-black texto-principal" x-text="`Você tem ${parcelasAguardandoList.length} pagamento(s) para dar baixa!`"></h3>
-                    <p class="text-xs texto-secundario font-semibold" x-text="`Total aguardando seu aceite: ${formatarMoeda(totalAguardandoAceite)}`"></p>
+                    <p class="text-xs texto-secundario font-semibold" x-text="`Total aguardando sua conferência: ${formatarMoeda(totalAguardandoAceite)}`"></p>
                   </div>
                 </div>
 
@@ -215,11 +227,11 @@
                           <span class="text-sm font-black texto-principal font-mono" x-text="formatarMoeda(p.valor_pago || p.valor_parcela)"></span>
                         </div>
                         <p class="text-[11px] texto-secundario mt-1 truncate"
-                           x-text="`Data: ${formatarDataBR(p.data_prevista)} • Enviado via ${p.forma_pagamento || 'PIX'}`"></p>
+                           x-text="`Vencimento: ${formatarDataBR(p.data_prevista)} • Enviado via ${p.forma_pagamento || 'PIX'}`"></p>
                       </div>
                       <button @click="abrirModalComprovante(p)"
                               class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow active:scale-95 transition shrink-0">
-                        👁️ Conferir & Dar Baixa
+                        👁️ Conferir & Baixar
                       </button>
                     </div>
                   </template>
@@ -232,17 +244,17 @@
                 <span class="text-3xl">☕</span>
                 <div>
                   <h4 class="text-xs font-black texto-principal">Nenhum pagamento pendente de aceite</h4>
-                  <p class="text-[11px] texto-secundario">Assim que o Sidnei enviar um comprovante, ele aparecerá aqui para você conferir e dar baixa com 1 toque.</p>
+                  <p class="text-[11px] texto-secundario">Assim que o Sidnei enviar o comprovante da próxima parcela, ele aparecerá aqui com destaque para você dar baixa.</p>
                 </div>
               </div>
             </template>
           </div>
         </template>
 
-        <!-- ========================================== -->
-        <!-- VISÃO EXCLUSIVA DO FILHO: PRÓXIMO PAGAMENTO -->
-        <!-- ========================================== -->
-        <template x-if="papelUsuario === 'filho'">
+        <!-- =============================================================== -->
+        <!-- VISÃO EXCLUSIVA DO FILHO: PRÓXIMO PAGAMENTO A FAZER             -->
+        <!-- =============================================================== -->
+        <template x-if="isFilho">
           <div class="space-y-3">
             <template x-if="parcelasRejeitadasList.length > 0">
               <div class="parcela-rejeitado border-2 rounded-3xl p-4 space-y-2.5">
@@ -253,7 +265,7 @@
                   <div class="card-superficie border rounded-2xl p-3 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                       <span class="text-xs font-black texto-principal" x-text="`Parcela #${p.numero_parcela} (${formatarDataBR(p.data_prevista)})`"></span>
-                      <p class="text-xs text-red-500 font-bold mt-0.5" x-text="`Motivo: ${p.observacao_pai || 'Reenviar comprovante'}`"></p>
+                      <p class="text-xs text-red-500 font-bold mt-0.5" x-text="`Motivo do Pai: ${p.observacao_pai || 'Reenviar comprovante'}`"></p>
                     </div>
                     <button @click="abrirModalPagamento(p)"
                             class="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-3 py-2 rounded-xl shrink-0 active:scale-95 transition">
@@ -299,7 +311,7 @@
           </div>
         </template>
 
-        <!-- HISTÓRICO DE ÚLTIMOS PAGAMENTOS -->
+        <!-- HISTÓRICO DE ÚLTIMOS PAGAMENTOS QUITADOS -->
         <div class="card-superficie border rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black uppercase tracking-wider texto-secundario">Últimos Pagamentos Quitados</h3>
@@ -331,7 +343,7 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- ABA 2: TODAS AS 70 PARCELAS (ESTILO PLANILHA)                       -->
+      <!-- ABA 2: TODAS AS 70 PARCELAS                                         -->
       <!-- =================================================================== -->
       <section x-show="emprestimo && parcelas.length > 0 && abaAtiva === 'parcelas'" class="space-y-3">
 
@@ -340,7 +352,7 @@
                  x-model="termoBusca"
                  placeholder="🔍 Buscar nº da parcela, data ou obs..."
                  class="input-paguno flex-1 border rounded-2xl px-4 py-3 text-xs font-semibold focus:outline-none focus:border-emerald-500">
-          <button x-show="papelUsuario === 'filho'"
+          <button x-show="isFilho"
                   @click="abrirModalParcelaExtra()"
                   class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 rounded-2xl shadow active:scale-95 transition shrink-0"
                   title="Lançar pagamento extra / adiantamento">
@@ -413,31 +425,31 @@
                 <p class="text-[11px] texto-secundario italic" x-text="`Obs: ${p.observacao_filho}`"></p>
               </template>
 
-              <!-- AÇÕES -->
+              <!-- AÇÕES ESTRITAS POR PERFIL -->
               <div class="flex items-center justify-end gap-2 pt-1">
-                <!-- Ações do Filho -->
-                <button x-show="papelUsuario === 'filho' && (p.status === 'pendente' || p.status === 'rejeitado')"
+                <!-- Ações do Filho (NÃO APARECEM PARA O PAI) -->
+                <button x-show="isFilho && (p.status === 'pendente' || p.status === 'rejeitado')"
                         @click="abrirModalPagamento(p)"
                         class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-3 rounded-xl text-xs active:scale-95 transition">
                   <span x-text="p.status === 'rejeitado' ? '📤 Reenviar Comprovante' : '💳 Pagar / Enviar Comprovante'"></span>
                 </button>
 
-                <!-- Ações do Pai -->
-                <button x-show="papelUsuario === 'pai' && p.status === 'aguardando_aceite'"
+                <!-- Ações do Pai (NÃO APARECEM PARA O FILHO) -->
+                <button x-show="isPai && p.status === 'aguardando_aceite'"
                         @click="abrirModalComprovante(p)"
                         class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs active:scale-95 transition">
                   👁️ Conferir Comprovante & Dar Baixa
                 </button>
 
-                <button x-show="papelUsuario === 'pai' && p.status === 'pendente'"
+                <button x-show="isPai && p.status === 'pendente'"
                         @click="abrirModalComprovante(p)"
                         class="card-interno border font-bold py-2 px-3 rounded-xl text-xs texto-secundario active:scale-95 transition"
-                        title="Caso o Sidnei tenha pago em dinheiro vivo em mãos">
+                        title="Caso o Sidnei tenha pago em dinheiro vivo">
                   ✅ Baixar em Mãos
                 </button>
 
-                <!-- Ver/Baixar Comprovante em JPG -->
-                <button x-show="p.comprovante_base64 && !(papelUsuario === 'pai' && p.status === 'aguardando_aceite')"
+                <!-- Ver/Baixar Comprovante em JPG (ambos podem ver o arquivo) -->
+                <button x-show="p.comprovante_base64 && !(isPai && p.status === 'aguardando_aceite')"
                         @click="abrirModalComprovante(p)"
                         class="card-interno border font-black py-2 px-3 rounded-xl text-xs texto-principal active:scale-95 transition flex items-center gap-1.5">
                   <span>🖼️</span> Ver / Baixar JPG
@@ -451,13 +463,14 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- ABA 3: ACEITES E ARQUIVO DE COMPROVANTES (CENTRAL DO PAI)          -->
+      <!-- ABA 3: ACEITES (CENTRAL DO PAI) OU ENVIOS (HISTÓRICO DO FILHO)      -->
       <!-- =================================================================== -->
       <section x-show="emprestimo && parcelas.length > 0 && abaAtiva === 'pendentes_pai'" class="space-y-4">
         <div class="card-superficie border rounded-3xl p-4 space-y-1">
-          <h2 class="text-lg font-black texto-principal">📥 Central de Aceites & Baixas</h2>
-          <p class="text-xs texto-secundario">
-            Todos os pagamentos informados pelo Sidnei entram aqui para o José Osvaldo conferir e dar baixa no saldo.
+          <h2 class="text-lg font-black texto-principal"
+              x-text="isPai ? '📥 Central de Aceites & Baixas' : '📤 Comprovantes Enviados'"></h2>
+          <p class="text-xs texto-secundario"
+             x-text="isPai ? 'Todos os pagamentos informados pelo Sidnei entram aqui para você conferir o comprovante e dar baixa.' : 'Acompanhe os comprovantes que você enviou e o status de baixa do seu pai.'">
           </p>
         </div>
 
@@ -476,13 +489,13 @@
               <span class="text-lg font-black font-mono texto-principal" x-text="formatarMoeda(p.valor_pago || p.valor_parcela)"></span>
             </div>
             <div class="text-xs texto-secundario space-y-0.5">
-              <p x-text="`Vencimento previsto: ${formatarDataBR(p.data_prevista)}`"></p>
+              <p x-text="`Vencimento: ${formatarDataBR(p.data_prevista)}`"></p>
               <p x-text="`Enviado em: ${formatarDataHoraBR(p.data_pagamento_informado)} via ${p.forma_pagamento || 'PIX'}`"></p>
               <p x-show="p.observacao_filho" class="font-bold texto-principal pt-1" x-text="`Obs do Sidnei: ${p.observacao_filho}`"></p>
             </div>
             <button @click="abrirModalComprovante(p)"
                     class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow active:scale-95 transition">
-              <span x-text="papelUsuario === 'pai' ? '👁️ Abrir Comprovante, Baixar JPG ou Dar Baixa' : '👁️ Abrir Comprovante (JPG)'"></span>
+              <span x-text="isPai ? '👁️ Abrir Comprovante, Baixar JPG ou Dar Baixa' : '👁️ Ver Comprovante Enviado (JPG)'"></span>
             </button>
           </div>
         </template>
@@ -504,14 +517,14 @@
               </div>
             </template>
             <template x-if="parcelas.filter(x => x.comprovante_base64 && x.status === 'pago').length === 0">
-              <p class="text-xs texto-secundario text-center py-3">Assim que as próximas parcelas forem baixadas com anexo, elas ficarão salvas aqui em JPG para sempre.</p>
+              <p class="text-xs texto-secundario text-center py-3">Assim que as próximas parcelas forem baixadas com anexo, elas ficarão salvas aqui em JPG para consulta e download.</p>
             </template>
           </div>
         </div>
       </section>
 
       <!-- =================================================================== -->
-      <!-- ABA 4: CONFIGURAÇÕES & CONTA                                        -->
+      <!-- ABA 4: AJUSTES & CONTA (SEM TROCA MANUAL DE PERFIL)                 -->
       <!-- =================================================================== -->
       <section x-show="abaAtiva === 'config'" class="space-y-4">
         <div class="card-superficie border rounded-3xl p-5 space-y-3">
@@ -527,20 +540,17 @@
           </div>
         </div>
 
-        <!-- SELETOR DE PERFIL FIXO -->
-        <div class="card-superficie border rounded-3xl p-5 space-y-3">
+        <!-- EXIBIÇÃO FIXA DO PERFIL AUTENTICADO -->
+        <div class="card-superficie border rounded-3xl p-5 space-y-2">
           <span class="text-xs font-black uppercase tracking-wider texto-secundario block">Seu Papel no Aplicativo</span>
-          <div class="grid grid-cols-2 gap-2">
-            <button @click="papelEscolhidoManual = 'filho'; localStorage.setItem('paguno_papel_manual', 'filho'); mostrarToast('🧑 Perfil ajustado para Filho (Sidnei)');"
-                    class="py-3 rounded-2xl text-xs font-black border transition"
-                    :class="papelUsuario === 'filho' ? 'bg-emerald-600 text-white border-emerald-500 shadow' : 'card-interno texto-secundario'">
-              🧑 Filho (Sidnei)
-            </button>
-            <button @click="papelEscolhidoManual = 'pai'; localStorage.setItem('paguno_papel_manual', 'pai'); mostrarToast('👨 Perfil ajustado para Pai (José Osvaldo)');"
-                    class="py-3 rounded-2xl text-xs font-black border transition"
-                    :class="papelUsuario === 'pai' ? 'bg-amber-500 text-slate-950 border-amber-400 shadow' : 'card-interno texto-secundario'">
-              👨 Pai (José Osvaldo)
-            </button>
+          <div class="card-interno border rounded-2xl p-4 flex items-center gap-3">
+            <span class="text-3xl" x-text="isPai ? '👨' : '🧑'"></span>
+            <div>
+              <h4 class="text-sm font-black texto-principal"
+                  x-text="isPai ? 'José Osvaldo Testa (Pai / Credor)' : 'Sidnei Testa (Filho / Pagador)'"></h4>
+              <p class="text-[11px] texto-secundario"
+                 x-text="isPai ? 'Você tem a chave oficial de dar baixa e aceitar pagamentos.' : 'Você informa pagamentos e anexa os comprovantes para baixa.'"></p>
+            </div>
           </div>
         </div>
 
@@ -588,8 +598,8 @@
         <button @click="abaAtiva = 'pendentes_pai'"
                 class="py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition relative"
                 :class="abaAtiva === 'pendentes_pai' ? 'bg-emerald-600 text-white shadow' : 'texto-secundario'">
-          <span class="text-base">📥</span>
-          <span>Aceites</span>
+          <span class="text-base" x-text="isPai ? '📥' : '📤'"></span>
+          <span x-text="isPai ? 'Aceites' : 'Envios'"></span>
           <span x-show="parcelasAguardandoList.length > 0"
                 class="absolute top-1 right-4 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 rounded-full"
                 x-text="parcelasAguardandoList.length"></span>
@@ -607,10 +617,8 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- MODAIS                                                                    -->
+  <!-- MODAL 1: PAGAR & ENVIAR COMPROVANTE (EXCLUSIVO FILHO)                     -->
   <!-- ========================================================================= -->
-
-  <!-- MODAL 1: PAGAR & ENVIAR COMPROVANTE (FILHO) -->
   <div x-show="modalPagamento" class="fixed inset-0 bg-black/85 z-[150] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm" x-cloak>
     <div class="card-superficie border-2 border-emerald-500 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
          @click.away="fecharModalPagamento()">
@@ -688,7 +696,9 @@
     </div>
   </div>
 
-  <!-- MODAL 2: CONFERIR / DAR BAIXA / BAIXAR JPG (PAI) -->
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: CONFERIR / DAR BAIXA / BAIXAR JPG (EXCLUSIVO PAI)                -->
+  <!-- ========================================================================= -->
   <div x-show="modalComprovante" class="fixed inset-0 bg-black/90 z-[160] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="card-superficie border-2 border-amber-500 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[94vh] flex flex-col justify-between"
          @click.away="fecharModalComprovante()">
@@ -729,8 +739,8 @@
           </div>
         </template>
 
-        <!-- AÇÕES EXCLUSIVAS DO PAI (ACEITE OU RECUSA) -->
-        <template x-if="papelUsuario === 'pai' && parcelaVisualizando?.status !== 'pago'">
+        <!-- AÇÕES EXCLUSIVAS DO PAI (ACEITE OU RECUSA - NUNCA APARECEM PARA O FILHO) -->
+        <template x-if="isPai && parcelaVisualizando?.status !== 'pago'">
           <div class="space-y-2.5 pt-1 border-t border-slate-300/30">
             <label class="text-[10px] font-black uppercase texto-secundario block">Observação (obrigatória apenas se for recusar):</label>
             <input type="text" x-model="motivoRecusaPai"
@@ -752,7 +762,7 @@
           </div>
         </template>
 
-        <template x-if="papelUsuario === 'pai' && parcelaVisualizando?.status === 'pago'">
+        <template x-if="isPai && parcelaVisualizando?.status === 'pago'">
           <button @click="reabrirParcelaParaPendente(parcelaVisualizando)"
                   :disabled="processandoBaixa"
                   class="w-full text-center text-xs text-red-500 font-bold py-2 hover:underline">
@@ -767,7 +777,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: PARCELA EXTRA -->
+  <!-- MODAL 3: PARCELA EXTRA (EXCLUSIVO FILHO) -->
   <div x-show="modalParcelaExtra" class="fixed inset-0 bg-black/85 z-[155] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-sm" x-cloak>
     <div class="card-superficie border-2 border-emerald-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl"
          @click.away="modalParcelaExtra = false">

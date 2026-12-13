@@ -1,8 +1,7 @@
 /* ==========================================================================
-   PagUno v1.2.0 - Núcleo Reativo Oficial (Alpine.js + Directus + PDF/JPG Base64)
-   Controle de Empréstimo Fiat Uno Drive 2018 (R$ 35.000,00 / 70 Parcelas)
-   Filho: Sidnei Testa (stimagens@gmail.com)
-   Pai: José Osvaldo Testa (joseosvaldotesta@gmail.com)
+   PagUno v2.0.0 - Núcleo Blindado com Separação Estrita de Perfis (Pai x Filho)
+   Filho (Pagador): Sidnei Testa (stimagens@gmail.com)
+   Pai (Recebedor / Baixa): José Osvaldo Testa (joseosvaldotesta@gmail.com)
    Arquivo: /paguno/js/app.js
    ========================================================================== */
 
@@ -17,13 +16,12 @@ function pagUnoApp() {
     filtroParcelas: 'todas', // 'todas' | 'pendentes' | 'aguardando_aceite' | 'pagas'
     termoBusca: '',
 
-    // 3. AUTENTICAÇÃO GOOGLE & PAPEL (PAI / FILHO)
+    // 3. AUTENTICAÇÃO GOOGLE & IDENTIFICAÇÃO ESTRITA
     carregandoInicial: true,
     usuarioLogado: false,
     usuarioId: localStorage.getItem('paguno_user_id') || null,
     usuarioNome: localStorage.getItem('paguno_user_name') || '',
     usuarioEmail: localStorage.getItem('paguno_user_email') || '',
-    papelEscolhidoManual: localStorage.getItem('paguno_papel_manual') || null, // 'pai' | 'filho'
     tokenAcesso: localStorage.getItem('paguno_token') || null,
     _ultimoRefreshSessaoMs: 0,
     intervaloKeepAlive: null,
@@ -33,17 +31,6 @@ function pagUnoApp() {
     parcelas: [],
     carregandoDados: false,
     gerandoParcelasIniciais: false,
-    salvandoConfig: false,
-
-    formConfig: {
-      titulo: 'Empréstimo Fiat Uno Drive 2018',
-      valor_inicial: 35000.00,
-      valor_parcela_padrao: 500.00,
-      nome_filho: 'Sidnei Testa',
-      email_filho: 'stimagens@gmail.com',
-      nome_pai: 'José Osvaldo Testa',
-      email_pai: 'joseosvaldotesta@gmail.com'
-    },
 
     // 5. MODAL DE PAGAMENTO (FILHO)
     modalPagamento: false,
@@ -58,13 +45,13 @@ function pagUnoApp() {
     convertendoArquivo: false,
     enviandoPagamento: false,
 
-    // 6. MODAL DE VISUALIZAÇÃO / ACEITE / BAIXA (PAI E CONSULTA)
+    // 6. MODAL DE VISUALIZAÇÃO / ACEITE / BAIXA (PAI)
     modalComprovante: false,
     parcelaVisualizando: null,
     motivoRecusaPai: '',
     processandoBaixa: false,
 
-    // 7. MODAL DE PARCELA EXTRA / ADIANTAMENTO (FILHO)
+    // 7. MODAL DE PARCELA EXTRA (FILHO)
     modalParcelaExtra: false,
     formExtra: {
       data_prevista: '',
@@ -122,18 +109,17 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // DETECÇÃO BLINDADA DE PAPEL (PAI OU FILHO)
+    // RECONHECIMENTO AUTOMÁTICO E TRAVA ESTRITA DE PAPEL (PAI OU FILHO)
     // =========================================================================
     get papelUsuario() {
-      // 1. Se o usuário escolheu manualmente no botão, respeita a escolha gravada no aparelho
-      if (this.papelEscolhidoManual === 'pai' || this.papelEscolhidoManual === 'filho') {
-        return this.papelEscolhidoManual;
-      }
-
       const email = (this.usuarioEmail || '').trim().toLowerCase();
-      const nome = (this.usuarioNome || '').trim().toLowerCase();
+      const nome = (this.usuarioNome || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
 
-      // 2. Reconhecimento do Pai por e-mail ou nome
+      // Identifica o PAI com precisão (pelo e-mail ou nome cadastrado no Google)
       if (
         email === 'joseosvaldotesta@gmail.com' ||
         email.includes('joseosvaldo') ||
@@ -143,7 +129,7 @@ function pagUnoApp() {
         return 'pai';
       }
 
-      // 3. Reconhecimento do Filho por e-mail ou nome
+      // Identifica o FILHO com precisão (pelo e-mail ou nome cadastrado no Google)
       if (
         email === 'stimagens@gmail.com' ||
         email.includes('stimagens') ||
@@ -152,18 +138,16 @@ function pagUnoApp() {
         return 'filho';
       }
 
-      return 'filho';
+      // Se for outro login diferente
+      return 'visitante';
     },
 
-    alternarPapelUsuarioManual() {
-      const novoPapel = this.papelUsuario === 'pai' ? 'filho' : 'pai';
-      this.papelEscolhidoManual = novoPapel;
-      localStorage.setItem('paguno_papel_manual', novoPapel);
-      this.mostrarToast(
-        novoPapel === 'pai'
-          ? '👨 Visualização ajustada para: Pai (José Osvaldo)'
-          : '🧑 Visualização ajustada para: Filho (Sidnei)'
-      );
+    get isPai() {
+      return this.papelUsuario === 'pai';
+    },
+
+    get isFilho() {
+      return this.papelUsuario === 'filho';
     },
 
     // =========================================================================
@@ -216,7 +200,7 @@ function pagUnoApp() {
         }
         window.pwaDeferredPrompt = null;
       } else {
-        alert('No menu do navegador (três pontinhos ⋮ ou Compartilhar ⎋), selecione "Adicionar à tela inicial" ou "Instalar aplicativo"!');
+        alert('No menu do seu navegador (três pontinhos ⋮ ou Compartilhar ⎋), selecione "Adicionar à tela inicial" ou "Instalar aplicativo"!');
       }
     },
 
@@ -299,13 +283,11 @@ function pagUnoApp() {
       this.usuarioId = null;
       this.usuarioEmail = '';
       this.usuarioNome = '';
-      this.papelEscolhidoManual = null;
       localStorage.removeItem('paguno_token');
       localStorage.removeItem('paguno_refresh_token');
       localStorage.removeItem('paguno_user_id');
       localStorage.removeItem('paguno_user_email');
       localStorage.removeItem('paguno_user_name');
-      localStorage.removeItem('paguno_papel_manual');
     },
 
     async fetchDirectus(path, options = {}) {
@@ -385,7 +367,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // CACHE LOCAL & CARREGAMENTO DOS DADOS NO DIRECTUS
+    // CARREGAMENTO DOS DADOS NO BANCO DIRECTUS
     // =========================================================================
     carregarCacheLocal() {
       try {
@@ -422,7 +404,6 @@ function pagUnoApp() {
           const dEmp = await resEmp.json();
           if (dEmp?.data && dEmp.data.length > 0) {
             this.emprestimo = dEmp.data[0];
-            this.preencherFormConfig();
 
             const resPar = await this.fetchDirectus(
               `/items/paguno_parcelas?filter[emprestimo_id][_eq]=${this.emprestimo.id}&sort=numero_parcela,data_prevista&limit=250`
@@ -444,148 +425,8 @@ function pagUnoApp() {
       }
     },
 
-    preencherFormConfig() {
-      if (!this.emprestimo) return;
-      this.formConfig = {
-        titulo: this.emprestimo.titulo || 'Empréstimo Fiat Uno Drive 2018',
-        valor_inicial: Number(this.emprestimo.valor_inicial) || 35000,
-        valor_parcela_padrao: Number(this.emprestimo.valor_parcela_padrao) || 500,
-        nome_filho: this.emprestimo.nome_filho || 'Sidnei Testa',
-        email_filho: (this.emprestimo.email_filho || 'stimagens@gmail.com').toLowerCase(),
-        nome_pai: this.emprestimo.nome_pai || 'José Osvaldo Testa',
-        email_pai: (this.emprestimo.email_pai || 'joseosvaldotesta@gmail.com').toLowerCase()
-      };
-    },
-
     // =========================================================================
-    // INICIALIZAÇÃO DO CONTRATO DE R$ 35.000,00 & 70 PARCELAS (1 a 3 PAGAS)
-    // =========================================================================
-    gerarCronograma70Parcelas(emprestimoId, valorTotal = 35000, valorParcela = 500) {
-      const totalParcelas = Math.ceil(valorTotal / valorParcela);
-      const lista = [];
-      let ano = 2026;
-      let mes = 11;
-      let dia = 5;
-
-      for (let num = 1; num <= totalParcelas; num++) {
-        const mesStr = String(mes).padStart(2, '0');
-        const diaStr = String(dia).padStart(2, '0');
-        const dataIso = `${ano}-${mesStr}-${diaStr}`;
-
-        const restanteTeorico = valorTotal - (num - 1) * valorParcela;
-        const valParcelaAtual = restanteTeorico < valorParcela ? restanteTeorico : valorParcela;
-
-        const jaPaga = num <= 3;
-
-        lista.push({
-          emprestimo_id: emprestimoId,
-          numero_parcela: num,
-          data_prevista: dataIso,
-          valor_parcela: Number(valParcelaAtual.toFixed(2)),
-          valor_pago: jaPaga ? Number(valParcelaAtual.toFixed(2)) : 0,
-          status: jaPaga ? 'pago' : 'pendente',
-          forma_pagamento: jaPaga ? 'PIX' : '',
-          data_pagamento_informado: jaPaga ? `${dataIso}T12:00:00` : null,
-          data_baixa_pai: jaPaga ? `${dataIso}T12:00:00` : null,
-          observacao_filho: jaPaga ? 'Quitada conforme planilha de controle inicial.' : '',
-          observacao_pai: jaPaga ? 'Baixa confirmada.' : '',
-          comprovante_base64: '',
-          comprovante_nome_origem: ''
-        });
-
-        if (dia === 5) {
-          dia = 20;
-        } else {
-          dia = 5;
-          mes++;
-          if (mes > 12) {
-            mes = 1;
-            ano++;
-          }
-        }
-      }
-
-      return lista;
-    },
-
-    async salvarConfiguracaoContrato(gerarParcelasSeVazio = false) {
-      this.salvandoConfig = true;
-      try {
-        const payload = {
-          titulo: (this.formConfig.titulo || 'Empréstimo Fiat Uno Drive 2018').trim(),
-          valor_inicial: Number(this.formConfig.valor_inicial) || 35000,
-          valor_parcela_padrao: Number(this.formConfig.valor_parcela_padrao) || 500,
-          nome_filho: (this.formConfig.nome_filho || 'Sidnei Testa').trim(),
-          email_filho: (this.formConfig.email_filho || 'stimagens@gmail.com').trim().toLowerCase(),
-          nome_pai: (this.formConfig.nome_pai || 'José Osvaldo Testa').trim(),
-          email_pai: (this.formConfig.email_pai || 'joseosvaldotesta@gmail.com').trim().toLowerCase()
-        };
-
-        let res;
-        if (this.emprestimo && this.emprestimo.id) {
-          res = await this.fetchDirectus(`/items/paguno_emprestimos/${this.emprestimo.id}`, {
-            method: 'PATCH',
-            body: JSON.stringify(payload)
-          });
-        } else {
-          res = await this.fetchDirectus('/items/paguno_emprestimos', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
-        }
-
-        if (!res || !res.ok) {
-          throw new Error('Falha ao salvar contrato no Directus.');
-        }
-
-        const dataRes = await res.json();
-        this.emprestimo = dataRes.data;
-        this.salvarCacheLocal();
-
-        if (gerarParcelasSeVazio && this.parcelas.length === 0) {
-          await this.inicializar70ParcelasNoBanco();
-        } else {
-          this.mostrarToast('✅ Configurações salvas no banco!');
-          this.abaAtiva = 'resumo';
-        }
-      } catch (err) {
-        alert('Erro: ' + err.message);
-      } finally {
-        this.salvandoConfig = false;
-      }
-    },
-
-    async inicializar70ParcelasNoBanco() {
-      if (!this.emprestimo || !this.emprestimo.id) return;
-      this.gerandoParcelasIniciais = true;
-
-      try {
-        const valorTotal = Number(this.emprestimo.valor_inicial) || 35000;
-        const valorParcela = Number(this.emprestimo.valor_parcela_padrao) || 500;
-        const todas = this.gerarCronograma70Parcelas(this.emprestimo.id, valorTotal, valorParcela);
-
-        const tamanhoLote = 35;
-        for (let i = 0; i < todas.length; i += tamanhoLote) {
-          const lote = todas.slice(i, i + tamanhoLote);
-          const res = await this.fetchDirectus('/items/paguno_parcelas', {
-            method: 'POST',
-            body: JSON.stringify(lote)
-          });
-          if (!res || !res.ok) throw new Error('Erro ao gravar parcelas no Directus.');
-        }
-
-        await this.carregarDadosCompletos();
-        this.abaAtiva = 'resumo';
-        this.mostrarToast('🎉 70 parcelas geradas! Parcelas #1, #2 e #3 já pagas!', 4000);
-      } catch (err) {
-        alert('Erro: ' + err.message);
-      } finally {
-        this.gerandoParcelasIniciais = false;
-      }
-    },
-
-    // =========================================================================
-    // GETTERS FINANCEIROS & SALDOS DINÂMICOS
+    // GETTERS FINANCEIROS & SALDOS
     // =========================================================================
     get valorInicialTotal() {
       return Number(this.emprestimo?.valor_inicial) || 35000;
@@ -820,9 +661,13 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // FLUXO DO FILHO: INFORMAR PAGAMENTO E ENVIAR COMPROVANTE
+    // EXCLUSIVO FILHO: INFORMAR PAGAMENTO E ENVIAR COMPROVANTE
     // =========================================================================
     abrirModalPagamento(parcela) {
+      if (this.papelUsuario !== 'filho') {
+        alert('Apenas o Filho (Sidnei) pode informar pagamentos.');
+        return;
+      }
       if (!parcela) return;
       this.parcelaEmPagamento = parcela;
       this.formPagamento = {
@@ -841,6 +686,11 @@ function pagUnoApp() {
     },
 
     async enviarInformacaoPagamento() {
+      if (this.papelUsuario !== 'filho') {
+        alert('Acesso negado: Apenas o Filho (Sidnei) pode enviar comprovantes de pagamento.');
+        return;
+      }
+
       if (!this.parcelaEmPagamento) return;
       const valor = parseFloat(String(this.formPagamento.valor_pago).replace(',', '.'));
 
@@ -888,7 +738,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // FLUXO DO PAI (ACEITE / BAIXA / RECUSA) & CONSULTA/DOWNLOAD EM JPG
+    // EXCLUSIVO PAI: CONFERÊNCIA, ACEITE, BAIXA E RECUSA
     // =========================================================================
     async abrirModalComprovante(parcela) {
       if (!parcela) return;
@@ -914,9 +764,14 @@ function pagUnoApp() {
     },
 
     async aceitarBaixaPagamento(parcela) {
+      if (this.papelUsuario !== 'pai') {
+        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) tem autorização para dar baixa nos pagamentos.');
+        return;
+      }
+
       if (!parcela) return;
       const conf = confirm(
-        `Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e abater do saldo?`
+        `Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e abater do saldo devedor?`
       );
       if (!conf) return;
 
@@ -952,10 +807,15 @@ function pagUnoApp() {
     },
 
     async recusarComprovantePagamento(parcela) {
+      if (this.papelUsuario !== 'pai') {
+        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) pode recusar comprovantes.');
+        return;
+      }
+
       if (!parcela) return;
       const motivo = (this.motivoRecusaPai || '').trim();
       if (!motivo) {
-        alert('Escreva o motivo da recusa (ex: "Comprovante ilegível" ou "Valor diferente") para seu filho corrigir.');
+        alert('Escreva o motivo da recusa (ex: "Comprovante ilegível" ou "Valor não caiu na conta") para o Sidnei corrigir.');
         return;
       }
 
@@ -984,6 +844,11 @@ function pagUnoApp() {
     },
 
     async reabrirParcelaParaPendente(parcela) {
+      if (this.papelUsuario !== 'pai') {
+        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) pode estornar uma baixa.');
+        return;
+      }
+
       if (!parcela) return;
       const conf = confirm(`Deseja estornar a baixa da Parcela #${parcela.numero_parcela} e voltar para Pendente?`);
       if (!conf) return;
@@ -996,7 +861,7 @@ function pagUnoApp() {
             status: 'pendente',
             valor_pago: 0,
             data_baixa_pai: null,
-            observacao_pai: 'Baixa estornada.'
+            observacao_pai: 'Baixa estornada pelo Pai.'
           })
         });
 
@@ -1013,7 +878,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // DOWNLOAD DO COMPROVANTE SEMPRE EM JPG LEGÍVEL
+    // CONSULTA & DOWNLOAD DO COMPROVANTE EM JPG
     // =========================================================================
     obterSrcImagemComprovante(parcela) {
       const b64 = parcela?.comprovante_base64 || '';
@@ -1056,9 +921,13 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // ADICIONAR PARCELA EXTRA / ADIANTAMENTO
+    // EXCLUSIVO FILHO: CRIAR PARCELA EXTRA
     // =========================================================================
     abrirModalParcelaExtra() {
+      if (this.papelUsuario !== 'filho') {
+        alert('Apenas o Filho (Sidnei) pode lançar pagamentos extras.');
+        return;
+      }
       const hoje = new Date();
       this.formExtra = {
         data_prevista: `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`,
@@ -1069,6 +938,11 @@ function pagUnoApp() {
     },
 
     async criarParcelaExtra() {
+      if (this.papelUsuario !== 'filho') {
+        alert('Acesso negado: Apenas o Filho pode criar pagamentos extras.');
+        return;
+      }
+
       if (!this.emprestimo) return;
       const valor = parseFloat(String(this.formExtra.valor_parcela).replace(',', '.'));
       if (isNaN(valor) || valor <= 0) {
