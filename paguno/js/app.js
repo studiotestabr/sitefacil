@@ -1,6 +1,8 @@
 /* ==========================================================================
-   PagUno v1.0.0 - Núcleo Reativo Oficial (Alpine.js + Directus + PDF/JPG Base64)
+   PagUno v1.1.0 - Núcleo Reativo Oficial (Alpine.js + Directus + PDF/JPG Base64)
    Controle de Empréstimo Fiat Uno Drive 2018 (R$ 35.000,00 / 70 Parcelas)
+   Filho: Sidnei Testa (stimagens@gmail.com)
+   Pai: José Osvaldo Testa (joseosvaldotesta@gmail.com)
    Arquivo: /paguno/js/app.js
    ========================================================================== */
 
@@ -22,7 +24,7 @@ function pagUnoApp() {
     usuarioNome: '',
     usuarioEmail: '',
     tokenAcesso: localStorage.getItem('paguno_token') || null,
-    modoVisaoTeste: localStorage.getItem('paguno_visao_teste') || 'filho', // Usado apenas se ambos e-mails forem iguais para teste
+    modoVisaoTeste: localStorage.getItem('paguno_visao_teste') || 'filho',
     _ultimoRefreshSessaoMs: 0,
     intervaloKeepAlive: null,
 
@@ -33,15 +35,15 @@ function pagUnoApp() {
     gerandoParcelasIniciais: false,
     salvandoConfig: false,
 
-    // Formulário de Configuração Inicial / Edição do Contrato
+    // Formulário de Configuração Oficial Pré-Preenchido
     formConfig: {
       titulo: 'Empréstimo Fiat Uno Drive 2018',
       valor_inicial: 35000.00,
       valor_parcela_padrao: 500.00,
-      nome_filho: '',
-      email_filho: '',
-      nome_pai: 'Pai',
-      email_pai: ''
+      nome_filho: 'Sidnei Testa',
+      email_filho: 'stimagens@gmail.com',
+      nome_pai: 'José Osvaldo Testa',
+      email_pai: 'joseosvaldotesta@gmail.com'
     },
 
     // 5. MODAL DE PAGAMENTO (FILHO)
@@ -170,7 +172,7 @@ function pagUnoApp() {
         }
         window.pwaDeferredPrompt = null;
       } else {
-        alert('No menu do seu navegador (⋮), toque em "Adicionar à tela inicial" ou "Instalar aplicativo" para ter o ícone do PagUno no celular!');
+        alert('No menu do navegador (três pontinhos ⋮ ou Compartilhar ⎋), selecione "Adicionar à tela inicial" ou "Instalar aplicativo"!');
       }
     },
 
@@ -183,7 +185,6 @@ function pagUnoApp() {
     },
 
     async verificarAutenticacao() {
-      // Captura eventual access_token retornado no hash ou query string
       const hash = window.location.hash || '';
       const params = new URLSearchParams(window.location.search);
       let tokenUrl = params.get('access_token');
@@ -224,7 +225,6 @@ function pagUnoApp() {
           }
         }
       } catch (e) {
-        // Fallback offline se já logou antes
         const cacheUid = localStorage.getItem('paguno_user_id');
         const cacheEmail = localStorage.getItem('paguno_user_email');
         if (!navigator.onLine && cacheUid && cacheEmail) {
@@ -357,11 +357,9 @@ function pagUnoApp() {
           localStorage.setItem('paguno_emprestimo_cache', JSON.stringify(this.emprestimo));
         }
         if (this.parcelas) {
-          // Salva lista no cache preservando desempenho
           localStorage.setItem('paguno_parcelas_cache', JSON.stringify(this.parcelas));
         }
       } catch (e) {
-        // Caso o cache com muitos Base64 exceda cota do localStorage, salva resumo sem Base64 pesado
         try {
           const enxutas = this.parcelas.map(p => ({ ...p, comprovante_base64: p.comprovante_base64 ? '[BASE64_NO_BANCO]' : '' }));
           localStorage.setItem('paguno_parcelas_cache', JSON.stringify(enxutas));
@@ -391,13 +389,13 @@ function pagUnoApp() {
           } else {
             this.emprestimo = null;
             this.parcelas = [];
-            this.formConfig.nome_filho = this.usuarioNome;
-            this.formConfig.email_filho = this.usuarioEmail;
           }
           this.salvarCacheLocal();
+        } else if (resEmp && resEmp.status === 403) {
+          this.mostrarToast('⚠️ Erro 403: Ajuste a permissão da coleção paguno_emprestimos para All no Directus.', 5000);
         }
       } catch (err) {
-        if (!silencioso) this.mostrarToast('📡 Sem conexão — exibindo dados salvos no aparelho.');
+        if (!silencioso) this.mostrarToast('📡 Sem conexão com o banco.');
       } finally {
         this.carregandoDados = false;
       }
@@ -409,10 +407,10 @@ function pagUnoApp() {
         titulo: this.emprestimo.titulo || 'Empréstimo Fiat Uno Drive 2018',
         valor_inicial: Number(this.emprestimo.valor_inicial) || 35000,
         valor_parcela_padrao: Number(this.emprestimo.valor_parcela_padrao) || 500,
-        nome_filho: this.emprestimo.nome_filho || '',
-        email_filho: this.emprestimo.email_filho || '',
-        nome_pai: this.emprestimo.nome_pai || 'Pai',
-        email_pai: this.emprestimo.email_pai || ''
+        nome_filho: this.emprestimo.nome_filho || 'Sidnei Testa',
+        email_filho: (this.emprestimo.email_filho || 'stimagens@gmail.com').toLowerCase(),
+        nome_pai: this.emprestimo.nome_pai || 'José Osvaldo Testa',
+        email_pai: (this.emprestimo.email_pai || 'joseosvaldotesta@gmail.com').toLowerCase()
       };
     },
 
@@ -420,29 +418,19 @@ function pagUnoApp() {
     // DETECÇÃO DE PAPEL: FILHO (PAGADOR) VS PAI (ACEITE E BAIXA)
     // =========================================================================
     get papelUsuario() {
-      if (!this.emprestimo) return 'filho';
       const eu = (this.usuarioEmail || '').trim().toLowerCase();
-      const emailPai = (this.emprestimo.email_pai || '').trim().toLowerCase();
-      const emailFilho = (this.emprestimo.email_filho || '').trim().toLowerCase();
+      const emailPai = (this.emprestimo?.email_pai || 'joseosvaldotesta@gmail.com').trim().toLowerCase();
+      const emailFilho = (this.emprestimo?.email_filho || 'stimagens@gmail.com').trim().toLowerCase();
 
-      // Se ambos e-mails forem iguais (para testes) ou se o e-mail do pai ainda estiver vazio, permite alternar
-      if (emailPai && emailFilho && emailPai === emailFilho && eu === emailPai) {
-        return this.modoVisaoTeste;
-      }
-      if (emailPai && eu === emailPai) return 'pai';
-      if (emailFilho && eu === emailFilho) return 'filho';
+      if (eu === emailPai || eu.includes('joseosvaldo')) return 'pai';
+      if (eu === emailFilho || eu.includes('stimagens')) return 'filho';
 
-      // Caso o usuário logado seja um visitante não listado no contrato
-      if (emailPai && emailFilho) return 'visitante';
-      return 'filho';
+      return this.modoVisaoTeste || 'filho';
     },
 
     get podeAlternarVisaoTeste() {
-      if (!this.emprestimo) return false;
       const eu = (this.usuarioEmail || '').trim().toLowerCase();
-      const emailPai = (this.emprestimo.email_pai || '').trim().toLowerCase();
-      const emailFilho = (this.emprestimo.email_filho || '').trim().toLowerCase();
-      return (!emailPai || (emailPai === emailFilho && eu === emailFilho));
+      return eu === 'stimagens@gmail.com';
     },
 
     alternarVisaoTeste() {
@@ -450,20 +438,19 @@ function pagUnoApp() {
       localStorage.setItem('paguno_visao_teste', this.modoVisaoTeste);
       this.mostrarToast(
         this.modoVisaoTeste === 'pai'
-          ? '👨 Visualizando como PAI (Aprovador / Baixa)'
-          : '🧑 Visualizando como FILHO (Pagador)'
+          ? '👨 Modo de Teste: Visualizando como PAI'
+          : '🧑 Modo de Teste: Visualizando como FILHO'
       );
     },
 
     // =========================================================================
-    // INICIALIZAÇÃO DO CONTRATO DE R$ 35.000,00 & CARGA DAS 70 PARCELAS
-    // (PARCELAS 1, 2 E 3 JÁ CONSTAM COMO PAGAS!)
+    // INICIALIZAÇÃO DO CONTRATO DE R$ 35.000,00 & 70 PARCELAS (1 a 3 PAGAS)
     // =========================================================================
     gerarCronograma70Parcelas(emprestimoId, valorTotal = 35000, valorParcela = 500) {
       const totalParcelas = Math.ceil(valorTotal / valorParcela); // 70 parcelas
       const lista = [];
       let ano = 2026;
-      let mes = 11; // Novembro/2026 (1ª parcela: 05/11/2026)
+      let mes = 11; // 1ª parcela: 05/11/2026
       let dia = 5;
 
       for (let num = 1; num <= totalParcelas; num++) {
@@ -471,11 +458,10 @@ function pagUnoApp() {
         const diaStr = String(dia).padStart(2, '0');
         const dataIso = `${ano}-${mesStr}-${diaStr}`;
 
-        // Última parcela ajusta eventual centavo/diferença se houver
         const restanteTeorico = valorTotal - (num - 1) * valorParcela;
         const valParcelaAtual = restanteTeorico < valorParcela ? restanteTeorico : valorParcela;
 
-        // Parcelas 1, 2 e 3 da planilha original JÁ SÃO CRIADAS COMO PAGAS!
+        // Parcelas 1, 2 e 3 JÁ CONSTAM COMO PAGAS!
         const jaPaga = num <= 3;
 
         lista.push({
@@ -488,13 +474,12 @@ function pagUnoApp() {
           forma_pagamento: jaPaga ? 'PIX' : '',
           data_pagamento_informado: jaPaga ? `${dataIso}T12:00:00` : null,
           data_baixa_pai: jaPaga ? `${dataIso}T12:00:00` : null,
-          observacao_filho: jaPaga ? 'Parcela já quitada conforme planilha inicial.' : '',
-          observacao_pai: jaPaga ? 'Baixa inicial confirmada.' : '',
+          observacao_filho: jaPaga ? 'Quitada conforme planilha de controle inicial.' : '',
+          observacao_pai: jaPaga ? 'Baixa confirmada.' : '',
           comprovante_base64: '',
           comprovante_nome_origem: ''
         });
 
-        // Avança para o próximo vencimento (dia 05 <-> dia 20)
         if (dia === 5) {
           dia = 20;
         } else {
@@ -511,25 +496,16 @@ function pagUnoApp() {
     },
 
     async salvarConfiguracaoContrato(gerarParcelasSeVazio = false) {
-      if (!this.formConfig.email_filho || !this.formConfig.email_filho.includes('@')) {
-        alert('Informe um e-mail Google válido para quem paga (Filho).');
-        return;
-      }
-      if (!this.formConfig.email_pai || !this.formConfig.email_pai.includes('@')) {
-        alert('Informe o e-mail Google do seu pai (para ele poder dar o aceite e baixa).');
-        return;
-      }
-
       this.salvandoConfig = true;
       try {
         const payload = {
           titulo: (this.formConfig.titulo || 'Empréstimo Fiat Uno Drive 2018').trim(),
           valor_inicial: Number(this.formConfig.valor_inicial) || 35000,
           valor_parcela_padrao: Number(this.formConfig.valor_parcela_padrao) || 500,
-          nome_filho: (this.formConfig.nome_filho || this.usuarioNome || 'Filho').trim(),
-          email_filho: this.formConfig.email_filho.trim().toLowerCase(),
-          nome_pai: (this.formConfig.nome_pai || 'Pai').trim(),
-          email_pai: this.formConfig.email_pai.trim().toLowerCase()
+          nome_filho: (this.formConfig.nome_filho || 'Sidnei Testa').trim(),
+          email_filho: (this.formConfig.email_filho || 'stimagens@gmail.com').trim().toLowerCase(),
+          nome_pai: (this.formConfig.nome_pai || 'José Osvaldo Testa').trim(),
+          email_pai: (this.formConfig.email_pai || 'joseosvaldotesta@gmail.com').trim().toLowerCase()
         };
 
         let res;
@@ -546,7 +522,7 @@ function pagUnoApp() {
         }
 
         if (!res || !res.ok) {
-          throw new Error('Falha ao gravar contrato no Directus. Verifique as permissões.');
+          throw new Error('Falha ao salvar contrato no Directus. Verifique se as permissões de paguno_emprestimos estão como All.');
         }
 
         const dataRes = await res.json();
@@ -560,7 +536,7 @@ function pagUnoApp() {
           this.abaAtiva = 'resumo';
         }
       } catch (err) {
-        alert('Erro ao salvar: ' + err.message);
+        alert('Erro: ' + err.message);
       } finally {
         this.salvandoConfig = false;
       }
@@ -568,18 +544,13 @@ function pagUnoApp() {
 
     async inicializar70ParcelasNoBanco() {
       if (!this.emprestimo || !this.emprestimo.id) return;
-      if (this.parcelas.length > 0) {
-        this.mostrarToast('As parcelas já estão cadastradas.');
-        return;
-      }
-
       this.gerandoParcelasIniciais = true;
+
       try {
         const valorTotal = Number(this.emprestimo.valor_inicial) || 35000;
         const valorParcela = Number(this.emprestimo.valor_parcela_padrao) || 500;
         const todas = this.gerarCronograma70Parcelas(this.emprestimo.id, valorTotal, valorParcela);
 
-        // Envia em 2 lotes de 35 para não sobrecarregar a requisição
         const tamanhoLote = 35;
         for (let i = 0; i < todas.length; i += tamanhoLote) {
           const lote = todas.slice(i, i + tamanhoLote);
@@ -588,15 +559,15 @@ function pagUnoApp() {
             body: JSON.stringify(lote)
           });
           if (!res || !res.ok) {
-            throw new Error('Erro ao gravar lote de parcelas no Directus.');
+            throw new Error('Erro ao gravar parcelas no Directus. Verifique as permissões de paguno_parcelas.');
           }
         }
 
         await this.carregarDadosCompletos();
         this.abaAtiva = 'resumo';
-        this.mostrarToast('🎉 70 parcelas criadas! Parcelas #1, #2 e #3 já marcadas como Pagas!', 3800);
+        this.mostrarToast('🎉 70 parcelas geradas! Parcelas #1, #2 e #3 já pagas!', 4000);
       } catch (err) {
-        alert('Erro ao gerar parcelas: ' + err.message);
+        alert('Erro: ' + err.message);
       } finally {
         this.gerandoParcelasIniciais = false;
       }
@@ -699,7 +670,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // CONVERSÃO DE COMPROVANTE (PDF OU IMAGEM -> JPG BASE64 DE ALTA RESOLUÇÃO)
+    // CONVERSÃO DE COMPROVANTE (PDF OU IMAGEM -> JPG BASE64 NÍTIDO)
     // =========================================================================
     async processarComprovanteUpload(event) {
       const file = event.target.files && event.target.files[0];
@@ -719,18 +690,18 @@ function pagUnoApp() {
         } else if (isImg) {
           jpgBase64 = await this.converterImagemParaJpgBase64(file);
         } else {
-          throw new Error('Formato não suportado. Envie um arquivo PDF ou imagem (JPG/PNG).');
+          throw new Error('Formato não suportado. Envie PDF ou Imagem.');
         }
 
         if (!jpgBase64 || !jpgBase64.startsWith('data:image/jpeg;base64,')) {
-          throw new Error('Não foi possível converter o comprovante para JPG.');
+          throw new Error('Falha ao gerar JPG do comprovante.');
         }
 
         this.formPagamento.comprovante_base64 = jpgBase64;
         const tamanhoKb = Math.round((jpgBase64.length * 3) / 4 / 1024);
         this.mostrarToast(`✅ Comprovante pronto em JPG nítido (${tamanhoKb} KB)!`);
       } catch (err) {
-        alert('Erro ao ler o comprovante: ' + err.message);
+        alert('Erro ao ler comprovante: ' + err.message);
         this.formPagamento.comprovante_base64 = '';
         this.formPagamento.comprovante_nome_origem = '';
       } finally {
@@ -740,10 +711,7 @@ function pagUnoApp() {
     },
 
     async converterPdfParaJpgBase64(file) {
-      if (!window.pdfjsLib) {
-        throw new Error('Leitor de PDF ainda carregando. Tente novamente em 2 segundos.');
-      }
-
+      if (!window.pdfjsLib) throw new Error('Biblioteca PDF ainda carregando.');
       if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
           'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -751,7 +719,7 @@ function pagUnoApp() {
 
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const totalPaginas = Math.min(pdf.numPages, 2); // Comprovantes bancários têm 1 ou 2 páginas
+      const totalPaginas = Math.min(pdf.numPages, 2);
 
       const canvases = [];
       let larguraMax = 0;
@@ -759,7 +727,6 @@ function pagUnoApp() {
 
       for (let i = 1; i <= totalPaginas; i++) {
         const page = await pdf.getPage(i);
-        // Escala 2.5 garante ~1500px de largura -> leitura perfeitamente nítida de códigos PIX, CPF, CNPJ e valores
         const vpBase = page.getViewport({ scale: 1.0 });
         const escalaIdeal = Math.min(2.8, Math.max(1.8, 1600 / vpBase.width));
         const viewport = page.getViewport({ scale: escalaIdeal });
@@ -768,8 +735,6 @@ function pagUnoApp() {
         c.width = Math.round(viewport.width);
         c.height = Math.round(viewport.height);
         const ctx = c.getContext('2d');
-
-        // Fundo branco obrigatório para PDFs transparentes não ficarem pretos no JPG
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, c.width, c.height);
 
@@ -801,7 +766,7 @@ function pagUnoApp() {
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1800; // Resolução alta para leitura perfeita sem estourar banco
+            const maxDim = 1800;
             let w = img.width;
             let h = img.height;
 
@@ -825,19 +790,17 @@ function pagUnoApp() {
 
             resolve(this.exportarCanvasJpgOtimizado(canvas));
           };
-          img.onerror = () => reject(new Error('Imagem inválida ou corrompida.'));
+          img.onerror = () => reject(new Error('Imagem inválida.'));
           img.src = e.target.result;
         };
-        reader.onerror = () => reject(new Error('Falha ao ler arquivo de imagem.'));
+        reader.onerror = () => reject(new Error('Erro ao ler imagem.'));
         reader.readAsDataURL(file);
       });
     },
 
     exportarCanvasJpgOtimizado(canvas) {
-      // Começa com qualidade alta (0.88) e só reduz levemente se ultrapassar ~1.8 MB
       let qualidade = 0.88;
       let dataUrl = canvas.toDataURL('image/jpeg', qualidade);
-
       while (dataUrl.length > 2400000 && qualidade > 0.62) {
         qualidade -= 0.08;
         dataUrl = canvas.toDataURL('image/jpeg', qualidade);
@@ -876,7 +839,7 @@ function pagUnoApp() {
       }
 
       if (!this.formPagamento.comprovante_base64) {
-        const confSemFoto = confirm('Você ainda não anexou o comprovante (PDF ou JPG). Deseja informar o pagamento mesmo sem comprovante?');
+        const confSemFoto = confirm('Deseja enviar sem anexar comprovante?');
         if (!confSemFoto) return;
       }
 
@@ -888,7 +851,7 @@ function pagUnoApp() {
           forma_pagamento: this.formPagamento.forma_pagamento || 'PIX',
           data_pagamento_informado: new Date().toISOString(),
           observacao_filho: (this.formPagamento.observacao_filho || '').trim(),
-          observacao_pai: '' // Limpa recusa anterior se for reenvio
+          observacao_pai: ''
         };
 
         if (this.formPagamento.comprovante_base64) {
@@ -901,15 +864,13 @@ function pagUnoApp() {
           body: JSON.stringify(payload)
         });
 
-        if (!res || !res.ok) {
-          throw new Error('Erro ao enviar pagamento para o banco Directus.');
-        }
+        if (!res || !res.ok) throw new Error('Erro ao salvar no Directus.');
 
         await this.carregarDadosCompletos();
         this.fecharModalPagamento();
-        this.mostrarToast('✅ Pagamento informado! Aguardando o aceite do seu pai.', 3400);
+        this.mostrarToast('✅ Pagamento enviado para o seu pai dar baixa!', 3400);
       } catch (err) {
-        alert('Erro ao enviar pagamento: ' + err.message);
+        alert('Erro ao enviar: ' + err.message);
       } finally {
         this.enviandoPagamento = false;
       }
@@ -924,15 +885,12 @@ function pagUnoApp() {
       this.motivoRecusaPai = parcela.observacao_pai || '';
       this.modalComprovante = true;
 
-      // Caso o Base64 não tenha sido carregado completo no cache, busca fresco do banco
       if (navigator.onLine && (!parcela.comprovante_base64 || parcela.comprovante_base64 === '[BASE64_NO_BANCO]')) {
         try {
           const res = await this.fetchDirectus(`/items/paguno_parcelas/${parcela.id}`);
           if (res && res.ok) {
             const d = await res.json();
-            if (d?.data) {
-              this.parcelaVisualizando = d.data;
-            }
+            if (d?.data) this.parcelaVisualizando = d.data;
           }
         } catch (e) {}
       }
@@ -947,7 +905,7 @@ function pagUnoApp() {
     async aceitarBaixaPagamento(parcela) {
       if (!parcela) return;
       const conf = confirm(
-        `Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e dar baixa?`
+        `Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e abater do saldo?`
       );
       if (!conf) return;
 
@@ -974,7 +932,7 @@ function pagUnoApp() {
         await this.carregarDadosCompletos();
         this.fecharModalComprovante();
         if ('vibrate' in navigator) navigator.vibrate([60, 40, 60]);
-        this.mostrarToast(`✅ Parcela #${parcela.numero_parcela} baixada e abatida do saldo!`, 3400);
+        this.mostrarToast(`✅ Parcela #${parcela.numero_parcela} baixada com sucesso!`, 3400);
       } catch (err) {
         alert('Erro ao dar baixa: ' + err.message);
       } finally {
@@ -986,7 +944,7 @@ function pagUnoApp() {
       if (!parcela) return;
       const motivo = (this.motivoRecusaPai || '').trim();
       if (!motivo) {
-        alert('Escreva no campo de observação o motivo da recusa (ex: "Comprovante ilegível" ou "Valor diferente") para seu filho corrigir.');
+        alert('Escreva o motivo da recusa (ex: "Comprovante ilegível" ou "Valor diferente") para seu filho corrigir.');
         return;
       }
 
@@ -1027,7 +985,7 @@ function pagUnoApp() {
             status: 'pendente',
             valor_pago: 0,
             data_baixa_pai: null,
-            observacao_pai: 'Baixa estornada para revisão.'
+            observacao_pai: 'Baixa estornada.'
           })
         });
 
@@ -1037,7 +995,7 @@ function pagUnoApp() {
         this.fecharModalComprovante();
         this.mostrarToast(`↩️ Parcela #${parcela.numero_parcela} reaberta.`);
       } catch (err) {
-        alert('Erro ao reabrir: ' + err.message);
+        alert('Erro: ' + err.message);
       } finally {
         this.processandoBaixa = false;
       }
@@ -1056,12 +1014,11 @@ function pagUnoApp() {
     baixarComprovanteJPG(parcela) {
       const src = this.obterSrcImagemComprovante(parcela);
       if (!src) {
-        alert('Esta parcela não possui comprovante anexado.');
+        alert('Esta parcela não possui arquivo de comprovante.');
         return;
       }
 
       try {
-        // Converte Base64 para Blob image/jpeg para garantir download perfeito no Android/iOS/Desktop
         const partes = src.split(',');
         const byteString = atob(partes[1]);
         const ab = new ArrayBuffer(byteString.length);
@@ -1081,7 +1038,7 @@ function pagUnoApp() {
         document.body.removeChild(a);
 
         setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-        this.mostrarToast(`📥 Comprovante da Parcela #${parcela.numero_parcela} baixado em JPG!`);
+        this.mostrarToast(`📥 Comprovante #${parcela.numero_parcela} baixado em JPG!`);
       } catch (err) {
         alert('Erro ao baixar JPG: ' + err.message);
       }
