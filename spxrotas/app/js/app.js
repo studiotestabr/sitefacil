@@ -1,16 +1,14 @@
 /* ==========================================================================
-   SPXrotas Pro v3.6.0 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.6.1 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
    Parser Inteligente de Endereços em 3 Camadas (Sem Vírgula / Ruas Numeradas / S/N),
-   Hub '+' no GPS 3D (Pingo Inteligente + Reporte Mão Única + Add Radar Ao Vivo),
-   GPS Ao Vivo da Frota (telemetria.gps_ao_vivo), Isolamento Estrito por
-   user_created (App + Cache), Motorista Nome/Telefone, Interpolação Métrica
-   de Número Predial, Volumosos com Voz, Radares Otimizados, Pinagem Inteligente
-   em 3 Camadas, GPS Pós-Rota (Casa & Modo Waze Livre), Swipe Lateral na Aba Rua,
-   Economia de Bateria, Status Conferido no Banco, Reordenação por Toque,
-   Recálculo Instantâneo Silencioso (Waze) com Bearing Calibrado, Trava Botão
-   Voltar Android, Renovação de Sessão Directus, Sync Blindado Entre Celulares,
-   Scanner 20-30cm, Conferência Visual/Áudio & Fila Amarelos Pós-Verdes
+   Hub '+' no GPS 3D com Congelamento de Coordenada (Pingo + Mão Única + Add Radar),
+   Bloqueio Estrito de Assinatura Vencida (App + Banco), GPS Ao Vivo da Frota,
+   Isolamento Estrito por user_created, Motorista Nome/Telefone, Interpolação Métrica,
+   Volumosos com Voz, Radares Otimizados, Pinagem Inteligente em 3 Camadas,
+   GPS Pós-Rota, Swipe Lateral na Aba Rua, Economia de Bateria, Status Conferido
+   no Banco, Reordenação por Toque, Recálculo Silencioso (Waze) com Bearing,
+   Trava Botão Voltar Android, Renovação de Sessão Directus & Sync Blindado
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -321,7 +319,6 @@ function spxRotasApp() {
       const isSN = /^\s*s\s*\/?\s*n\b/i.test(segNumRaw) || /\b(?:s\s*\/\s*n)\b/i.test(ruaParte);
       const regexComplemento = /^\s*(?:ap|apto|apartamento|casa|cs|bl|bloco|lote|lt|qd|quadra|sala|sl|loja|lj|fundos|fd|kit|kitnet|sob|sobreloja|torre|andar|cond|condominio|edf|edificio|ponto)\b/i;
 
-      // Trata casos sem vírgula antes do número (ex: "Avenida Vicente de Carvalho 720, 1107")
       const matchTrailing = ruaNorm.match(/^(.*?)\s+(\d{1,5})\s*$/);
       if (matchTrailing && !isSN) {
         const baseSemNum = matchTrailing[1].trim();
@@ -361,7 +358,6 @@ function spxRotasApp() {
       if (infoA.cidade && infoB.cidade && infoA.cidade !== infoB.cidade) return false;
       if (infoA.rua !== infoB.rua) return false;
 
-      // Se ambos possuem número predial real (não S/N): só agrupa se o número for EXATAMENTE igual (inclui avulso + + no mesmo endereço!)
       if (!infoA.isSN && !infoB.isSN && infoA.numero && infoB.numero) {
         if (infoA.numero !== infoB.numero) return false;
         if (a.latitude && a.longitude && b.latitude && b.longitude) {
@@ -371,7 +367,6 @@ function spxRotasApp() {
         return true;
       }
 
-      // Se algum é S/N (mesmo com número aproximado ~NNNN), só agrupa se texto completo idêntico ou mesmo ponto físico (<= 25m) na mesma rua
       const endA = this.normalizarTextoBasico(a.endereco);
       const endB = this.normalizarTextoBasico(b.endereco);
       if (endA === endB) return true;
@@ -1055,6 +1050,12 @@ function spxRotasApp() {
     // GPS PÓS-ROTA (VOLTAR PARA CASA + MODO WAZE LIVRE + COPILOTO RADARES)
     // =========================================================================
     async navegarParaCasa() {
+      if (!this.assinaturaValida) {
+        this.modalAssinatura = true;
+        this.mostrarToast('⚠️ Assinatura vencida! Renove seu plano via PIX para navegar.', 3500);
+        return;
+      }
+
       let coord = this.coordChegadaSalva;
       if ((!coord || !coord.latitude) && this.inputChegadaModal && this.inputChegadaModal.trim().length >= 3) {
         coord = await this.converterTextoParaCoord(this.inputChegadaModal);
@@ -1088,6 +1089,10 @@ function spxRotasApp() {
     },
 
     abrirModalGpsLivre() {
+      if (!this.assinaturaValida) {
+        this.modalAssinatura = true;
+        return;
+      }
       this.sugestoesDestinoLivre = [];
       this.inputDestinoLivre = '';
       this.coordDestinoLivreSalva = null;
@@ -1100,6 +1105,11 @@ function spxRotasApp() {
     },
 
     async iniciarGpsLivreComDestino() {
+      if (!this.assinaturaValida) {
+        this.fecharModalGpsLivre();
+        this.modalAssinatura = true;
+        return;
+      }
       if (!this.inputDestinoLivre || this.inputDestinoLivre.trim().length < 3) {
         alert('Digite o endereço de destino ou toque em "Modo Radar Livre".');
         return;
@@ -1134,6 +1144,12 @@ function spxRotasApp() {
     },
 
     iniciarModoRadarLivre() {
+      if (!this.assinaturaValida) {
+        this.fecharModalGpsLivre();
+        this.modalAssinatura = true;
+        this.mostrarToast('⚠️ Assinatura vencida! Renove seu plano via PIX para usar o GPS.', 3500);
+        return;
+      }
       this.fecharModalGpsLivre();
 
       const copiloto = {
@@ -1850,76 +1866,6 @@ function spxRotasApp() {
       }
     },
 
-    async salvarNovoRadar(velocidade) {
-      const vel = Number(velocidade) || 60;
-      this.salvandoAcaoGPS = true;
-
-      const obterCoordAtual = () => new Promise((resolve) => {
-        if (this.ultimaLatCarro && this.ultimaLngCarro) {
-          resolve({ lat: this.ultimaLatCarro, lng: this.ultimaLngCarro });
-          return;
-        }
-        if (!navigator.geolocation) { resolve(null); return; }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          () => resolve(null),
-          { enableHighAccuracy: true, timeout: 4000 }
-        );
-      });
-
-      try {
-        const pos = await obterCoordAtual();
-        if (!pos) {
-          alert('Não foi possível obter sua coordenada GPS atual.');
-          return;
-        }
-
-        const lat = Number(pos.lat.toFixed(7));
-        const lng = Number(pos.lng.toFixed(7));
-        const dir = (this.ultimoHeadingEmMovimento !== null)
-          ? Math.round(this.ultimoHeadingEmMovimento)
-          : (this.headingAtual !== null && !isNaN(this.headingAtual) ? Math.round(this.headingAtual) : null);
-
-        const rua = (this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via Monitorada').slice(0, 120);
-        const cidade = (this.entregaNavegacao && !this.entregaNavegacao.is_gps_livre ? this.entregaNavegacao.cidade : '') || 'Brasil';
-        const osmId = Date.now();
-
-        const payload = {
-          osm_id: osmId,
-          latitude: lat,
-          longitude: lng,
-          velocidade: vel,
-          tipo: this.novoRadarTipo || 'fixo',
-          direcao: dir,
-          rodovia_rua: rua,
-          cidade: cidade
-        };
-
-        // Injeta imediatamente na pista local e no cache offline
-        this.listaRadares.push({
-          id: `local_${osmId}`,
-          latitude: lat,
-          longitude: lng,
-          velocidade: vel,
-          tipo: payload.tipo,
-          rodovia_rua: rua
-        });
-        localStorage.setItem('spxrotas_radares_cache', JSON.stringify(this.listaRadares));
-        this._ultimoRadaresRenderLat = null;
-        this.renderizarRadaresNaPistaGL(lat, lng);
-
-        // Envia para o Directus (tabela drivexps_radares) via fila offline-first
-        this.enfileirarSincronizacao('POST', '/items/drivexps_radares', payload);
-
-        this.fecharModalAdicionarRadar();
-        if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
-        this.falarTexto(`Radar de ${vel} por hora salvo no ponto atual!`);
-        this.mostrarToast(`📷 Radar ${vel} km/h adicionado em ${rua}!`, 3200);
-      } finally {
-        this.salvandoAcaoGPS = false;
-      }
-    },
-
     // =========================================================================
     // PINGO INTELIGENTE EM 3 CAMADAS (RESOLVE DESVIOS > 450m SEM ABRIR BRECHA)
     // =========================================================================
@@ -2351,6 +2297,11 @@ function spxRotasApp() {
         return;
       }
 
+      if (!entrega || (!entrega.is_sem_destino && (!entrega.latitude || !entrega.longitude))) {
+        alert('Coordenadas indisponíveis para este destino.');
+        return;
+      }
+
       if (!entrega.is_gps_livre) {
         this.iniciarTelemetriaSeNecessario();
       }
@@ -2657,6 +2608,7 @@ function spxRotasApp() {
 
     getTextoStatusAssinatura() {
       if (this.planoAtivo === 'vitalicio') return 'Assinatura Ativa (VITALÍCIO)';
+      if (this.statusAssinatura === 'vencido' || !this.assinaturaValida) return 'Assinatura Expirada ⚠️';
       let nomePlano = 'Plano Semanal';
       if (this.planoAtivo === 'mensal') nomePlano = 'Plano Mensal';
       else if (this.planoAtivo === 'gratuito' || this.statusAssinatura === 'trial') nomePlano = 'Período de Teste';
@@ -3707,7 +3659,6 @@ function spxRotasApp() {
 
       if (navigator.onLine) {
         const baseQuery = `overview=full&geometries=geojson&steps=true`;
-        // Usa o último bearing válido conhecido mesmo parado (< 8 km/h) no recálculo ou em movimento >= 3.5 km/h
         const dirParaOSRM = (this.velocidadeGPS >= 3.5 && this.headingAtual !== null && !isNaN(this.headingAtual))
           ? this.headingAtual
           : this.ultimoHeadingEmMovimento;
@@ -4282,6 +4233,7 @@ function spxRotasApp() {
       this.modalAcoesGPS = false;
       this.modalMaoUnica = false;
       this.modalAdicionarRadar = false;
+      this.acaoGPSCoordSnapshot = null;
 
       if (!this.entregaNavegacao?.is_gps_livre) {
         this.sincronizarTelemetriaRotaBanco(true);
@@ -4977,6 +4929,17 @@ function spxRotasApp() {
           this.trialIniciado = Boolean(cacheSaas.trialIniciado);
           this.diasRestantesTrial = cacheSaas.diasRestantesTrial ?? 7;
           this.assinaturaValida = cacheSaas.assinaturaValida !== false;
+
+          if (this.planoAtivo !== 'vitalicio' && this.dataExpiracao) {
+            const diffMs = new Date(this.dataExpiracao).getTime() - Date.now();
+            this.diasRestantesTrial = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+            if (diffMs <= 0) {
+              this.assinaturaValida = false;
+              this.statusAssinatura = 'vencido';
+              this.modalAssinatura = true;
+            }
+          }
+
           if (cacheSaas.nome) this.usuarioNome = cacheSaas.nome;
           if (cacheSaas.telefone) this.inputTelefone = cacheSaas.telefone;
         }
@@ -5029,7 +4992,6 @@ function spxRotasApp() {
             this.diasRestantesTrial = 9999;
             this.statusAssinatura = 'ativo';
           } else if (!userSaas.trial_expira_em) {
-            // Conta nova que ainda não gerou a 1ª rota
             this.trialIniciado = false;
             this.diasRestantesTrial = 7;
             this.assinaturaValida = true;
@@ -5042,13 +5004,11 @@ function spxRotasApp() {
             const diffDias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
             this.diasRestantesTrial = Math.max(0, diffDias);
 
-            // REGRA BLINDADA: se a data passou (diffMs <= 0), ESTÁ VENCIDO!
             if (diffMs <= 0) {
               this.assinaturaValida = false;
               this.statusAssinatura = 'vencido';
-              this.modalAssinatura = true; // Bloqueia a tela e abre o PIX na hora
+              this.modalAssinatura = true;
 
-              // Atualiza imediatamente no Directus para o seu painel ver que venceu
               if (userSaas.status_assinatura !== 'vencido') {
                 this.enfileirarSincronizacao('PATCH', `/items/drivexps_users/${userSaas.id}`, {
                   status_assinatura: 'vencido'
@@ -5059,6 +5019,15 @@ function spxRotasApp() {
               this.statusAssinatura = userSaas.status_assinatura || 'ativo';
             }
           }
+        }
+
+        if (this.intervaloPollingPagamento && this.assinaturaValida && this.dataExpiracao) {
+          const expAtualMs = new Date(this.dataExpiracao).getTime();
+          if (expAtualMs > (this.dataExpAntesDoPix || 0)) {
+            this.fecharModalAssinatura();
+            this.mostrarToast('✅ Pagamento PIX confirmado! Acesso liberado!', 4000);
+          }
+        }
 
         localStorage.setItem('spxrotas_saas_cache', JSON.stringify({
           statusAssinatura: this.statusAssinatura,
