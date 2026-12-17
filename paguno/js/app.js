@@ -1,22 +1,21 @@
 /* ==========================================================================
-   PagUno v2.0.0 - Núcleo Blindado com Separação Estrita de Perfis (Pai x Filho)
-   Filho (Pagador): Sidnei Testa (stimagens@gmail.com)
-   Pai (Recebedor / Baixa): José Osvaldo Testa (joseosvaldotesta@gmail.com)
+   PagUno v2.1.0 - Núcleo com Web Push Notifications Nativas
    Arquivo: /paguno/js/app.js
    ========================================================================== */
 
 function pagUnoApp() {
   return {
-    // 1. CONFIGURAÇÃO DO SERVIDOR DIRECTUS
     DIRECTUS_URL: 'https://banco.studiotesta.com.br',
+    N8N_PUSH_WEBHOOK_URL: 'https://n8n.studiotesta.com.br/webhook/paguno-push',
 
-    // 2. TEMA & NAVEGAÇÃO
+    // Chave Pública VAPID Oficial para o PWA
+    VAPID_PUBLIC_KEY: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+
     tema: localStorage.getItem('paguno_tema') || 'claro',
-    abaAtiva: 'resumo', // 'resumo' | 'parcelas' | 'pendentes_pai' | 'config'
-    filtroParcelas: 'todas', // 'todas' | 'pendentes' | 'aguardando_aceite' | 'pagas'
+    abaAtiva: 'resumo',
+    filtroParcelas: 'todas',
     termoBusca: '',
 
-    // 3. AUTENTICAÇÃO GOOGLE & IDENTIFICAÇÃO ESTRITA
     carregandoInicial: true,
     usuarioLogado: false,
     usuarioId: localStorage.getItem('paguno_user_id') || null,
@@ -26,13 +25,11 @@ function pagUnoApp() {
     _ultimoRefreshSessaoMs: 0,
     intervaloKeepAlive: null,
 
-    // 4. DADOS DO EMPRÉSTIMO E PARCELAS
     emprestimo: null,
     parcelas: [],
     carregandoDados: false,
     gerandoParcelasIniciais: false,
 
-    // 5. MODAL DE PAGAMENTO (FILHO)
     modalPagamento: false,
     parcelaEmPagamento: null,
     formPagamento: {
@@ -45,13 +42,11 @@ function pagUnoApp() {
     convertendoArquivo: false,
     enviandoPagamento: false,
 
-    // 6. MODAL DE VISUALIZAÇÃO / ACEITE / BAIXA (PAI)
     modalComprovante: false,
     parcelaVisualizando: null,
     motivoRecusaPai: '',
     processandoBaixa: false,
 
-    // 7. MODAL DE PARCELA EXTRA (FILHO)
     modalParcelaExtra: false,
     formExtra: {
       data_prevista: '',
@@ -59,18 +54,15 @@ function pagUnoApp() {
       observacao_filho: 'Amortização / Pagamento extra'
     },
 
-    // 8. PWA & FEEDBACK VISUAL
     estaOnline: navigator.onLine,
     isStandalone: false,
     isIOS: false,
     isMobile: false,
     temPromptInstalacao: false,
+    pushHabilitado: false,
     toastMensagem: '',
     toastTimer: null,
 
-    // =========================================================================
-    // INICIALIZAÇÃO DO APP
-    // =========================================================================
     async init() {
       this.aplicarTemaVisual();
       this.checarInstalacaoPWA();
@@ -103,13 +95,109 @@ function pagUnoApp() {
       if (this.usuarioLogado) {
         this.carregarCacheLocal();
         await this.carregarDadosCompletos();
+        // Inicializa o registro de Push Notifications
+        setTimeout(() => this.inicializarPushNotifications(), 1500);
       }
 
       this.carregandoInicial = false;
     },
 
     // =========================================================================
-    // RECONHECIMENTO AUTOMÁTICO E TRAVA ESTRITA DE PAPEL (PAI OU FILHO)
+    // REGISTRO DE NOTIFICAÇÕES PUSH (WEB PUSH API)
+    // =========================================================================
+    urlB64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    },
+
+    async inicializarPushNotifications() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        this.pushHabilitado = true;
+        await this.subscreverPushService();
+      }
+    },
+
+    async solicitarPermissaoPush() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        alert('Notificações não são suportadas neste navegador.');
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          this.pushHabilitado = true;
+          await this.subscreverPushService();
+          this.mostrarToast('🔔 Notificações ativadas com sucesso!');
+        } else {
+          this.mostrarToast('⚠️ Permissão de notificações negada no navegador.');
+        }
+      } catch (e) {
+        console.warn('Erro ao pedir permissão de push:', e);
+      }
+    },
+
+    async subscreverPushService() {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+
+        if (!sub) {
+          const appServerKey = this.urlB64ToUint8Array(this.VAPID_PUBLIC_KEY);
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: appServerKey
+          });
+        }
+
+        if (sub && this.emprestimo && this.emprestimo.id) {
+          const subString = JSON.stringify(sub);
+          const campoAtualizar = this.isPai ? 'push_sub_pai' : 'push_sub_filho';
+
+          // Salva no Directus se for diferente da gravada
+          if (this.emprestimo[campoAtualizar] !== subString) {
+            await this.fetchDirectus(`/items/paguno_emprestimos/${this.emprestimo.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ [campoAtualizar]: subString })
+            });
+            this.emprestimo[campoAtualizar] = subString;
+            this.salvarCacheLocal();
+          }
+        }
+      } catch (err) {
+        console.warn('Erro ao subscrever push:', err);
+      }
+    },
+
+    async dispararPushViaN8N(tipo, dados) {
+      if (!navigator.onLine) return;
+      try {
+        await fetch(this.N8N_PUSH_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tipo: tipo, // 'pagamento_enviado' ou 'pagamento_baixado'
+            destinatario: tipo === 'pagamento_enviado' ? 'pai' : 'filho',
+            numero_parcela: dados.numero_parcela,
+            valor: dados.valor,
+            saldo_restante: dados.saldo_restante
+          })
+        });
+      } catch (e) {}
+    },
+
+    // =========================================================================
+    // IDENTIFICAÇÃO ESTRITA (PAI X FILHO)
     // =========================================================================
     get papelUsuario() {
       const email = (this.usuarioEmail || '').trim().toLowerCase();
@@ -119,7 +207,6 @@ function pagUnoApp() {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
 
-      // Identifica o PAI com precisão (pelo e-mail ou nome cadastrado no Google)
       if (
         email === 'joseosvaldotesta@gmail.com' ||
         email.includes('joseosvaldo') ||
@@ -129,7 +216,6 @@ function pagUnoApp() {
         return 'pai';
       }
 
-      // Identifica o FILHO com precisão (pelo e-mail ou nome cadastrado no Google)
       if (
         email === 'stimagens@gmail.com' ||
         email.includes('stimagens') ||
@@ -138,20 +224,14 @@ function pagUnoApp() {
         return 'filho';
       }
 
-      // Se for outro login diferente
       return 'visitante';
     },
 
-    get isPai() {
-      return this.papelUsuario === 'pai';
-    },
-
-    get isFilho() {
-      return this.papelUsuario === 'filho';
-    },
+    get isPai() { return this.papelUsuario === 'pai'; },
+    get isFilho() { return this.papelUsuario === 'filho'; },
 
     // =========================================================================
-    // TEMA, TOAST & PWA
+    // TEMA & PWA
     // =========================================================================
     aplicarTemaVisual() {
       if (this.tema === 'claro') {
@@ -200,12 +280,12 @@ function pagUnoApp() {
         }
         window.pwaDeferredPrompt = null;
       } else {
-        alert('No menu do seu navegador (três pontinhos ⋮ ou Compartilhar ⎋), selecione "Adicionar à tela inicial" ou "Instalar aplicativo"!');
+        alert('No menu do navegador (três pontinhos ⋮ ou Compartilhar ⎋), selecione "Adicionar à tela inicial" ou "Instalar aplicativo"!');
       }
     },
 
     // =========================================================================
-    // AUTENTICAÇÃO GOOGLE VIA DIRECTUS
+    // AUTENTICAÇÃO DIRECTUS
     // =========================================================================
     loginGoogle() {
       const urlRetorno = window.location.origin + window.location.pathname;
@@ -296,9 +376,7 @@ function pagUnoApp() {
       headers['Content-Type'] = headers['Content-Type'] || 'application/json';
 
       const token = this.tokenAcesso || localStorage.getItem('paguno_token');
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const fetchOpts = { ...options, headers, credentials: 'include' };
 
@@ -341,9 +419,6 @@ function pagUnoApp() {
             if (data.data.refresh_token) {
               localStorage.setItem('paguno_refresh_token', data.data.refresh_token);
             }
-          } else {
-            this.tokenAcesso = null;
-            localStorage.removeItem('paguno_token');
           }
           this._ultimoRefreshSessaoMs = Date.now();
           return true;
@@ -366,9 +441,6 @@ function pagUnoApp() {
       await this.tentarRenovarTokenDirectus();
     },
 
-    // =========================================================================
-    // CARREGAMENTO DOS DADOS NO BANCO DIRECTUS
-    // =========================================================================
     carregarCacheLocal() {
       try {
         const emp = localStorage.getItem('paguno_emprestimo_cache');
@@ -380,12 +452,8 @@ function pagUnoApp() {
 
     salvarCacheLocal() {
       try {
-        if (this.emprestimo) {
-          localStorage.setItem('paguno_emprestimo_cache', JSON.stringify(this.emprestimo));
-        }
-        if (this.parcelas) {
-          localStorage.setItem('paguno_parcelas_cache', JSON.stringify(this.parcelas));
-        }
+        if (this.emprestimo) localStorage.setItem('paguno_emprestimo_cache', JSON.stringify(this.emprestimo));
+        if (this.parcelas) localStorage.setItem('paguno_parcelas_cache', JSON.stringify(this.parcelas));
       } catch (e) {
         try {
           const enxutas = this.parcelas.map(p => ({ ...p, comprovante_base64: p.comprovante_base64 ? '[BASE64_NO_BANCO]' : '' }));
@@ -412,9 +480,6 @@ function pagUnoApp() {
               const dPar = await resPar.json();
               this.parcelas = dPar?.data || [];
             }
-          } else {
-            this.emprestimo = null;
-            this.parcelas = [];
           }
           this.salvarCacheLocal();
         }
@@ -426,79 +491,42 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // GETTERS FINANCEIROS & SALDOS
+    // GETTERS FINANCEIROS
     // =========================================================================
-    get valorInicialTotal() {
-      return Number(this.emprestimo?.valor_inicial) || 35000;
-    },
-
+    get valorInicialTotal() { return Number(this.emprestimo?.valor_inicial) || 35000; },
     get totalPagoConfirmado() {
-      return this.parcelas
-        .filter(p => p.status === 'pago')
-        .reduce((acc, p) => acc + (Number(p.valor_pago) || 0), 0);
+      return this.parcelas.filter(p => p.status === 'pago').reduce((acc, p) => acc + (Number(p.valor_pago) || 0), 0);
     },
-
     get totalAguardandoAceite() {
-      return this.parcelas
-        .filter(p => p.status === 'aguardando_aceite')
-        .reduce((acc, p) => acc + (Number(p.valor_pago) || Number(p.valor_parcela) || 0), 0);
+      return this.parcelas.filter(p => p.status === 'aguardando_aceite').reduce((acc, p) => acc + (Number(p.valor_pago) || Number(p.valor_parcela) || 0), 0);
     },
-
-    get saldoRestanteAtual() {
-      return Math.max(0, this.valorInicialTotal - this.totalPagoConfirmado);
-    },
-
+    get saldoRestanteAtual() { return Math.max(0, this.valorInicialTotal - this.totalPagoConfirmado); },
     get percentualQuitado() {
       if (this.valorInicialTotal <= 0) return 0;
-      const pct = (this.totalPagoConfirmado / this.valorInicialTotal) * 100;
-      return Math.min(100, Math.round(pct * 10) / 10);
+      return Math.min(100, Math.round(((this.totalPagoConfirmado / this.valorInicialTotal) * 100) * 10) / 10);
     },
-
-    get parcelasPagasList() {
-      return this.parcelas.filter(p => p.status === 'pago');
-    },
-
-    get parcelasAguardandoList() {
-      return this.parcelas.filter(p => p.status === 'aguardando_aceite');
-    },
-
-    get parcelasRejeitadasList() {
-      return this.parcelas.filter(p => p.status === 'rejeitado');
-    },
-
+    get parcelasPagasList() { return this.parcelas.filter(p => p.status === 'pago'); },
+    get parcelasAguardandoList() { return this.parcelas.filter(p => p.status === 'aguardando_aceite'); },
+    get parcelasRejeitadasList() { return this.parcelas.filter(p => p.status === 'rejeitado'); },
     get proximaParcelaAPagar() {
-      return (
-        this.parcelas.find(p => p.status === 'rejeitado') ||
-        this.parcelas.find(p => p.status === 'pendente') ||
-        null
-      );
+      return this.parcelas.find(p => p.status === 'rejeitado') || this.parcelas.find(p => p.status === 'pendente') || null;
     },
-
     get parcelasComSaldoCalculado() {
       let acumuladoPago = 0;
       return this.parcelas.map(p => {
-        if (p.status === 'pago') {
-          acumuladoPago += (Number(p.valor_pago) || 0);
-        }
-        const saldoApos = Math.max(0, this.valorInicialTotal - acumuladoPago);
+        if (p.status === 'pago') acumuladoPago += (Number(p.valor_pago) || 0);
         return {
           ...p,
-          saldo_apos_parcela: saldoApos,
+          saldo_apos_parcela: Math.max(0, this.valorInicialTotal - acumuladoPago),
           esta_vencida: this.isParcelaVencida(p)
         };
       });
     },
-
     get parcelasFiltradas() {
       let lista = this.parcelasComSaldoCalculado;
-
-      if (this.filtroParcelas === 'pendentes') {
-        lista = lista.filter(p => p.status === 'pendente' || p.status === 'rejeitado');
-      } else if (this.filtroParcelas === 'aguardando_aceite') {
-        lista = lista.filter(p => p.status === 'aguardando_aceite');
-      } else if (this.filtroParcelas === 'pagas') {
-        lista = lista.filter(p => p.status === 'pago');
-      }
+      if (this.filtroParcelas === 'pendentes') lista = lista.filter(p => p.status === 'pendente' || p.status === 'rejeitado');
+      else if (this.filtroParcelas === 'aguardando_aceite') lista = lista.filter(p => p.status === 'aguardando_aceite');
+      else if (this.filtroParcelas === 'pagas') lista = lista.filter(p => p.status === 'pago');
 
       if (this.termoBusca && this.termoBusca.trim() !== '') {
         const t = this.termoBusca.toLowerCase().trim();
@@ -509,20 +537,17 @@ function pagUnoApp() {
           (p.observacao_filho || '').toLowerCase().includes(t)
         );
       }
-
       return lista;
     },
-
     isParcelaVencida(p) {
-      if (!p || p.status === 'pago' || p.status === 'aguardando_aceite') return false;
-      if (!p.data_prevista) return false;
+      if (!p || p.status === 'pago' || p.status === 'aguardando_aceite' || !p.data_prevista) return false;
       const hoje = new Date();
       const hojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
       return String(p.data_prevista).slice(0, 10) < hojeIso;
     },
 
     // =========================================================================
-    // CONVERSÃO DE COMPROVANTE (PDF OU IMAGEM -> JPG BASE64 NÍTIDO)
+    // CONVERSÃO PDF / IMAGEM -> BASE64 JPG
     // =========================================================================
     async processarComprovanteUpload(event) {
       const file = event.target.files && event.target.files[0];
@@ -536,14 +561,9 @@ function pagUnoApp() {
         const isImg = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|heic)$/i.test(file.name);
 
         let jpgBase64 = '';
-
-        if (isPdf) {
-          jpgBase64 = await this.converterPdfParaJpgBase64(file);
-        } else if (isImg) {
-          jpgBase64 = await this.converterImagemParaJpgBase64(file);
-        } else {
-          throw new Error('Formato não suportado. Envie PDF ou Imagem.');
-        }
+        if (isPdf) jpgBase64 = await this.converterPdfParaJpgBase64(file);
+        else if (isImg) jpgBase64 = await this.converterImagemParaJpgBase64(file);
+        else throw new Error('Formato não suportado. Envie PDF ou Imagem.');
 
         if (!jpgBase64 || !jpgBase64.startsWith('data:image/jpeg;base64,')) {
           throw new Error('Falha ao gerar JPG do comprovante.');
@@ -551,7 +571,7 @@ function pagUnoApp() {
 
         this.formPagamento.comprovante_base64 = jpgBase64;
         const tamanhoKb = Math.round((jpgBase64.length * 3) / 4 / 1024);
-        this.mostrarToast(`✅ Comprovante pronto em JPG nítido (${tamanhoKb} KB)!`);
+        this.mostrarToast(`✅ Comprovante pronto em JPG (${tamanhoKb} KB)!`);
       } catch (err) {
         alert('Erro ao ler comprovante: ' + err.message);
         this.formPagamento.comprovante_base64 = '';
@@ -565,8 +585,7 @@ function pagUnoApp() {
     async converterPdfParaJpgBase64(file) {
       if (!window.pdfjsLib) throw new Error('Biblioteca PDF ainda carregando.');
       if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
 
       const arrayBuffer = await file.arrayBuffer();
@@ -621,17 +640,10 @@ function pagUnoApp() {
             const maxDim = 1800;
             let w = img.width;
             let h = img.height;
-
             if (w > maxDim || h > maxDim) {
-              if (w >= h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
-
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -639,7 +651,6 @@ function pagUnoApp() {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-
             resolve(this.exportarCanvasJpgOtimizado(canvas));
           };
           img.onerror = () => reject(new Error('Imagem inválida.'));
@@ -661,7 +672,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // EXCLUSIVO FILHO: INFORMAR PAGAMENTO E ENVIAR COMPROVANTE
+    // EXCLUSIVO FILHO: PAGAR E AVISAR O PAI VIA PUSH
     // =========================================================================
     abrirModalPagamento(parcela) {
       if (this.papelUsuario !== 'filho') {
@@ -727,9 +738,16 @@ function pagUnoApp() {
 
         if (!res || !res.ok) throw new Error('Erro ao salvar no Directus.');
 
+        // 🔔 DISPARA O PUSH PARA O PAI ACORDAR O CELULAR MESMO FECHADO!
+        this.dispararPushViaN8N('pagamento_enviado', {
+          numero_parcela: this.parcelaEmPagamento.numero_parcela,
+          valor: this.formatarMoeda(valor),
+          saldo_restante: this.formatarMoeda(this.saldoRestanteAtual)
+        });
+
         await this.carregarDadosCompletos();
         this.fecharModalPagamento();
-        this.mostrarToast('✅ Pagamento enviado para o seu pai dar baixa!', 3400);
+        this.mostrarToast('✅ Pagamento enviado! Notificação push enviada ao seu pai.', 3400);
       } catch (err) {
         alert('Erro ao enviar: ' + err.message);
       } finally {
@@ -738,7 +756,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // EXCLUSIVO PAI: CONFERÊNCIA, ACEITE, BAIXA E RECUSA
+    // EXCLUSIVO PAI: BAIXA E AVISO AO FILHO VIA PUSH
     // =========================================================================
     async abrirModalComprovante(parcela) {
       if (!parcela) return;
@@ -765,21 +783,17 @@ function pagUnoApp() {
 
     async aceitarBaixaPagamento(parcela) {
       if (this.papelUsuario !== 'pai') {
-        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) tem autorização para dar baixa nos pagamentos.');
+        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) pode dar baixa.');
         return;
       }
 
       if (!parcela) return;
-      const conf = confirm(
-        `Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e abater do saldo devedor?`
-      );
+      const conf = confirm(`Confirmar o recebimento de ${this.formatarMoeda(parcela.valor_pago || parcela.valor_parcela)} da Parcela #${parcela.numero_parcela} e abater do saldo devedor?`);
       if (!conf) return;
 
       this.processandoBaixa = true;
       try {
-        const valorFinal = Number(parcela.valor_pago) > 0
-          ? Number(parcela.valor_pago)
-          : Number(parcela.valor_parcela);
+        const valorFinal = Number(parcela.valor_pago) > 0 ? Number(parcela.valor_pago) : Number(parcela.valor_parcela);
 
         const payload = {
           status: 'pago',
@@ -795,10 +809,17 @@ function pagUnoApp() {
 
         if (!res || !res.ok) throw new Error('Falha ao dar baixa no banco.');
 
+        // 🔔 DISPARA O PUSH PARA O FILHO AVISANDO QUE O PAI DEU BAIXA!
+        this.dispararPushViaN8N('pagamento_baixado', {
+          numero_parcela: parcela.numero_parcela,
+          valor: this.formatarMoeda(valorFinal),
+          saldo_restante: this.formatarMoeda(Math.max(0, this.saldoRestanteAtual - valorFinal))
+        });
+
         await this.carregarDadosCompletos();
         this.fecharModalComprovante();
         if ('vibrate' in navigator) navigator.vibrate([60, 40, 60]);
-        this.mostrarToast(`✅ Parcela #${parcela.numero_parcela} baixada com sucesso!`, 3400);
+        this.mostrarToast(`✅ Parcela #${parcela.numero_parcela} baixada! Push enviado ao Sidnei.`, 3400);
       } catch (err) {
         alert('Erro ao dar baixa: ' + err.message);
       } finally {
@@ -808,14 +829,14 @@ function pagUnoApp() {
 
     async recusarComprovantePagamento(parcela) {
       if (this.papelUsuario !== 'pai') {
-        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) pode recusar comprovantes.');
+        alert('🔒 Acesso negado: Apenas o Pai pode recusar comprovantes.');
         return;
       }
 
       if (!parcela) return;
       const motivo = (this.motivoRecusaPai || '').trim();
       if (!motivo) {
-        alert('Escreva o motivo da recusa (ex: "Comprovante ilegível" ou "Valor não caiu na conta") para o Sidnei corrigir.');
+        alert('Escreva o motivo da recusa (ex: "Comprovante ilegível" ou "Valor divergente") para o Sidnei corrigir.');
         return;
       }
 
@@ -845,7 +866,7 @@ function pagUnoApp() {
 
     async reabrirParcelaParaPendente(parcela) {
       if (this.papelUsuario !== 'pai') {
-        alert('🔒 Acesso negado: Apenas o Pai (José Osvaldo) pode estornar uma baixa.');
+        alert('🔒 Acesso negado: Apenas o Pai pode estornar uma baixa.');
         return;
       }
 
@@ -877,9 +898,6 @@ function pagUnoApp() {
       }
     },
 
-    // =========================================================================
-    // CONSULTA & DOWNLOAD DO COMPROVANTE EM JPG
-    // =========================================================================
     obterSrcImagemComprovante(parcela) {
       const b64 = parcela?.comprovante_base64 || '';
       if (!b64 || b64 === '[BASE64_NO_BANCO]') return '';
@@ -920,9 +938,6 @@ function pagUnoApp() {
       }
     },
 
-    // =========================================================================
-    // EXCLUSIVO FILHO: CRIAR PARCELA EXTRA
-    // =========================================================================
     abrirModalParcelaExtra() {
       if (this.papelUsuario !== 'filho') {
         alert('Apenas o Filho (Sidnei) pode lançar pagamentos extras.');
@@ -938,12 +953,9 @@ function pagUnoApp() {
     },
 
     async criarParcelaExtra() {
-      if (this.papelUsuario !== 'filho') {
-        alert('Acesso negado: Apenas o Filho pode criar pagamentos extras.');
-        return;
-      }
-
+      if (this.papelUsuario !== 'filho') return;
       if (!this.emprestimo) return;
+
       const valor = parseFloat(String(this.formExtra.valor_parcela).replace(',', '.'));
       if (isNaN(valor) || valor <= 0) {
         alert('Informe um valor válido.');
@@ -976,9 +988,6 @@ function pagUnoApp() {
       }
     },
 
-    // =========================================================================
-    // FORMATADORES VISUAIS
-    // =========================================================================
     formatarMoeda(val) {
       const num = Number(val) || 0;
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -988,9 +997,7 @@ function pagUnoApp() {
       if (!dataStr) return '--/--/----';
       const limpa = String(dataStr).slice(0, 10);
       const partes = limpa.split('-');
-      if (partes.length === 3) {
-        return `${partes[2]}/${partes[1]}/${partes[0]}`;
-      }
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
       return dataStr;
     },
 
@@ -998,15 +1005,9 @@ function pagUnoApp() {
       if (!isoStr) return '--';
       try {
         return new Date(isoStr).toLocaleString('pt-BR', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
         });
-      } catch (e) {
-        return isoStr;
-      }
+      } catch (e) { return isoStr; }
     },
 
     getTextoStatus(p) {
