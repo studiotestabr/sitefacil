@@ -9,7 +9,7 @@ function pagUnoApp() {
     N8N_PUSH_WEBHOOK_URL: 'https://n8n.studiotesta.com.br/webhook/paguno-push',
 
     // Chave Pública VAPID Oficial para o PWA
-    VAPID_PUBLIC_KEY: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+    VAPID_PUBLIC_KEY: 'BOd2EQ8LTe3KAgMX9lWwTlHTRzv1Iantw50Mw6pUnsNr3pcxl8iglUs-YlQEQLo4UbJk9oyXs_BxgyAe0TCqKME',
 
     tema: localStorage.getItem('paguno_tema') || 'claro',
     abaAtiva: 'resumo',
