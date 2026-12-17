@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SPXrotas Pro v1.6.0 - Módulo de Telemetria Real, Custos e Relatório PDF
+   SPXrotas Pro v1.6.1 - Módulo de Telemetria Real, Custos e Relatório PDF
    Cálculo Fiel de KM Percorrido (GPS + Fallback Geometria Viária), Tempo em Trânsito,
    Tempo de Atendimento, Normalização Inteligente de Paradas Únicas (3 Camadas),
-   Gastos & Impressão Completa Sem Limite de 50 Pacotes
+   Suporte ao Reporte PNR Pós-Entrega, Gastos & PDF Sem Limite de 50 Pacotes
    Arquivo: /spxrotas/app/js/relatorio.js
    ========================================================================== */
 
@@ -224,7 +224,7 @@
       });
       const totalParadasUnicas = chavesParadas.size || totalPacotes;
 
-      // 1. RESGATE INTELIGENTE DA TELEMETRIA (NÃO SOBRESCREVE ROTA DO HISTÓRICO COM CACHE ZERADO)
+      // 1. RESGATE INTELIGENTE DA TELEMETRIA
       let telemetriaLocal = null;
       if (rota?.id) {
         try {
@@ -243,7 +243,6 @@
 
       const telemetria = aoVivoValida || telemetriaLocal || telemetriaBanco || {};
 
-      // Resgata timestamps reais das entregas caso existam
       const timestampsEntregas = ordenadas
         .map(p => p.entregue_em ? new Date(p.entregue_em).getTime() : null)
         .filter(t => t && !isNaN(t))
@@ -269,7 +268,6 @@
         origemKm = 'Rota Viária';
       }
 
-      // Cálculo de Horários & Tempo (Independente do odômetro estar > 0)
       const inicioTs = telemetria.inicioTimestamp || (timestampsEntregas.length > 0 ? timestampsEntregas[0] : null);
       const fimTs = telemetria.fimTimestamp || (timestampsEntregas.length > 0 ? timestampsEntregas[timestampsEntregas.length - 1] : null);
 
@@ -288,7 +286,6 @@
         segundosTempoTotal = Number(rota.tempo_total_segundos) || 0;
       }
 
-      // Soma tempo de atendimento nas portas
       const somaAtendimentoPacotes = ordenadas.reduce((acc, p) => acc + (Number(p.tempo_atendimento_seg) || 0), 0);
       if (telemetria.tempoAtendimentoMs && telemetria.tempoAtendimentoMs > 0) {
         segundosAtendimento = Math.round(telemetria.tempoAtendimentoMs / 1000);
@@ -296,7 +293,6 @@
         segundosAtendimento = somaAtendimentoPacotes;
       }
 
-      // Tempo de deslocamento
       if (telemetria.tempoDeslocamentoMs && telemetria.tempoDeslocamentoMs > 0) {
         segundosDeslocamento = Math.round(telemetria.tempoDeslocamentoMs / 1000);
       } else if (segundosTempoTotal > 0 && segundosTempoTotal > segundosAtendimento) {
@@ -327,25 +323,32 @@
         }))
         .sort((a, b) => b.qtd - a.qtd);
 
-      // 4. DETALHAMENTO REAL POR PACOTE (TEMPO GASTO EM CADA ENTREGA)
+      // 4. DETALHAMENTO REAL POR PACOTE (INCLUI DADOS COMPLETOS PARA REPORTAR PNR NO HISTÓRICO)
       const listaEntregasAuditadas = ordenadas.map(p => {
         const tempoAtendimentoSec = p.tempo_atendimento_seg || p.telemetria?.tempoAtendimentoSec || null;
         const tempoDeslocamentoSec = p.tempo_deslocamento_seg || p.telemetria?.tempoDeslocamentoSec || null;
 
         return {
+          id: p.id,
           canetao: p.ordem_entrega,
+          ordem_entrega: p.ordem_entrega,
           endereco: p.endereco,
-          bairro: p.bairro,
+          numero: p.numero || '',
+          bairro: p.bairro || '',
+          cidade: p.cidade || '',
+          latitude: p.latitude || null,
+          longitude: p.longitude || null,
           rastreio: p.codigo_rastreio,
           finalRastreio: p.codigo_rastreio ? p.codigo_rastreio.slice(-4) : '----',
           status: p.status || 'pendente',
+          alerta_pnr: Boolean(p.alerta_pnr),
+          pnr_total: Number(p.pnr_total) || 0,
           tempoAtendimentoTexto: tempoAtendimentoSec ? this.formatarTempo(tempoAtendimentoSec) : (p.status === 'entregue' ? 'Registrado' : '--'),
           tempoDeslocamentoTexto: tempoDeslocamentoSec ? this.formatarTempo(tempoDeslocamentoSec) : '--',
           horaEntrega: p.entregue_em ? new Date(p.entregue_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '--'
         };
       });
 
-      // Data formatada da rota
       let dataFormatada = 'Hoje';
       if (rota?.data) {
         try {
@@ -439,7 +442,6 @@
       doc.text(`HORÁRIO: ${dados.horaInicio} às ${dados.horaFim}`, 145, 22);
       doc.text(`MOTORISTA: ${nomeMotorista.toUpperCase()}`, 145, 28);
 
-      // Faixa Laranja Divisória
       doc.setFillColor(...corLaranja);
       doc.rect(0, 36, 210, 2, 'F');
 
@@ -477,7 +479,7 @@
 
       yPos += alturaCard + 8;
 
-      // 3. ANÁLISE DE TEMPO & DESLOCAMENTO (SEM EMOJIS QUEBRADOS)
+      // 3. ANÁLISE DE TEMPO & DESLOCAMENTO
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...corCinzaEscuro);
@@ -512,7 +514,7 @@
         yPos = doc.lastAutoTable.finalY + 8;
       }
 
-      // 4. TABELA ANALÍTICA COMPLETA DE TODAS AS ENTREGAS (SEM CORTE DE 50 PACOTES)
+      // 4. TABELA ANALÍTICA COMPLETA DE TODAS AS ENTREGAS
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...corCinzaEscuro);
@@ -546,7 +548,7 @@
         yPos = doc.lastAutoTable.finalY + 8;
       }
 
-      // 5. DEVOLUÇÕES / AUSENTES PARA CONFERÊNCIA NO CD (SE HOUVER)
+      // 5. DEVOLUÇÕES / AUSENTES PARA CONFERÊNCIA NO CD
       if (dados.listaAusentes && dados.listaAusentes.length > 0) {
         if (yPos > 240) {
           doc.addPage();
