@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Estilos com Cache-Busting Alinhado ao SW -->
-  <link rel="stylesheet" href="./css/styles.css?v=9.6.0">
+  <link rel="stylesheet" href="./css/styles.css?v=9.7.0">
 
   <!-- Leaflet 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -36,10 +36,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <!-- Módulo Dedicado de Relatórios e Custos SPXrotas -->
-  <script src="./js/relatorio.js?v=9.6.0"></script>
+  <script src="./js/relatorio.js?v=9.7.0"></script>
 
   <!-- Script Principal Unificado SPXrotas -->
-  <script src="./js/app.js?v=9.6.0"></script>
+  <script src="./js/app.js?v=9.7.0"></script>
 
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -151,7 +151,7 @@
         <div class="flex items-center gap-2"><span class="text-emerald-400">⚡</span><span><strong>Rota Inteligente:</strong> Importe seu romaneio da Shopee em 2 segundos</span></div>
         <div class="flex items-center gap-2"><span class="text-amber-400">📸</span><span><strong>Bipador com Voz:</strong> Aponte a câmera e ouça o Canetão e a Sacola</span></div>
         <div class="flex items-center gap-2"><span class="text-orange-400">📦</span><span><strong>Módulo Volumosos:</strong> Guarde caixas grandes com aviso no GPS</span></div>
-        <div class="flex items-center gap-2"><span class="text-red-400">📷</span><span><strong>40 Mil Radares:</strong> Alerta sonoro sem alarmes falsos de rodovia</span></div>
+        <div class="flex items-center gap-2"><span class="text-red-400">🚨</span><span><strong>Alerta PNR & 40 Mil Radares:</strong> Proteção total na rua</span></div>
         <div class="flex items-center gap-2"><span class="text-cyan-400">🧭</span><span><strong>GPS 3D Waze Engine:</strong> Rotas viárias no asfalto mesmo sem sinal</span></div>
         <div class="flex items-center gap-2 pt-1 border-t border-gray-800"><span class="text-emerald-400">🎁</span><span class="text-emerald-400 font-bold">7 Dias Grátis na 1ª rota!</span></div>
       </div>
@@ -191,7 +191,7 @@
         <!-- STATUS ASSINATURA -->
         <div class="bg-gray-950 p-3.5 rounded-2xl border border-gray-800 space-y-2">
           <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Status da Assinatura:</span>
-          <p class="text-xs font-black" :class="statusAssinatura === 'ativo' ? 'text-emerald-400' : 'text-amber-400'" x-text="getTextoStatusAssinatura()"></p>
+          <p class="text-xs font-black" :class="assinaturaValida && statusAssinatura === 'ativo' ? 'text-emerald-400' : (!assinaturaValida ? 'text-red-400' : 'text-amber-400')" x-text="getTextoStatusAssinatura()"></p>
           <button @click="menuAberto = false; modalAssinatura = true;" class="w-full mt-1 bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 rounded-xl text-xs active:scale-95 transition">Ver / Renovar Planos</button>
         </div>
 
@@ -286,7 +286,7 @@
           </div>
         </div>
 
-        <!-- SELETOR DE TEMA (PADRÃO CLARO / DIA PARA SOL FORTE E MOTO) -->
+        <!-- SELETOR DE TEMA -->
         <div class="bg-gray-950 p-3.5 rounded-2xl border border-gray-800 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Aparência:</span>
@@ -324,13 +324,14 @@
     </div>
   </div>
 
-  <!-- 4. BANNER DE TESTE & SINCRONIZAÇÃO OFFLINE -->
-  <div x-show="usuarioLogado && statusAssinatura !== 'ativo'" class="border-b px-4 py-2 flex justify-between items-center text-xs" :class="trialIniciado ? 'bg-amber-500/10 border-amber-500/30' : 'bg-emerald-500/10 border-emerald-500/30'" x-cloak>
+  <!-- 4. BANNER DE TESTE / VENCIMENTO -->
+  <div x-show="usuarioLogado && (statusAssinatura !== 'ativo' || !assinaturaValida)" class="border-b px-4 py-2 flex justify-between items-center text-xs" :class="!assinaturaValida ? 'bg-red-500/20 border-red-500/60' : (trialIniciado ? 'bg-amber-500/10 border-amber-500/30' : 'bg-emerald-500/10 border-emerald-500/30')" x-cloak>
     <div>
-      <template x-if="!trialIniciado"><span class="text-emerald-400 font-bold flex items-center gap-1.5"><span>🎁</span> <strong>7 Dias Grátis:</strong> Começam ao gerar sua 1ª rota!</span></template>
-      <template x-if="trialIniciado"><span class="text-amber-400 font-bold flex items-center gap-1.5"><span>⏳</span> Teste Ativo: <strong x-text="`${diasRestantesTrial} dia(s) restante(s)`"></strong></span></template>
+      <template x-if="!assinaturaValida"><span class="text-red-400 font-black flex items-center gap-1.5"><span>⚠️</span> <strong>Assinatura Vencida:</strong> Renove seu plano via PIX para rodar!</span></template>
+      <template x-if="assinaturaValida && !trialIniciado"><span class="text-emerald-400 font-bold flex items-center gap-1.5"><span>🎁</span> <strong>7 Dias Grátis:</strong> Começam ao gerar sua 1ª rota!</span></template>
+      <template x-if="assinaturaValida && trialIniciado"><span class="text-amber-400 font-bold flex items-center gap-1.5"><span>⏳</span> Teste Ativo: <strong x-text="`${diasRestantesTrial} dia(s) restante(s)`"></strong></span></template>
     </div>
-    <button @click="modalAssinatura = true" class="bg-orange-600 hover:bg-orange-500 text-white font-black text-[11px] px-3 py-1 rounded-full transition active:scale-95 shadow-md">Ver Planos</button>
+    <button @click="modalAssinatura = true" class="bg-orange-600 hover:bg-orange-500 text-white font-black text-[11px] px-3 py-1 rounded-full transition active:scale-95 shadow-md" x-text="!assinaturaValida ? 'Renovar PIX' : 'Ver Planos'"></button>
   </div>
 
   <!-- 5. APLICAÇÃO PRINCIPAL -->
@@ -359,7 +360,7 @@
             <div class="flex-1 overflow-hidden">
               <h4 class="text-sm font-black text-white truncate" x-text="item.endereco"></h4>
               <p class="text-[11px] text-gray-400 truncate mt-0.5 font-mono" x-text="item.codigo_rastreio"></p>
-              <div class="flex gap-2 mt-1.5">
+              <div class="flex flex-wrap gap-2 mt-1.5">
                 <template x-if="item.parada_shopee && Number(item.parada_shopee) > 0 && !(typeof item.parada_shopee === 'string' && item.parada_shopee.includes('+'))">
                   <div class="flex gap-2">
                     <span class="text-[10px] bg-gray-900 border border-gray-700 px-2 py-0.5 rounded-md text-gray-300 font-bold" x-text="`Ordem: ${formatarParada(item.ordem_shopee)}`"></span>
@@ -369,6 +370,7 @@
                 <template x-if="!item.parada_shopee || Number(item.parada_shopee) <= 0 || item.parada_shopee === '-' || (typeof item.parada_shopee === 'string' && item.parada_shopee.includes('+'))">
                   <span class="text-[10px] bg-[#1c2430] border border-orange-500/60 px-2.5 py-0.5 rounded-md text-white font-black font-mono tracking-wider" x-text="`Final: ${item.codigo_rastreio ? item.codigo_rastreio.slice(-4) : '----'}`"></span>
                 </template>
+                <span x-show="item.alerta_pnr" class="badge-pnr-card">🚨 PNR</span>
               </div>
             </div>
           </div>
@@ -578,8 +580,12 @@
                 </div>
               </template>
 
-              <!-- TAGS VISUAIS DINÂMICAS + NÚMERO APROXIMADO S/N + AVISO FORA DA SACOLA -->
+              <!-- TAGS VISUAIS DINÂMICAS + PNR + Nº APROXIMADO S/N + FORA DA SACOLA -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
+                <template x-if="item.alerta_pnr">
+                  <span class="badge-pnr-card" x-text="`🚨 ALERTA PNR (${item.pnr_total || 1}x)${item.pnr_complementos ? ' • ' + item.pnr_complementos : ''}`"></span>
+                </template>
+
                 <template x-if="item.is_volumoso">
                   <span class="badge-fora-sacola js-no-drag" @click.stop="abrirModalVolumoso(item)">
                     <span>📦</span>
@@ -662,6 +668,18 @@
               <span class="text-[10px] bg-orange-950 text-orange-400 border border-orange-800 px-2.5 py-1 rounded-full font-mono font-black shrink-0 whitespace-nowrap" x-text="`${entregasNoBairroRestantes} no bairro`"></span>
             </div>
 
+            <!-- 🚨 BANNER DE ALERTA DE PNR NA RUA -->
+            <div x-show="entregaAtual.alerta_pnr" class="banner-pnr-alerta space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs font-black uppercase tracking-wider">
+                <span class="flex items-center gap-2">
+                  <span class="text-xl shrink-0">🚨</span>
+                  <span x-text="(entregaAtual.pnr_total || 1) >= 2 ? 'ALTO ÍNDICE DE PNR NESTE ENDEREÇO!' : 'ATENÇÃO: REGISTRO DE PNR NO ENDEREÇO'"></span>
+                </span>
+                <span class="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-mono shrink-0" x-text="`${entregaAtual.pnr_total || 1}x`"></span>
+              </div>
+              <p class="text-xs font-bold pl-7" x-text="`${entregaAtual.pnr_complementos ? 'Unidade: ' + entregaAtual.pnr_complementos + ' • ' : ''}${entregaAtual.pnr_motivos || 'Exija foto legível / assinatura ou avalie devolução no Hub.'}`"></p>
+            </div>
+
             <!-- 📦 BANNER DE ALERTA DE OBJETO VOLUMOSO NA RUA -->
             <div x-show="entregaAtual.is_volumoso" class="banner-volumoso-alerta space-y-1">
               <div class="flex items-center gap-2 text-xs font-black text-orange-300 uppercase tracking-wider">
@@ -712,10 +730,10 @@
               </div>
             </template>
 
-            <!-- ALERTA DE MÚLTIPLOS PACOTES NO MESMO ENDEREÇO EXATO -->
+            <!-- CARD AMARELO: MÚLTIPLOS PACOTES NO EXATO MESMO ENDEREÇO (ÚNICOS QUE PODEM DAR BAIXA JUNTOS) -->
             <div x-show="pacotesMesmoLocal.length > 1" class="bg-yellow-500/10 border-2 border-yellow-500/60 rounded-2xl p-4 space-y-2.5">
               <p class="text-sm font-black text-yellow-400 flex items-center gap-2 leading-none">
-                <span class="text-lg">⚠️</span> ATENÇÃO: HÁ <span class="text-base underline" x-text="pacotesMesmoLocal.length"></span> PACOTES NESTE ENDEREÇO!
+                <span class="text-lg">⚠️</span> ATENÇÃO: HÁ <span class="text-base underline" x-text="pacotesMesmoLocal.length"></span> PACOTES NESTE MESMO ENDEREÇO!
               </p>
               <div class="space-y-2 pt-1">
                 <template x-for="p in pacotesMesmoLocal" :key="p.id">
@@ -730,11 +748,38 @@
               </div>
             </div>
 
-            <!-- ENDEREÇO DA ENTREGA + TAG Nº APROXIMADO S/N -->
+            <!-- CARD AZUL: OUTROS ENDEREÇOS DA MESMA PARADA SPX (BAIXA SEMPRE SEPARADA) -->
+            <div x-show="pacotesMesmaParadaOutrosEnderecos.length > 0" class="card-mesma-parada-azul space-y-2">
+              <p class="text-xs font-black text-cyan-300 flex items-center justify-between gap-2 leading-tight">
+                <span>📍 MESMA PARADA SPX #<span x-text="formatarParada(entregaAtual.parada_shopee)"></span> (<span x-text="pacotesMesmaParadaOutrosEnderecos.length"></span> outro(s) endereço(s))</span>
+                <span class="text-[9px] bg-cyan-600 text-white px-2 py-0.5 rounded uppercase shrink-0">Baixa Separada</span>
+              </p>
+              <div class="space-y-1.5">
+                <template x-for="op in pacotesMesmaParadaOutrosEnderecos" :key="op.id">
+                  <div @click="irParaEntregaDireta(op)" class="bg-cyan-500/15 border border-cyan-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer active:scale-[0.99] transition">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <span class="text-orange-400 font-black font-mono" x-text="`Canetão #${op.ordem_entrega}`"></span>
+                        <span class="text-cyan-200 font-mono text-[10px]" x-text="`Final ${op.codigo_rastreio ? op.codigo_rastreio.slice(-4) : '----'}`"></span>
+                      </div>
+                      <p class="text-white font-bold text-[11px] truncate mt-0.5" x-text="limparEnderecoVisual(op.endereco)"></p>
+                    </div>
+                    <span class="text-[10px] font-black text-cyan-300 shrink-0">Ver →</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- ENDEREÇO DA ENTREGA + TAG Nº APROXIMADO S/N + BOTÃO REPORTAR PNR -->
             <div class="space-y-1.5 pt-1">
-              <div x-show="entregaAtual.numero && String(entregaAtual.numero).startsWith('~')" class="inline-flex items-center gap-1.5 bg-cyan-500/15 text-cyan-300 border border-cyan-500/50 px-2.5 py-1 rounded-xl font-black text-xs font-mono">
-                <span>📍</span>
-                <span x-text="`Altura Aproximada na Via: Nº ${entregaAtual.numero}`"></span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div x-show="entregaAtual.numero && String(entregaAtual.numero).startsWith('~')" class="inline-flex items-center gap-1.5 bg-cyan-500/15 text-cyan-300 border border-cyan-500/50 px-2.5 py-1 rounded-xl font-black text-xs font-mono">
+                  <span>📍</span>
+                  <span x-text="`Altura Aproximada: Nº ${entregaAtual.numero}`"></span>
+                </div>
+                <button @click="abrirModalReportarPNR(entregaAtual)" class="ml-auto bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/50 px-2.5 py-1 rounded-xl font-black text-[11px] active:scale-95 transition flex items-center gap-1" title="Marcar endereço com PNR">
+                  <span>🚨</span> Reportar PNR
+                </button>
               </div>
               <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight break-words" x-text="entregaAtual.endereco"></h2>
               <p class="text-lg sm:text-xl text-gray-200 font-black" x-text="`${entregaAtual.bairro} - ${entregaAtual.cidade}`"></p>
@@ -765,7 +810,7 @@
           </div>
         </template>
 
-        <!-- TELA DE ROTA 100% CONCLUÍDA COM GPS PARA VOLTA PRA CASA E MODO WAZE LIVRE -->
+        <!-- TELA DE ROTA 100% CONCLUÍDA -->
         <template x-if="!entregaAtual && entregas.length > 0 && naoEntregues.length === 0">
           <div class="text-center py-10 space-y-5 bg-[#121824] rounded-3xl p-6 border border-gray-800 shadow-2xl mt-2">
             <span class="text-6xl block">🏁</span>
@@ -830,7 +875,7 @@
         </div>
       </main>
 
-      <!-- MODO 5: HISTÓRICO COM REABRIR E RELATÓRIO PDF -->
+      <!-- MODO 5: HISTÓRICO COM REABRIR E RELATÓRIO PDF / PNR -->
       <main x-show="modo === 'historico'" class="p-4 space-y-4 max-w-4xl mx-auto w-full">
         <div class="flex justify-between items-center">
           <h2 class="text-xl font-black text-orange-500">📜 Histórico de Rotas</h2>
@@ -854,7 +899,7 @@
                   <span>🔄</span> Reabrir Rota
                 </button>
                 <button @click="abrirModalRelatorio(r)" class="flex-1 bg-orange-600/20 hover:bg-orange-600 text-orange-400 hover:text-white text-xs py-3 rounded-xl font-bold border border-orange-500/40 active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
-                  <span>📊</span> Relatório & PDF
+                  <span>📊</span> Relatório, PDF & PNR
                 </button>
                 <button @click="apagarRota(r.id)" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/40 p-3 rounded-xl active:scale-95 transition flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -918,7 +963,7 @@
       <div class="absolute inset-0 w-full h-full z-10" id="mapaNavGL"></div>
 
       <!-- 🏎️ VELOCÍMETRO ERGONÔMICO -->
-      <div class="waze-speed-wrapper" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && entregaNavegacao?.is_volumoso}">
+      <div class="waze-speed-wrapper" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && (entregaNavegacao?.is_volumoso || entregaNavegacao?.alerta_pnr)}">
         <div class="waze-speed-circle" :class="{'alerta-excesso': radarExcessoVelocidade}">
           <span class="text-2xl font-black text-white font-mono leading-none" x-text="velocidadeGPS">0</span>
           <span class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter mt-0.5">km/h</span>
@@ -926,9 +971,9 @@
       </div>
 
       <!-- 🎯 BOTÕES EMPILHADOS À DIREITA (+, SOS, Mira) -->
-      <div class="waze-botoes-laterais" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && entregaNavegacao?.is_volumoso}">
-        <!-- 1. Botão '+' Hub de Ações (Pingo Inteligente + Mão Única + Add Radar) -->
-        <button @click="abrirModalAcoesGPS()" class="btn-pingo-flutuante text-3xl font-black leading-none" title="Ações na Pista (Pino, Mão Única, Radar)">
+      <div class="waze-botoes-laterais" :class="{'com-volumoso': !entregaNavegacao?.is_gps_livre && (entregaNavegacao?.is_volumoso || entregaNavegacao?.alerta_pnr)}">
+        <!-- 1. Botão '+' Hub de Ações (Pingo + Mão Única + Radar + PNR) -->
+        <button @click="abrirModalAcoesGPS()" class="btn-pingo-flutuante text-3xl font-black leading-none" title="Ações na Pista (+)">
           +
         </button>
 
@@ -951,6 +996,17 @@
           <div class="bg-cyan-500/15 border border-cyan-500/50 px-3 py-1.5 rounded-xl flex items-center justify-between text-[11px] text-cyan-300 font-black">
             <span x-text="entregaNavegacao.is_sem_destino ? '📡 MODO COPILOTO • 40 MIL RADARES ATIVOS' : (entregaNavegacao.id === 'gps_casa' ? '🏠 NAVEGAÇÃO PARA CASA • RADARES ATIVOS' : '🧭 GPS LIVRE SPXROTAS • RADARES ATIVOS')"></span>
             <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-black">TELA ACESA</span>
+          </div>
+        </template>
+
+        <!-- 🚨 AVISO DE PNR NO GPS 3D -->
+        <template x-if="entregaNavegacao && !entregaNavegacao.is_gps_livre && entregaNavegacao.alerta_pnr">
+          <div class="bg-red-500/20 border border-red-500 p-2 rounded-xl flex items-center justify-between text-xs text-red-300 font-black">
+            <div class="flex items-center gap-2 truncate">
+              <span class="text-base shrink-0">🚨</span>
+              <span class="truncate" x-text="`${(entregaNavegacao.pnr_total || 1) >= 2 ? 'ALTO ÍNDICE PNR' : 'REGISTRO PNR'}${entregaNavegacao.pnr_complementos ? ' • ' + entregaNavegacao.pnr_complementos : ''}`"></span>
+            </div>
+            <span class="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-mono shrink-0" x-text="`${entregaNavegacao.pnr_total || 1}x`"></span>
           </div>
         </template>
 
@@ -1144,7 +1200,7 @@
 
   </div>
 
-  <!-- MODAL HUB DE AÇÕES DO BOTÃO '+' NO GPS 3D (PINGO + MÃO ÚNICA + ADD RADAR) -->
+  <!-- MODAL HUB DE AÇÕES DO BOTÃO '+' NO GPS 3D (PINGO + MÃO ÚNICA + RADAR + PNR) -->
   <div x-show="modalAcoesGPS" class="fixed inset-0 bg-black/85 z-[700] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-cyan-500/80 rounded-3xl w-full max-w-sm p-5 space-y-3 shadow-2xl text-left" @click.away="fecharModalAcoesGPS()">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
@@ -1158,7 +1214,7 @@
       <div class="space-y-2.5 pt-1">
         <button x-show="entregaNavegacao && !entregaNavegacao.is_gps_livre"
                 @click="corrigirPingoPeloGPS(entregaNavegacao)"
-                class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+                class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black p-3.5 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
           <span class="text-2xl shrink-0">📍</span>
           <div>
             <span class="text-sm font-black block leading-tight">Fixar Portão Aqui (Pingo)</span>
@@ -1166,8 +1222,17 @@
           </div>
         </button>
 
+        <button @click="abrirModalReportarPNR(entregaNavegacao)"
+                class="w-full bg-purple-700 hover:bg-purple-600 text-white font-black p-3.5 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+          <span class="text-2xl shrink-0">🚨</span>
+          <div>
+            <span class="text-sm font-black block leading-tight">Reportar PNR no Endereço</span>
+            <span class="text-[10px] opacity-90 font-medium block mt-0.5">Avisa outros motoristas com alerta sonoro</span>
+          </div>
+        </button>
+
         <button @click="abrirModalMaoUnica()"
-                class="w-full bg-orange-600 hover:bg-orange-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+                class="w-full bg-orange-600 hover:bg-orange-500 text-white font-black p-3.5 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
           <span class="text-2xl shrink-0">🚫</span>
           <div>
             <span class="text-sm font-black block leading-tight">Reportar Mão Única / Contramão</span>
@@ -1176,12 +1241,63 @@
         </button>
 
         <button @click="abrirModalAdicionarRadar()"
-                class="w-full bg-red-600 hover:bg-red-500 text-white font-black p-4 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
+                class="w-full bg-red-600 hover:bg-red-500 text-white font-black p-3.5 rounded-2xl text-left flex items-center gap-3.5 shadow-lg active:scale-95 transition">
           <span class="text-2xl shrink-0">📷</span>
           <div>
             <span class="text-sm font-black block leading-tight">Adicionar Radar Aqui</span>
             <span class="text-[10px] opacity-90 font-medium block mt-0.5">Grava em Drivexps Radares e alerta na hora</span>
           </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REPORTAR PNR NO ENDEREÇO (COM COMPLEMENTO OPCIONAL APTO/BLOCO) -->
+  <div x-show="modalReportarPNR" class="fixed inset-0 bg-black/90 z-[720] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
+    <div class="bg-gray-900 border-2 border-red-500 rounded-3xl w-full max-w-sm p-5 space-y-3.5 shadow-2xl text-left max-h-[90vh] overflow-y-auto" @click.away="fecharModalReportarPNR()">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🚨</span>
+          <div>
+            <h3 class="text-base font-black text-white leading-tight">Alertar Endereço com PNR</h3>
+            <span class="text-[11px] text-red-400 font-bold">Protege você e os colegas na próxima rota</span>
+          </div>
+        </div>
+        <button @click="fecharModalReportarPNR()" class="text-gray-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="text-[10px] font-black uppercase text-gray-400 block mb-1">Endereço / Rua *</label>
+          <input type="text" x-model="pnrAlvoDados && pnrAlvoDados.endereco" placeholder="Nome da rua" class="w-full bg-black border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-black uppercase text-gray-400 block mb-1">Número da Casa/Prédio *</label>
+            <input type="text" x-model="pnrAlvoDados && pnrAlvoDados.numero" placeholder="Ex: 720 ou S/N" class="w-full bg-black border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-mono font-bold">
+          </div>
+          <div>
+            <label class="text-[10px] font-black uppercase text-gray-400 block mb-1">Apto / Bloco (Opcional)</label>
+            <input type="text" x-model="pnrComplementoInput" placeholder="Ex: Apto 1107" class="w-full bg-black border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <label class="text-[10px] font-black uppercase text-gray-400 block">Motivo da Ocorrência:</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" @click="pnrMotivoSelecionado = 'Recebeu e alegou PNR na Shopee'" class="pilula-volumoso" :class="{'selecionada': pnrMotivoSelecionado === 'Recebeu e alegou PNR na Shopee'}">🚨 PNR Confirmado</button>
+            <button type="button" @click="pnrMotivoSelecionado = 'Recusou foto/assinatura na entrega'" class="pilula-volumoso" :class="{'selecionada': pnrMotivoSelecionado === 'Recusou foto/assinatura na entrega'}">📷 Recusou Comprovação</button>
+            <button type="button" @click="pnrMotivoSelecionado = 'Divergência recorrente no local'" class="pilula-volumoso" :class="{'selecionada': pnrMotivoSelecionado === 'Divergência recorrente no local'}">⚠️ Divergência Recorrente</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button @click="fecharModalReportarPNR()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold py-3.5 rounded-2xl text-xs active:scale-95 transition">
+          Cancelar
+        </button>
+        <button @click="salvarReportePNR()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+          🚨 Gravar Alerta PNR
         </button>
       </div>
     </div>
@@ -1227,7 +1343,7 @@
     </div>
   </div>
 
-  <!-- MODAL ADICIONAR RADAR NO PONTO ATUAL (INJETA EM DRIVEXPS RADARES) -->
+  <!-- MODAL ADICIONAR RADAR NO PONTO ATUAL -->
   <div x-show="modalAdicionarRadar" class="fixed inset-0 bg-black/90 z-[710] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-red-500 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalAdicionarRadar()">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
@@ -1332,7 +1448,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO INTELIGENTE DO PINGO (DESVIOS > 450m ATÉ 4km) -->
+  <!-- MODAL DE CONFIRMAÇÃO INTELIGENTE DO PINGO -->
   <div x-show="modalConfirmarPingo" class="fixed inset-0 bg-black/90 z-[700] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl text-left"
          :class="pingoPendenteDados?.ruaBateu ? 'border-emerald-500' : 'border-amber-500'"
@@ -1381,7 +1497,7 @@
     </div>
   </div>
 
-  <!-- MODAL GPS LIVRE / MODO WAZE & COPILOTO RADARES -->
+  <!-- MODAL GPS LIVRE -->
   <div x-show="modalGpsLivre" class="fixed inset-0 bg-black/90 z-[330] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-cyan-500/80 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl text-left" @click.away="fecharModalGpsLivre()">
       
@@ -1679,7 +1795,7 @@
     </div>
   </div>
 
-  <!-- 9. MODAL RESUMO DE IMPORTAÇÃO -->
+  <!-- 9. MODAL RESUMO DE IMPORTAÇÃO (PACOTES + PARADAS + BARRA DE PROGRESSO) -->
   <div x-show="modalResumoImportacao" class="fixed inset-0 bg-black/90 z-[150] flex items-end sm:items-center justify-center p-4 backdrop-blur-sm" x-cloak>
     <div class="bg-gray-900 border-2 border-orange-500/80 rounded-3xl w-full max-w-sm text-center shadow-2xl overflow-hidden pb-6">
       <div class="pt-6 pb-2 flex justify-center">
@@ -1704,20 +1820,40 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-          <span class="text-sm font-bold text-gray-300">Total de Pacotes:</span>
-          <span class="text-3xl font-black text-white font-mono" x-text="pacotesExtraidos.length"></span>
+        <!-- QUANTIDADE DE PACOTES + QUANTIDADE DE PARADAS -->
+        <div class="grid grid-cols-2 gap-2.5 text-center border-b border-gray-800 pb-4">
+          <div class="bg-gray-950 border border-orange-500/50 rounded-2xl p-3">
+            <span class="text-[10px] font-black uppercase text-orange-400 block">Total Pacotes</span>
+            <span class="text-3xl font-black text-white font-mono mt-0.5 block" x-text="pacotesExtraidos.length"></span>
+          </div>
+          <div class="bg-gray-950 border border-cyan-500/50 rounded-2xl p-3">
+            <span class="text-[10px] font-black uppercase text-cyan-400 block">Total Paradas</span>
+            <span class="text-3xl font-black text-white font-mono mt-0.5 block" x-text="totalParadasResumo"></span>
+          </div>
         </div>
+
         <div class="space-y-2 text-xs text-gray-300 font-bold">
           <div>✔ <span x-text="`${Math.ceil(pacotesExtraidos.length / 10)} Sacolas no Método Canetão`"></span></div>
           <div>✔ Varredura contínua sem retornos (elimina a marcha à ré)</div>
         </div>
-        <div class="pt-2 space-y-2">
+
+        <!-- BARRA DE EVOLUÇÃO REAL DURANTE A OTIMIZAÇÃO -->
+        <div x-show="carregandoProcesso" class="space-y-2 bg-gray-950 p-3.5 rounded-2xl border border-orange-500/60" x-cloak>
+          <div class="flex items-center justify-between text-[11px] font-black">
+            <span class="text-orange-400 truncate pr-2" x-text="textoProgressoOtimizacao || 'Otimizando rota...'"></span>
+            <span class="text-white font-mono shrink-0" x-text="`${progressoOtimizacao}%`"></span>
+          </div>
+          <div class="w-full bg-black border border-gray-800 rounded-full h-3.5 p-0.5 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-300 rounded-full transition-all duration-500 ease-out" :style="`width: ${progressoOtimizacao}%`"></div>
+          </div>
+        </div>
+
+        <div class="pt-1 space-y-2">
           <button @click="enviarParaN8N()" :disabled="carregandoProcesso" class="w-full bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white font-black py-4 rounded-2xl text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
             <span x-show="!carregandoProcesso">🗺️ Otimizar Rota SPXrotas</span>
-            <span x-show="carregandoProcesso">⏳ Calculando vias...</span>
+            <span x-show="carregandoProcesso">⏳ Otimizando Rota...</span>
           </button>
-          <button @click="modalResumoImportacao = false; pacotesExtraidos = [];" class="w-full text-xs text-gray-400 hover:text-white font-bold py-2">
+          <button x-show="!carregandoProcesso" @click="modalResumoImportacao = false; pacotesExtraidos = [];" class="w-full text-xs text-gray-400 hover:text-white font-bold py-2">
             Cancelar
           </button>
         </div>
@@ -1725,7 +1861,7 @@
     </div>
   </div>
 
-  <!-- 10. MODAL RELATÓRIO EXECUTIVO & PDF -->
+  <!-- 10. MODAL RELATÓRIO EXECUTIVO & PDF (+ BOTÃO REPORTAR PNR PÓS-ENTREGA) -->
   <div x-show="modalRelatorio" class="fixed inset-0 bg-black/90 z-[160] flex items-end sm:items-center justify-center p-3 sm:p-4 backdrop-blur-md" x-cloak>
     <div class="bg-gray-900 border-2 border-orange-500/80 rounded-3xl w-full max-w-lg text-left shadow-2xl overflow-hidden max-h-[92vh] flex flex-col justify-between" @click.away="modalRelatorio = false">
       <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-gray-950">
@@ -1809,6 +1945,33 @@
                   <span class="text-white font-bold ml-1 truncate" x-text="a.endereco"></span>
                 </div>
                 <span class="text-yellow-300 font-mono font-black shrink-0" x-text="`Final ${a.finalRastreio}`"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- LISTA DE ENTREGAS DA ROTA PARA REPORTAR PNR DIAS DEPOIS -->
+        <div class="bg-gray-950 p-4 rounded-2xl border border-red-500/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-white flex items-center gap-1.5">
+              <span>🚨</span> Auditoria & Reporte de PNR
+            </span>
+            <span class="text-[10px] text-gray-400 font-bold" x-text="`${dadosRelatorio?.listaEntregasAuditadas?.length || 0} pacotes`"></span>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-snug">Caiu algum PNR dias depois? Toque em <strong>🚨 PNR</strong> no endereço abaixo para alertar os próximos dias:</p>
+          <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1 pt-1">
+            <template x-for="ent in dadosRelatorio?.listaEntregasAuditadas || []" :key="ent.id || ent.canetao">
+              <div class="bg-black/50 p-2.5 rounded-xl border border-gray-800 flex items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-orange-400 font-black font-mono" x-text="`#${ent.canetao}`"></span>
+                    <span class="text-white font-bold truncate" x-text="ent.endereco"></span>
+                  </div>
+                  <span class="text-[10px] text-gray-400 font-mono block" x-text="`${ent.bairro || ''} • Final ${ent.finalRastreio} • ${ent.status}`"></span>
+                </div>
+                <button @click="abrirModalReportarPNR(ent)" class="bg-red-500/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/50 px-2.5 py-1.5 rounded-lg font-black text-[10px] shrink-0 active:scale-95 transition">
+                  🚨 PNR
+                </button>
               </div>
             </template>
           </div>
@@ -2001,8 +2164,8 @@
       <template x-if="passoTutorial === 7">
         <div class="space-y-3.5">
           <div class="w-16 h-16 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto text-3xl border border-red-500/40">➕</div>
-          <h3 class="text-2xl font-black text-white">Botão + (Pino, Mão Única & Radar)</h3>
-          <p class="text-xs text-gray-300 leading-relaxed">No GPS 3D, toque no botão azul + para fixar o portão exato do cliente, reportar uma rua que virou mão única ou cadastrar um novo radar com 1 toque!</p>
+          <h3 class="text-2xl font-black text-white">Botão + (Pino, PNR, Mão Única & Radar)</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">No GPS 3D, toque no botão azul + para fixar o portão exato do cliente, reportar endereço com PNR, marcar uma rua mão única ou cadastrar um novo radar!</p>
         </div>
       </template>
 
