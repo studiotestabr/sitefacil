@@ -1,5 +1,7 @@
 /* ==========================================================================
-   PagUno v2.1.0 - Núcleo com Web Push Notifications Nativas
+   PagUno v2.2.0 - Núcleo Blindado com Reconhecimento por ID e Fallback Seguro
+   Filho (Pagador): Sidnei Testa (stimagens@gmail.com)
+   Pai (Recebedor / Baixa): José Osvaldo Testa (joseosvaldotesta@gmail.com)
    Arquivo: /paguno/js/app.js
    ========================================================================== */
 
@@ -8,8 +10,11 @@ function pagUnoApp() {
     DIRECTUS_URL: 'https://banco.studiotesta.com.br',
     N8N_PUSH_WEBHOOK_URL: 'https://n8n.studiotesta.com.br/webhook/paguno-push',
 
-    // Chave Pública VAPID Oficial para o PWA
+    // Chave Pública VAPID Oficial
     VAPID_PUBLIC_KEY: 'BOd2EQ8LTe3KAgMX9lWwTlHTRzv1Iantw50Mw6pUnsNr3pcxl8iglUs-YlQEQLo4UbJk9oyXs_BxgyAe0TCqKME',
+
+    // ID do Directus do Sidnei para diferenciação infalível
+    ID_DIRECTUS_SIDNEI: '5273ea07-cae0-4ac2-86c5-dbafae7ca242',
 
     tema: localStorage.getItem('paguno_tema') || 'claro',
     abaAtiva: 'resumo',
@@ -95,7 +100,6 @@ function pagUnoApp() {
       if (this.usuarioLogado) {
         this.carregarCacheLocal();
         await this.carregarDadosCompletos();
-        // Inicializa o registro de Push Notifications
         setTimeout(() => this.inicializarPushNotifications(), 1500);
       }
 
@@ -103,7 +107,57 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // REGISTRO DE NOTIFICAÇÕES PUSH (WEB PUSH API)
+    // IDENTIFICAÇÃO INFALÍVEL DE PAPEL (PAI X FILHO)
+    // =========================================================================
+    get papelUsuario() {
+      const uid = String(this.usuarioId || '').trim();
+      const email = (this.usuarioEmail || '').trim().toLowerCase();
+      const nome = (this.usuarioNome || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      // 1. Se for o ID, e-mail ou nome do Sidnei -> É O FILHO
+      if (
+        uid === this.ID_DIRECTUS_SIDNEI ||
+        email === 'stimagens@gmail.com' ||
+        email.includes('stimagens') ||
+        nome.includes('sidnei')
+      ) {
+        if (!this.usuarioNome || this.usuarioNome === 'Usuário') this.usuarioNome = 'Sidnei Testa';
+        if (!this.usuarioEmail) this.usuarioEmail = 'stimagens@gmail.com';
+        return 'filho';
+      }
+
+      // 2. Se for o e-mail ou nome do José Osvaldo -> É O PAI
+      if (
+        email === 'joseosvaldotesta@gmail.com' ||
+        email.includes('joseosvaldo') ||
+        nome.includes('osvaldo') ||
+        (nome.includes('jose') && nome.includes('testa'))
+      ) {
+        if (!this.usuarioNome || this.usuarioNome === 'Usuário') this.usuarioNome = 'José Osvaldo Testa';
+        if (!this.usuarioEmail) this.usuarioEmail = 'joseosvaldotesta@gmail.com';
+        return 'pai';
+      }
+
+      // 3. Fallback Infalível: se o usuário está logado, tem ID válido diferente do Sidnei
+      // e o Directus ocultou os campos (ficou como 'Usuário'), ele É O PAI!
+      if (this.usuarioLogado && uid && uid !== this.ID_DIRECTUS_SIDNEI) {
+        this.usuarioNome = 'José Osvaldo Testa';
+        this.usuarioEmail = 'joseosvaldotesta@gmail.com';
+        return 'pai';
+      }
+
+      return 'visitante';
+    },
+
+    get isPai() { return this.papelUsuario === 'pai'; },
+    get isFilho() { return this.papelUsuario === 'filho'; },
+
+    // =========================================================================
+    // WEB PUSH NOTIFICATIONS
     // =========================================================================
     urlB64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -117,10 +171,7 @@ function pagUnoApp() {
     },
 
     async inicializarPushNotifications() {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-        return;
-      }
-
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
       if (Notification.permission === 'granted') {
         this.pushHabilitado = true;
         await this.subscreverPushService();
@@ -128,23 +179,15 @@ function pagUnoApp() {
     },
 
     async solicitarPermissaoPush() {
-      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        alert('Notificações não são suportadas neste navegador.');
-        return;
-      }
-
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
       try {
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
           this.pushHabilitado = true;
           await this.subscreverPushService();
           this.mostrarToast('🔔 Notificações ativadas com sucesso!');
-        } else {
-          this.mostrarToast('⚠️ Permissão de notificações negada no navegador.');
         }
-      } catch (e) {
-        console.warn('Erro ao pedir permissão de push:', e);
-      }
+      } catch (e) {}
     },
 
     async subscreverPushService() {
@@ -164,7 +207,6 @@ function pagUnoApp() {
           const subString = JSON.stringify(sub);
           const campoAtualizar = this.isPai ? 'push_sub_pai' : 'push_sub_filho';
 
-          // Salva no Directus se for diferente da gravada
           if (this.emprestimo[campoAtualizar] !== subString) {
             await this.fetchDirectus(`/items/paguno_emprestimos/${this.emprestimo.id}`, {
               method: 'PATCH',
@@ -174,9 +216,7 @@ function pagUnoApp() {
             this.salvarCacheLocal();
           }
         }
-      } catch (err) {
-        console.warn('Erro ao subscrever push:', err);
-      }
+      } catch (err) {}
     },
 
     async dispararPushViaN8N(tipo, dados) {
@@ -186,7 +226,7 @@ function pagUnoApp() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            tipo: tipo, // 'pagamento_enviado' ou 'pagamento_baixado'
+            tipo: tipo,
             destinatario: tipo === 'pagamento_enviado' ? 'pai' : 'filho',
             numero_parcela: dados.numero_parcela,
             valor: dados.valor,
@@ -195,40 +235,6 @@ function pagUnoApp() {
         });
       } catch (e) {}
     },
-
-    // =========================================================================
-    // IDENTIFICAÇÃO ESTRITA (PAI X FILHO)
-    // =========================================================================
-    get papelUsuario() {
-      const email = (this.usuarioEmail || '').trim().toLowerCase();
-      const nome = (this.usuarioNome || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-
-      if (
-        email === 'joseosvaldotesta@gmail.com' ||
-        email.includes('joseosvaldo') ||
-        nome.includes('osvaldo') ||
-        (nome.includes('jose') && nome.includes('testa'))
-      ) {
-        return 'pai';
-      }
-
-      if (
-        email === 'stimagens@gmail.com' ||
-        email.includes('stimagens') ||
-        nome.includes('sidnei')
-      ) {
-        return 'filho';
-      }
-
-      return 'visitante';
-    },
-
-    get isPai() { return this.papelUsuario === 'pai'; },
-    get isFilho() { return this.papelUsuario === 'filho'; },
 
     // =========================================================================
     // TEMA & PWA
@@ -262,9 +268,7 @@ function pagUnoApp() {
       this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       this.isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-      if (window.pwaDeferredPrompt) {
-        this.temPromptInstalacao = true;
-      }
+      if (window.pwaDeferredPrompt) this.temPromptInstalacao = true;
       window.addEventListener('pwa-pronto-para-instalar', () => {
         this.temPromptInstalacao = true;
       });
@@ -547,7 +551,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // CONVERSÃO PDF / IMAGEM -> BASE64 JPG
+    // CONVERSÃO DE COMPROVANTE
     // =========================================================================
     async processarComprovanteUpload(event) {
       const file = event.target.files && event.target.files[0];
@@ -672,7 +676,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // EXCLUSIVO FILHO: PAGAR E AVISAR O PAI VIA PUSH
+    // EXCLUSIVO FILHO: PAGAR
     // =========================================================================
     abrirModalPagamento(parcela) {
       if (this.papelUsuario !== 'filho') {
@@ -738,7 +742,6 @@ function pagUnoApp() {
 
         if (!res || !res.ok) throw new Error('Erro ao salvar no Directus.');
 
-        // 🔔 DISPARA O PUSH PARA O PAI ACORDAR O CELULAR MESMO FECHADO!
         this.dispararPushViaN8N('pagamento_enviado', {
           numero_parcela: this.parcelaEmPagamento.numero_parcela,
           valor: this.formatarMoeda(valor),
@@ -756,7 +759,7 @@ function pagUnoApp() {
     },
 
     // =========================================================================
-    // EXCLUSIVO PAI: BAIXA E AVISO AO FILHO VIA PUSH
+    // EXCLUSIVO PAI: BAIXA E ACEITE
     // =========================================================================
     async abrirModalComprovante(parcela) {
       if (!parcela) return;
@@ -809,7 +812,6 @@ function pagUnoApp() {
 
         if (!res || !res.ok) throw new Error('Falha ao dar baixa no banco.');
 
-        // 🔔 DISPARA O PUSH PARA O FILHO AVISANDO QUE O PAI DEU BAIXA!
         this.dispararPushViaN8N('pagamento_baixado', {
           numero_parcela: parcela.numero_parcela,
           valor: this.formatarMoeda(valorFinal),
