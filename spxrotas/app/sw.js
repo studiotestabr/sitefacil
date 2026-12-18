@@ -4,7 +4,7 @@
    Arquivo: /spxrotas/app/sw.js
    ========================================================================== */
 
-const CACHE_NAME = 'spxrotas-v9.6.0';
+const CACHE_NAME = 'spxrotas-v9.7.0';
 const SHARED_CACHE_NAME = 'spxrotas-shared-files';
 
 // Recursos essenciais para inicialização offline (versões 100% alinhadas com index.html)
@@ -15,9 +15,9 @@ const RECURSOS_ESSENCIAIS = [
   './icon-192.png',
   './icon-512.png',
   './splash.jpg',
-  './css/styles.css?v=9.6.0',
-  './js/app.js?v=9.6.0',
-  './js/relatorio.js?v=9.6.0'
+  './css/styles.css?v=9.7.0',
+  './js/app.js?v=9.7.0',
+  './js/relatorio.js?v=9.7.0'
 ];
 
 // 1. INSTALAÇÃO DO SERVICE WORKER
