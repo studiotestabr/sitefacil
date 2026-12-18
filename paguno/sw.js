@@ -11,8 +11,8 @@ const RECURSOS_ESSENCIAIS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './css/styles.css?v=2.0.0',
-  './js/app.js?v=2.1.0'
+  './css/styles.css?v=1.0.0',
+  './js/app.js?v=2.4.0'
 ];
 
 // 1. INSTALAÇÃO DO SERVICE WORKER
