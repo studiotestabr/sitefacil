@@ -1,14 +1,12 @@
 /* ==========================================================================
-   SPXrotas Pro v3.6.1 - Núcleo Mestre Reativo Oficial
-   Padrão Claro (Dia / Sol / Guidão de Moto) no App, Mapa 2D e GPS 3D Voyager,
-   Parser Inteligente de Endereços em 3 Camadas (Sem Vírgula / Ruas Numeradas / S/N),
-   Hub '+' no GPS 3D com Congelamento de Coordenada (Pingo + Mão Única + Add Radar),
-   Bloqueio Estrito de Assinatura Vencida (App + Banco), GPS Ao Vivo da Frota,
-   Isolamento Estrito por user_created, Motorista Nome/Telefone, Interpolação Métrica,
-   Volumosos com Voz, Radares Otimizados, Pinagem Inteligente em 3 Camadas,
-   GPS Pós-Rota, Swipe Lateral na Aba Rua, Economia de Bateria, Status Conferido
-   no Banco, Reordenação por Toque, Recálculo Silencioso (Waze) com Bearing,
-   Trava Botão Voltar Android, Renovação de Sessão Directus & Sync Blindado
+   SPXrotas Pro v3.7.0 - Núcleo Mestre Reativo Oficial
+   Padrão Claro (Dia / Sol / Guidão de Moto), Parser Inteligente em 3 Camadas,
+   Sistema PNR Completo (2 Níveis de Voz + Apto/Bloco + '+' GPS + Histórico),
+   Agrupamento Distinto de Mesma Parada SPX (Sem Baixa Conjunta),
+   Total de Paradas + Barra de Progresso na Otimização,
+   Baixa Instantânea Optimistic UI (Sem Travamento / Anti-Duplo-Toque),
+   Bipador Ultra-Rápido 720p Sequencial, Nome Real da Rua via OSRM /nearest,
+   Hub '+' no GPS 3D com Snapshot, Bloqueio Estrito de Vencidos & Sync Offline
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -42,10 +40,29 @@ function spxRotasApp() {
     modalAcoesGPS: false,
     modalMaoUnica: false,
     modalAdicionarRadar: false,
+    modalReportarPNR: false,
     novoRadarTipo: 'fixo',
     salvandoAcaoGPS: false,
     acaoGPSCoordSnapshot: null,
     dadosRelatorio: null,
+
+    // Barra de Progresso na Otimização da Rota
+    progressoOtimizacao: 0,
+    textoProgressoOtimizacao: '',
+    _timerProgressoOtimizacao: null,
+
+    // Trava Anti-Duplo-Toque & Cache Debounced (Fim dos Travamentos)
+    _ultimoClickBaixaMs: 0,
+    _processandoBaixa: false,
+    _cacheSaveTimer: null,
+    _syncAuxBipTimer: null,
+
+    // Sistema de Alertas PNR (Pedido Não Recebido)
+    listaPnrs: [],
+    pnrAlvoDados: null,
+    pnrComplementoInput: '',
+    pnrMotivoSelecionado: 'Recebeu e alegou PNR na Shopee',
+    alertaPnrProximidadeFalado: false,
 
     // Controle da Trava do Botão Voltar (Android) & Keep-Alive de Sessão
     _travaVoltarInstalada: false,
@@ -178,6 +195,10 @@ function spxRotasApp() {
     _ultimaCamLat: null,
     _ultimaCamLng: null,
     _ultimaCamBearing: null,
+    _ultimaRuaRealLat: null,
+    _ultimaRuaRealLng: null,
+    _ultimoRuaRealTs: 0,
+    _buscandoRuaReal: false,
     watchPositionId: null,
     instrucaoAtual: 'Calculando melhor trajeto...',
     distanciaProximaManobra: '',
@@ -218,11 +239,12 @@ function spxRotasApp() {
     wakeLockSentinel: null,
     wakeLockAtivo: false,
 
-    // 11. BIPADOR DE SACOLAS COM VOZ (NOVO LAYOUT FOTO 1 + LIMITE 20-30CM)
+    // 11. BIPADOR DE SACOLAS COM VOZ (SEQUENCIAL 720p + LIMITE 20-30CM)
     streamCameraBipador: null,
     cameraFacingMode: 'environment',
     lanternaAtiva: false,
-    intervaloScanBipador: null,
+    _scanBipadorAtivo: false,
+    _timerBipadorLoop: null,
     statusTextoBipador: '🎯 Enquadre a etiqueta (20-30cm)',
     ultimoPacoteBipado: null,
     detectorCodigoBarras: null,
@@ -417,6 +439,10 @@ function spxRotasApp() {
       }
       if (this.menuAberto) {
         this.menuAberto = false;
+        return;
+      }
+      if (this.modalReportarPNR) {
+        this.fecharModalReportarPNR();
         return;
       }
       if (this.modalAdicionarRadar) {
@@ -1213,7 +1239,7 @@ function spxRotasApp() {
         this.entregas[idx].nota_volumoso = p.nota_volumoso;
       }
 
-      this.salvarCacheLocal();
+      this.salvarCacheLocalAgendado();
       this.sincronizarEstadoAuxiliarRota(true);
 
       const fala = `Volumoso anotado! Guardado em: ${p.nota_local}!`;
@@ -1238,7 +1264,7 @@ function spxRotasApp() {
         delete this.entregas[idx].nota_volumoso;
       }
 
-      this.salvarCacheLocal();
+      this.salvarCacheLocalAgendado();
       this.sincronizarEstadoAuxiliarRota(true);
       this.fecharModalVolumoso();
       if ('vibrate' in navigator) navigator.vibrate(40);
@@ -1279,7 +1305,7 @@ function spxRotasApp() {
       if (item.status === 'pendente' || !item.status) {
         this.atualizarStatus(item.id, 'conferido');
       } else {
-        this.salvarCacheLocal();
+        this.salvarCacheLocalAgendado();
       }
 
       this.sincronizarEstadoAuxiliarRota(true);
@@ -1613,7 +1639,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // HUB '+' NO GPS 3D (PINGO INTELIGENTE + MÃO ÚNICA + ADICIONAR RADAR)
+    // HUB '+' NO GPS 3D (PINGO INTELIGENTE + MÃO ÚNICA + RADAR + ALERTA PNR)
     // =========================================================================
     abrirModalAcoesGPS() {
       const dir = (this.ultimoHeadingEmMovimento !== null)
@@ -1621,7 +1647,6 @@ function spxRotasApp() {
         : (this.headingAtual !== null && !isNaN(this.headingAtual) ? this.headingAtual : 0);
       const rua = (this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || 'Via Monitorada').slice(0, 120);
 
-      // Congela coordenada, direção e via no exato milissegundo do toque no '+'
       if (this.ultimaLatCarro && this.ultimaLngCarro) {
         this.acaoGPSCoordSnapshot = {
           lat: Number(this.ultimaLatCarro),
@@ -1867,6 +1892,189 @@ function spxRotasApp() {
     },
 
     // =========================================================================
+    // SISTEMA PNR (REGISTRO, CACHE OFFLINE, CRUZAMENTO E VOZ EM 2 NÍVEIS)
+    // =========================================================================
+    carregarPnrsDoCacheOffline() {
+      const cache = localStorage.getItem('spxrotas_pnr_cache');
+      if (cache) {
+        try {
+          const parsed = JSON.parse(cache);
+          if (Array.isArray(parsed)) this.listaPnrs = parsed;
+        } catch (e) {}
+      }
+    },
+
+    async carregarPnrsDoBanco() {
+      this.carregarPnrsDoCacheOffline();
+      if (!navigator.onLine || !this.usuarioLogado) {
+        this.aplicarAlertasPnrNaCarga(this.entregas);
+        return;
+      }
+      try {
+        const res = await this.fetchDirectus('/items/spxrotas_pnr?filter[status][_eq]=ativo&sort=-id&limit=2000');
+        if (res && res.ok) {
+          const d = await res.json();
+          if (Array.isArray(d?.data)) {
+            this.listaPnrs = d.data;
+            localStorage.setItem('spxrotas_pnr_cache', JSON.stringify(this.listaPnrs));
+            this.aplicarAlertasPnrNaCarga(this.entregas);
+          }
+        }
+      } catch (e) {
+        this.aplicarAlertasPnrNaCarga(this.entregas);
+      }
+    },
+
+    aplicarAlertasPnrNaCarga(lista) {
+      if (!Array.isArray(lista) || lista.length === 0) return;
+      const pnrs = this.listaPnrs || [];
+      if (pnrs.length === 0) return;
+
+      const dicRuas = this.obterRuasLimpasDaCarga(lista);
+
+      lista.forEach(item => {
+        const infoItem = this.extrairRuaENumero(item, dicRuas);
+        if (!infoItem.rua) return;
+
+        const autoresUnicos = new Set();
+        const complementosSet = new Set();
+        const motivosSet = new Set();
+
+        pnrs.forEach(p => {
+          const ruaPnr = this.normalizarLogradouro(p.rua_normalizada || (p.endereco_original || '').split(',')[0]);
+          const cidPnr = this.normalizarTextoBasico(p.cidade || '');
+          if (!ruaPnr || ruaPnr !== infoItem.rua) return;
+          if (infoItem.cidade && cidPnr && cidPnr !== infoItem.cidade) return;
+
+          let bateu = false;
+          const numPnr = String(p.numero || '').replace(/^~/, '').trim();
+
+          if (!infoItem.isSN && infoItem.numero && numPnr && !/s\s*\/?\s*n/i.test(numPnr)) {
+            if (infoItem.numero === numPnr) {
+              if (item.latitude && item.longitude && p.latitude && p.longitude) {
+                const dist = this.calcularDistancia(Number(item.latitude), Number(item.longitude), Number(p.latitude), Number(p.longitude));
+                if (dist <= 500) bateu = true;
+              } else {
+                bateu = true;
+              }
+            }
+          } else if (item.latitude && item.longitude && p.latitude && p.longitude) {
+            const dist = this.calcularDistancia(Number(item.latitude), Number(item.longitude), Number(p.latitude), Number(p.longitude));
+            if (dist <= 30) bateu = true;
+          }
+
+          if (bateu) {
+            const autorKey = p.reportado_por ? String(p.reportado_por) : `reg_${p.id || Math.random()}`;
+            autoresUnicos.add(autorKey);
+            if (p.complemento && String(p.complemento).trim()) complementosSet.add(String(p.complemento).trim());
+            if (p.motivo && String(p.motivo).trim()) motivosSet.add(String(p.motivo).trim());
+          }
+        });
+
+        const totalRelatos = autoresUnicos.size;
+        if (totalRelatos > 0) {
+          item.alerta_pnr = true;
+          item.pnr_total = totalRelatos;
+          item.pnr_complementos = Array.from(complementosSet).join(', ');
+          item.pnr_motivos = Array.from(motivosSet).join(' • ');
+        } else {
+          item.alerta_pnr = false;
+          item.pnr_total = 0;
+          item.pnr_complementos = '';
+          item.pnr_motivos = '';
+        }
+      });
+    },
+
+    abrirModalReportarPNR(itemOrigem = null) {
+      this.modalAcoesGPS = false;
+      const snap = this.acaoGPSCoordSnapshot;
+
+      if (itemOrigem && !itemOrigem.is_gps_livre) {
+        const info = this.extrairRuaENumero(itemOrigem);
+        this.pnrAlvoDados = {
+          endereco: itemOrigem.endereco || '',
+          numero: info.numero || (itemOrigem.numero && !String(itemOrigem.numero).startsWith('~') ? itemOrigem.numero : 'S/N'),
+          bairro: itemOrigem.bairro || '',
+          cidade: itemOrigem.cidade || '',
+          latitude: itemOrigem.latitude || snap?.lat || this.ultimaLatCarro || '',
+          longitude: itemOrigem.longitude || snap?.lng || this.ultimaLngCarro || ''
+        };
+      } else {
+        const ruaAtual = snap?.rua || this.nomeRuaAtualCarro || this.nomeRuaPisoAtual || '';
+        this.pnrAlvoDados = {
+          endereco: ruaAtual ? `${ruaAtual}` : '',
+          numero: '',
+          bairro: '',
+          cidade: this.entregaNavegacao?.cidade || 'Mongaguá',
+          latitude: snap?.lat || this.ultimaLatCarro || '',
+          longitude: snap?.lng || this.ultimaLngCarro || ''
+        };
+      }
+
+      this.pnrComplementoInput = '';
+      this.pnrMotivoSelecionado = 'Recebeu e alegou PNR na Shopee';
+      this.modalReportarPNR = true;
+    },
+
+    fecharModalReportarPNR() {
+      this.modalReportarPNR = false;
+      this.pnrAlvoDados = null;
+      this.acaoGPSCoordSnapshot = null;
+    },
+
+    salvarReportePNR() {
+      if (!this.pnrAlvoDados) return;
+      const endDigitado = String(this.pnrAlvoDados.endereco || '').trim();
+      if (!endDigitado || endDigitado.length < 3) {
+        alert('Informe o endereço da ocorrência de PNR.');
+        return;
+      }
+
+      const numDigitado = String(this.pnrAlvoDados.numero || '').trim();
+      const endCompleto = (numDigitado && !endDigitado.includes(','))
+        ? `${endDigitado}, ${numDigitado}`
+        : endDigitado;
+
+      const info = this.extrairRuaENumero({
+        endereco: endCompleto,
+        numero: numDigitado,
+        cidade: this.pnrAlvoDados.cidade || ''
+      });
+
+      const numFinal = info.numero || numDigitado || 'S/N';
+      const compFinal = (this.pnrComplementoInput || '').trim();
+      const latFinal = this.pnrAlvoDados.latitude ? String(Number(this.pnrAlvoDados.latitude).toFixed(7)) : '';
+      const lngFinal = this.pnrAlvoDados.longitude ? String(Number(this.pnrAlvoDados.longitude).toFixed(7)) : '';
+
+      const registro = {
+        rua_normalizada: info.rua || this.normalizarLogradouro(endDigitado),
+        numero: numFinal,
+        complemento: compFinal || null,
+        cidade: info.cidade || this.normalizarTextoBasico(this.pnrAlvoDados.cidade || 'brasil'),
+        endereco_original: endCompleto,
+        bairro: this.pnrAlvoDados.bairro || '',
+        latitude: latFinal,
+        longitude: lngFinal,
+        motivo: this.pnrMotivoSelecionado || 'PNR Confirmado',
+        reportado_por: this.usuarioId || 'motorista_app',
+        status: 'ativo'
+      };
+
+      // Atualiza imediatamente em memória e no cache offline
+      this.listaPnrs.unshift({ id: `local_${Date.now()}`, ...registro });
+      localStorage.setItem('spxrotas_pnr_cache', JSON.stringify(this.listaPnrs));
+      this.aplicarAlertasPnrNaCarga(this.entregas);
+
+      // Envia para o Directus (tabela spxrotas_pnr) em segundo plano
+      this.enfileirarSincronizacao('POST', '/items/spxrotas_pnr', registro);
+
+      this.fecharModalReportarPNR();
+      if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
+      this.mostrarToast('🚨 Alerta PNR gravado para este endereço!', 3200);
+    },
+
+    // =========================================================================
     // PINGO INTELIGENTE EM 3 CAMADAS (RESOLVE DESVIOS > 450m SEM ABRIR BRECHA)
     // =========================================================================
     async corrigirPingoPeloGPS(entrega) {
@@ -1982,7 +2190,7 @@ function spxRotasApp() {
       if (idx !== -1) {
         this.entregas[idx].latitude = novaLat;
         this.entregas[idx].longitude = novaLng;
-        this.salvarCacheLocal();
+        this.salvarCacheLocalAgendado();
       }
 
       this.enfileirarSincronizacao('PATCH', `/items/entregas/${entrega.id}`, { latitude: novaLat, longitude: novaLng });
@@ -2008,7 +2216,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // BIPADOR DE SACOLAS COM VOZ (LIMITE DE DISTÂNCIA 20-30CM + RESUMO FINAL)
+    // BIPADOR DE SACOLAS COM VOZ (ULTRA-RÁPIDO 720p + LOOP SEQUENCIAL)
     // =========================================================================
     async abrirBipadorVoz() {
       if (!this.entregas || this.entregas.length === 0) {
@@ -2034,7 +2242,7 @@ function spxRotasApp() {
 
       setTimeout(() => {
         this.iniciarCameraBipador();
-      }, 250);
+      }, 200);
     },
 
     async iniciarCameraBipador() {
@@ -2047,8 +2255,8 @@ function spxRotasApp() {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: this.cameraFacingMode },
-            width: { ideal: 1920, min: 1280 },
-            height: { ideal: 1080, min: 720 }
+            width: { ideal: 1280, min: 640 },
+            height: { ideal: 720, min: 480 }
           },
           audio: false
         });
@@ -2067,58 +2275,71 @@ function spxRotasApp() {
     },
 
     iniciarLoopLeituraBipador() {
-      if (this.intervaloScanBipador) clearInterval(this.intervaloScanBipador);
+      if (this._timerBipadorLoop) {
+        clearTimeout(this._timerBipadorLoop);
+        this._timerBipadorLoop = null;
+      }
+      this._scanBipadorAtivo = true;
 
       const video = document.getElementById('videoScannerBipador');
-      this.intervaloScanBipador = setInterval(async () => {
-        if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) return;
-        const vw = video.videoWidth || 0;
-        const vh = video.videoHeight || 0;
-        if (!vw || !vh) return;
 
-        if (this.detectorCodigoBarras) {
-          try {
-            const codigos = await this.detectorCodigoBarras.detect(video);
-            if (!codigos || codigos.length === 0) return;
+      const processarFrame = async () => {
+        if (!this._scanBipadorAtivo || this.modo !== 'bipador') return;
 
-            const minDim = Math.min(vw, vh);
-            let melhorCandidato = null;
-            let melhorRazao = 0;
+        if (video && video.readyState === video.HAVE_ENOUGH_DATA && this.detectorCodigoBarras) {
+          const vw = video.videoWidth || 0;
+          const vh = video.videoHeight || 0;
 
-            for (const c of codigos) {
-              const raw = (c.rawValue || '').toUpperCase().trim();
-              if (!raw || raw.length < 4) continue;
+          if (vw > 0 && vh > 0) {
+            try {
+              const codigos = await this.detectorCodigoBarras.detect(video);
+              if (codigos && codigos.length > 0) {
+                const minDim = Math.min(vw, vh);
+                let melhorCandidato = null;
+                let melhorRazao = 0;
 
-              const box = c.boundingBox;
-              if (box && box.width > 0 && box.height > 0) {
-                const cx = box.x + box.width / 2;
-                const cy = box.y + box.height / 2;
+                for (const c of codigos) {
+                  const raw = (c.rawValue || '').toUpperCase().trim();
+                  if (!raw || raw.length < 4) continue;
 
-                const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
-                if (!naMiraCentro) continue;
+                  const box = c.boundingBox;
+                  if (box && box.width > 0 && box.height > 0) {
+                    const cx = box.x + box.width / 2;
+                    const cy = box.y + box.height / 2;
 
-                const maiorLado = Math.max(box.width, box.height);
-                const razao = maiorLado / minDim;
+                    const naMiraCentro = cx >= vw * 0.14 && cx <= vw * 0.86 && cy >= vh * 0.14 && cy <= vh * 0.86;
+                    if (!naMiraCentro) continue;
 
-                const fmt = (c.format || '').toLowerCase();
-                const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
-                const limiarMinimo = is2D ? 0.07 : 0.135;
+                    const maiorLado = Math.max(box.width, box.height);
+                    const razao = maiorLado / minDim;
 
-                if (razao >= limiarMinimo && razao > melhorRazao) {
-                  melhorRazao = razao;
-                  melhorCandidato = raw;
+                    const fmt = (c.format || '').toLowerCase();
+                    const is2D = fmt === 'qr_code' || fmt === 'data_matrix';
+                    const limiarMinimo = is2D ? 0.07 : 0.135;
+
+                    if (razao >= limiarMinimo && razao > melhorRazao) {
+                      melhorRazao = razao;
+                      melhorCandidato = raw;
+                    }
+                  }
+                }
+
+                if (melhorCandidato) {
+                  this.processarLeituraEtiqueta(melhorCandidato);
+                } else if (!this.ultimoPacoteBipado && (Date.now() - this.timestampUltimoBip > 1500)) {
+                  this.statusTextoBipador = '📏 Aproxime a câmera (20 a 30 cm)';
                 }
               }
-            }
-
-            if (melhorCandidato) {
-              this.processarLeituraEtiqueta(melhorCandidato);
-            } else if (!this.ultimoPacoteBipado && (Date.now() - this.timestampUltimoBip > 1500)) {
-              this.statusTextoBipador = '📏 Aproxime a câmera (20 a 30 cm)';
-            }
-          } catch (e) {}
+            } catch (e) {}
+          }
         }
-      }, 120);
+
+        if (this._scanBipadorAtivo && this.modo === 'bipador') {
+          this._timerBipadorLoop = setTimeout(processarFrame, 75);
+        }
+      };
+
+      this._timerBipadorLoop = setTimeout(processarFrame, 75);
     },
 
     processarLeituraEtiqueta(codigo) {
@@ -2143,11 +2364,15 @@ function spxRotasApp() {
         this.salvarConferidosLocal();
 
         if (match.status === 'pendente' || !match.status) {
-          this.atualizarStatus(match.id, 'conferido');
-        } else {
-          this.salvarCacheLocal();
+          match.status = 'conferido';
+          this.enfileirarSincronizacao('PATCH', `/items/entregas/${match.id}`, { status: 'conferido' });
         }
-        this.sincronizarEstadoAuxiliarRota(false);
+
+        this.salvarCacheLocalAgendado();
+        if (this._syncAuxBipTimer) clearTimeout(this._syncAuxBipTimer);
+        this._syncAuxBipTimer = setTimeout(() => {
+          this.sincronizarEstadoAuxiliarRota(false);
+        }, 3500);
 
         this.tocarBipScanner();
         if ('vibrate' in navigator) navigator.vibrate([80, 40, 80]);
@@ -2171,17 +2396,22 @@ function spxRotasApp() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        if (!this.audioContextBipe) {
+          this.audioContextBipe = new AudioCtx();
+        }
+        if (this.audioContextBipe.state === 'suspended') {
+          this.audioContextBipe.resume();
+        }
+        const osc = this.audioContextBipe.createOscillator();
+        const gain = this.audioContextBipe.createGain();
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.audioContextBipe.destination);
         osc.type = 'square';
-        osc.frequency.setValueAtTime(2400, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.09);
+        osc.frequency.setValueAtTime(2400, this.audioContextBipe.currentTime);
+        gain.gain.setValueAtTime(0.25, this.audioContextBipe.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.audioContextBipe.currentTime + 0.08);
+        osc.start(this.audioContextBipe.currentTime);
+        osc.stop(this.audioContextBipe.currentTime + 0.09);
       } catch (e) {}
     },
 
@@ -2204,9 +2434,10 @@ function spxRotasApp() {
     },
 
     pararCameraBipador() {
-      if (this.intervaloScanBipador) {
-        clearInterval(this.intervaloScanBipador);
-        this.intervaloScanBipador = null;
+      this._scanBipadorAtivo = false;
+      if (this._timerBipadorLoop) {
+        clearTimeout(this._timerBipadorLoop);
+        this._timerBipadorLoop = null;
       }
       if (this.streamCameraBipador) {
         try {
@@ -2247,6 +2478,11 @@ function spxRotasApp() {
 
     fecharBipadorVoz(verificarConclusao = false) {
       this.pararCameraBipador();
+      if (this._syncAuxBipTimer) {
+        clearTimeout(this._syncAuxBipTimer);
+        this._syncAuxBipTimer = null;
+      }
+      this.salvarCacheLocal();
       this.modo = 'carregamento';
       this.sincronizarEstadoAuxiliarRota(true);
       if (navigator.onLine) {
@@ -2385,6 +2621,8 @@ function spxRotasApp() {
           } catch (e) {}
         }
 
+        this.aplicarAlertasPnrNaCarga(entregasDaRota);
+
         const moduloRelatorio = window.SPXrotasRelatorio || window.DriveXPSRelatorio;
         if (moduloRelatorio) {
           const telemetriaPassar = isRotaAtiva ? this.telemetria : null;
@@ -2502,7 +2740,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // GETTERS REATIVOS & FILTROS (MÉTODO CANETÃO & CONFERÊNCIA)
+    // GETTERS REATIVOS & FILTROS (MÉTODO CANETÃO, MESMO ENDEREÇO & MESMA PARADA)
     // =========================================================================
     limparEnderecoVisual(end) {
       if (!end) return '';
@@ -2519,6 +2757,22 @@ function spxRotasApp() {
       if (typeof val === 'number' && val < 0) return '+' + Math.abs(val);
       if (typeof val === 'string' && Number(val) < 0) return '+' + Math.abs(Number(val));
       return val;
+    },
+
+    get totalParadasResumo() {
+      const lista = this.pacotesExtraidos || [];
+      if (lista.length === 0) return 0;
+      const dicRuas = this.obterRuasLimpasDaCarga(lista);
+      const chaves = new Set();
+      lista.forEach(p => {
+        const info = this.extrairRuaENumero(p, dicRuas);
+        if (info.rua && !info.isSN && info.numero) {
+          chaves.add(`${info.rua}_${info.numero}_${info.cidade}`);
+        } else {
+          chaves.add(`sn_${Number(p.latitude).toFixed(5)}_${Number(p.longitude).toFixed(5)}`);
+        }
+      });
+      return chaves.size || lista.length;
     },
 
     get entregasOrdenadasParaSacola() {
@@ -2573,6 +2827,18 @@ function spxRotasApp() {
       return lista;
     },
 
+    get pacotesMesmaParadaOutrosEnderecos() {
+      if (!this.entregaAtual) return [];
+      const cur = this.entregaAtual;
+      const paradaCur = Number(cur.parada_shopee);
+      if (!paradaCur || isNaN(paradaCur) || paradaCur <= 0) return [];
+      const dicRuas = this.obterRuasLimpasDaCarga(this.entregas);
+      return this.naoEntregues.filter(e =>
+        Number(e.parada_shopee) === paradaCur &&
+        !this.saoMesmoEnderecoExato(e, cur, dicRuas)
+      );
+    },
+
     get entregasNoBairroRestantes() {
       if (!this.entregaAtual) return 0;
       const bAtual = (this.entregaAtual.bairro || '').toLowerCase().trim();
@@ -2622,7 +2888,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // INICIALIZAÇÃO DO APP (COM TRAVA VOLTAR, KEEP-ALIVE & SYNC CROSS-DEVICE)
+    // INICIALIZAÇÃO DO APP (COM TRAVA VOLTAR, KEEP-ALIVE, PNR & SYNC CROSS-DEVICE)
     // =========================================================================
     limparCacheRotasLocal() {
       this.rotaAtivaId = null;
@@ -2674,6 +2940,7 @@ function spxRotasApp() {
       }, 45000);
 
       this.carregarRadaresDoCacheOffline();
+      this.carregarPnrsDoCacheOffline();
 
       await this.verificarAutenticacao();
 
@@ -2716,6 +2983,7 @@ function spxRotasApp() {
           await this.carregarUltimaRota();
         }
         this.carregarRadaresDoBanco();
+        this.carregarPnrsDoBanco();
         setTimeout(() => this.capturarPosicaoAoVivoSilenciosa(false), 3000);
       } else {
         this.limparCacheRotasLocal();
@@ -2734,6 +3002,7 @@ function spxRotasApp() {
             if (this.rotaAtivaId && this.modo !== 'navegacao' && this.modo !== 'bipador' && (agoraVis - this._ultimoSyncVisibilityMs > 45000)) {
               this._ultimoSyncVisibilityMs = agoraVis;
               await this.carregarEntregasPorId(this.rotaAtivaId);
+              this.carregarPnrsDoBanco();
             }
             if (this.modo !== 'navegacao') {
               this.capturarPosicaoAoVivoSilenciosa(false);
@@ -2760,6 +3029,13 @@ function spxRotasApp() {
       if (this.mapaLeaflet && this.grupoMarcadores) {
         this.desenharPinosERotaNoMapa();
       }
+    },
+
+    salvarCacheLocalAgendado() {
+      if (this._cacheSaveTimer) clearTimeout(this._cacheSaveTimer);
+      this._cacheSaveTimer = setTimeout(() => {
+        this.salvarCacheLocal();
+      }, 300);
     },
 
     salvarCacheLocal() {
@@ -3053,48 +3329,71 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // CONTROLES DE ENTREGA E GRAVAÇÃO COMPLETA NO DIRECTUS
+    // CONTROLES DE ENTREGA INSTANTÂNEOS (OPTIMISTIC UI + ANTI-DUPLO-TOQUE)
     // =========================================================================
-    async reabrirEntrega(item) {
+    reabrirEntrega(item) {
       if (!item) return;
       const statusRetorno = this.idsConferidos.has(item.id) ? 'conferido' : 'pendente';
       item.entregue_em = null;
       item.tempo_atendimento_seg = null;
       this.salvarAuditoriaEntregaLocal(this.rotaAtivaId, item.id, { entregue_em: null, tempo_atendimento_seg: null });
-      await this.atualizarStatus(item.id, statusRetorno, { entregue_em: null, tempo_atendimento_seg: null });
+      this.atualizarStatus(item.id, statusRetorno, { entregue_em: null, tempo_atendimento_seg: null });
       this.entregaSelecionadaId = item.id;
       if ('vibrate' in navigator) navigator.vibrate([40, 40]);
     },
 
-    async pularEntrega(entrega) {
-      await this.atualizarStatus(entrega.id, 'ausente');
-      this.entregaSelecionadaId = null;
-      this.capturarPosicaoAoVivoSilenciosa(false);
-    },
+    pularEntrega(entrega) {
+      if (!entrega) return;
+      const agora = Date.now();
+      if (this._processandoBaixa || (agora - this._ultimoClickBaixaMs < 700)) return;
+      this._ultimoClickBaixaMs = agora;
+      this._processandoBaixa = true;
 
-    async concluirEntrega(entrega) {
-      const dicRuas = this.obterRuasLimpasDaCarga(this.entregas);
-      const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega, dicRuas));
-      if (mesmoLocal.length > 1) {
-        const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
-        const conf = confirm(`Há ${mesmoLocal.length} pacotes neste mesmo endereço (${endCurto}). Deseja marcar TODOS como entregues?`);
-        if (conf) {
-          for (const p of mesmoLocal) { 
-            await this.registrarConclusaoComTelemetria(p, 'entregue');
-          }
-          this.entregaSelecionadaId = null;
-          this.capturarPosicaoAoVivoSilenciosa(false);
-          if ('vibrate' in navigator) navigator.vibrate([40, 30, 40]);
-          return;
-        }
+      try {
+        this.entregaSelecionadaId = null;
+        this.atualizarStatus(entrega.id, 'ausente');
+        if ('vibrate' in navigator) navigator.vibrate(35);
+        setTimeout(() => this.capturarPosicaoAoVivoSilenciosa(false), 100);
+      } finally {
+        setTimeout(() => { this._processandoBaixa = false; }, 350);
       }
-      this.entregaSelecionadaId = null;
-      await this.registrarConclusaoComTelemetria(entrega, 'entregue');
-      this.capturarPosicaoAoVivoSilenciosa(false);
-      if ('vibrate' in navigator) navigator.vibrate(40);
     },
 
-    async registrarConclusaoComTelemetria(entrega, status) {
+    concluirEntrega(entrega) {
+      if (!entrega) return;
+      const agora = Date.now();
+      if (this._processandoBaixa || (agora - this._ultimoClickBaixaMs < 700)) return;
+      this._ultimoClickBaixaMs = agora;
+      this._processandoBaixa = true;
+
+      try {
+        const dicRuas = this.obterRuasLimpasDaCarga(this.entregas);
+        const mesmoLocal = this.naoEntregues.filter(e => this.saoMesmoEnderecoExato(e, entrega, dicRuas));
+
+        if (mesmoLocal.length > 1) {
+          const endCurto = this.limparEnderecoVisual(entrega.endereco) || 'este endereço';
+          const conf = confirm(`Há ${mesmoLocal.length} pacotes neste mesmo endereço (${endCurto}). Deseja marcar TODOS como entregues?`);
+          if (conf) {
+            this.entregaSelecionadaId = null;
+            for (const p of mesmoLocal) {
+              this.registrarConclusaoComTelemetria(p, 'entregue');
+            }
+            if ('vibrate' in navigator) navigator.vibrate([40, 30, 40]);
+            setTimeout(() => this.capturarPosicaoAoVivoSilenciosa(false), 150);
+            return;
+          }
+        }
+
+        this.entregaSelecionadaId = null;
+        this.registrarConclusaoComTelemetria(entrega, 'entregue');
+        if ('vibrate' in navigator) navigator.vibrate(40);
+        setTimeout(() => this.capturarPosicaoAoVivoSilenciosa(false), 150);
+      } finally {
+        setTimeout(() => { this._processandoBaixa = false; }, 350);
+      }
+    },
+
+    registrarConclusaoComTelemetria(entrega, status) {
       const agora = Date.now();
       this.iniciarTelemetriaSeNecessario();
 
@@ -3133,7 +3432,7 @@ function spxRotasApp() {
         tempo_atendimento_seg: tempoAtendimentoSec
       });
 
-      await this.atualizarStatus(entrega.id, status, {
+      this.atualizarStatus(entrega.id, status, {
         entregue_em: entregueEmIso,
         tempo_atendimento_seg: tempoAtendimentoSec
       });
@@ -3141,7 +3440,7 @@ function spxRotasApp() {
       this.sincronizarTelemetriaRotaBanco(restantesAposEsta.length === 0);
     },
 
-    async atualizarStatus(id, novoStatus, dadosExtras = {}) {
+    atualizarStatus(id, novoStatus, dadosExtras = {}) {
       const idx = this.entregas.findIndex(e => e.id === id);
       if (idx !== -1) {
         this.entregas[idx].status = novoStatus;
@@ -3154,31 +3453,14 @@ function spxRotasApp() {
         this.salvarConferidosLocal();
       }
 
-      this.salvarCacheLocal();
+      this.salvarCacheLocalAgendado();
       if (this.modo === 'mapa') this.desenharPinosERotaNoMapa();
 
       const payloadBanco = { status: novoStatus };
       if (dadosExtras.entregue_em !== undefined) payloadBanco.entregue_em = dadosExtras.entregue_em;
       if (dadosExtras.tempo_atendimento_seg !== undefined) payloadBanco.tempo_atendimento_seg = dadosExtras.tempo_atendimento_seg;
 
-      if (navigator.onLine) {
-        try {
-          let res = await this.fetchDirectus(`/items/entregas/${id}`, {
-            method: 'PATCH',
-            body: JSON.stringify(payloadBanco)
-          });
-          if (res && res.ok) return;
-
-          if (res && (res.status === 400 || res.status === 403) && Object.keys(payloadBanco).length > 1) {
-            const resPuro = await this.fetchDirectus(`/items/entregas/${id}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ status: novoStatus })
-            });
-            if (resPuro && resPuro.ok) return;
-          }
-        } catch (e) {}
-      }
-
+      // Enfileira e sincroniza em segundo plano em 0ms (UI instantânea sem travar no 4G)
       this.enfileirarSincronizacao('PATCH', `/items/entregas/${id}`, payloadBanco);
     },
 
@@ -3271,12 +3553,14 @@ function spxRotasApp() {
           iconSize: [28, 28], iconAnchor: [14, 14]
         });
 
+        const badgePnrPopup = p.alerta_pnr ? `<div style="background:#fee2e2;color:#991b1b;font-weight:900;font-size:10px;padding:3px 6px;border-radius:6px;margin-bottom:4px;">🚨 ALERTA PNR (${p.pnr_total || 1}x)</div>` : '';
         const popupContent = `
           <div style="font-family: sans-serif; min-width: 170px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <strong style="color: #ea580c; font-size: 14px;">Canetão #${p.ordem_entrega}</strong>
               <span style="font-size: 10px; background: ${bgSacolaPopup}; color: ${corSacolaPopup}; padding: 2px 6px; border-radius: 4px; font-weight: 700;">Sacola ${Math.ceil(p.ordem_entrega / 10)}</span>
             </div>
+            ${badgePnrPopup}
             <div style="font-size: 12px; font-weight: bold; color: ${corPopupTexto}; margin-bottom: 2px;">${p.endereco}</div>
             <div style="font-size: 10px; color: ${corPopupSub}; margin-bottom: 8px;">${p.bairro} - ${p.cidade}</div>
             <a href="waze://?ll=${p.latitude},${p.longitude}&navigate=yes" style="display: block; background: #ea580c; color: #fff; text-align: center; padding: 6px; border-radius: 8px; font-weight: 900; font-size: 11px; text-decoration: none;">🚗 Abrir no Waze</a>
@@ -3320,7 +3604,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // NAVEGAÇÃO 3D NATIVA (MODO DIA CLARO VOYAGER / NOITE DARK-MATTER)
+    // NAVEGAÇÃO 3D NATIVA (MODO DIA VOYAGER / NOITE + RUA REAL VIA OSRM + PNR)
     // =========================================================================
     falarTexto(texto) {
       if (!this.vozHabilitada || !('speechSynthesis' in window)) return;
@@ -3335,6 +3619,53 @@ function spxRotasApp() {
       this.vozHabilitada = !this.vozHabilitada;
       if (this.vozHabilitada) this.falarTexto('Avisos de voz ativados.');
       else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    },
+
+    textoFalaAlertaPnr(entrega) {
+      if (!entrega || !entrega.alerta_pnr) return '';
+      const total = Number(entrega.pnr_total) || 1;
+      const comp = entrega.pnr_complementos ? ` (${entrega.pnr_complementos})` : '';
+      if (total >= 2) {
+        return `Atenção! Endereço com alto índice de P N R${comp}!`;
+      }
+      return `Atenção: este endereço possui 1 registro de P N R${comp}!`;
+    },
+
+    async atualizarNomeRuaRealOSRM(lat, lng, heading, forcar = false) {
+      if (!navigator.onLine || this._buscandoRuaReal || !lat || !lng) return;
+      const agora = Date.now();
+      const distDesdeUlt = (this._ultimaRuaRealLat && this._ultimaRuaRealLng)
+        ? this.calcularDistancia(this._ultimaRuaRealLat, this._ultimaRuaRealLng, lat, lng)
+        : 999;
+
+      if (!forcar && distDesdeUlt < 40 && (agora - this._ultimoRuaRealTs < 8000)) return;
+      if (forcar && (agora - this._ultimoRuaRealTs < 3500)) return;
+
+      this._buscandoRuaReal = true;
+      this._ultimoRuaRealTs = agora;
+      this._ultimaRuaRealLat = lat;
+      this._ultimaRuaRealLng = lng;
+
+      try {
+        let url = `${this.OSRM_ROUTER_URL}/nearest/v1/driving/${lng},${lat}?number=1`;
+        if (heading !== null && !isNaN(heading) && this.velocidadeGPS >= 4) {
+          const dir = ((Math.round(heading) % 360) + 360) % 360;
+          url += `&bearings=${dir},45`;
+        }
+        const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
+        if (res.ok) {
+          const data = await res.json();
+          const nome = data?.waypoints?.[0]?.name;
+          if (nome && nome.trim() !== '') {
+            this.nomeRuaAtualCarro = nome.trim();
+            const p = document.getElementById('placaRuaCarro');
+            if (p) p.innerText = this.nomeRuaAtualCarro;
+          }
+        }
+      } catch (e) {
+      } finally {
+        this._buscandoRuaReal = false;
+      }
     },
 
     projetarPontoNaRota(lat, lng, headingCarro) {
@@ -3434,6 +3765,9 @@ function spxRotasApp() {
       this._ultimaCamBearing = null;
       this._ultimoRadaresRenderLat = null;
       this._ultimoRadaresRenderLng = null;
+      this._ultimaRuaRealLat = null;
+      this._ultimaRuaRealLng = null;
+      this._ultimoRuaRealTs = 0;
 
       this.entregaNavegacao = entrega;
       this.modo = 'navegacao';
@@ -3441,7 +3775,7 @@ function spxRotasApp() {
       if (entrega.is_sem_destino) {
         this.nomeProximaRua = 'Modo Copiloto • Radares Ativos';
         this.nomeRuaPisoAtual = 'Monitorando Via';
-        this.nomeRuaAtualCarro = 'Monitorando Via';
+        this.nomeRuaAtualCarro = 'Localizando via...';
         this.instrucaoAtual = 'Monitorando radares na pista...';
         this.distanciaProximaManobra = 'LIVRE';
         this.subInstrucaoEmSeguida = '40 Mil Radares Ativos';
@@ -3459,6 +3793,7 @@ function spxRotasApp() {
       this.iconeManobraNav = entrega.is_sem_destino ? '📡' : '⬆️';
       this.chegadaAnunciada = false;
       this.alertaRetornoFalado = false;
+      this.alertaPnrProximidadeFalado = false;
       this.velocidadeGPS = 0;
       this.mapaArrastadoPeloUsuario = false;
       if (this.timeoutRecentralizar) clearTimeout(this.timeoutRecentralizar);
@@ -3618,6 +3953,7 @@ function spxRotasApp() {
         this.atualizarPosicaoAoVivoTelemetria(sLat, sLng, pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0, this.headingAtual, true);
         this.renderizarRadaresNaPistaGL(sLat, sLng);
         this.atualizarMarcadorCarroGL(sLat, sLng);
+        this.atualizarNomeRuaRealOSRM(sLat, sLng, this.headingAtual, true);
 
         const bearingPartida = (this.ultimoHeadingEmMovimento !== null) ? this.ultimoHeadingEmMovimento : this.headingAtual;
         this.headingAtual = bearingPartida;
@@ -3664,10 +4000,11 @@ function spxRotasApp() {
           : this.ultimoHeadingEmMovimento;
         const usarBearing = (isRecalculo || this.velocidadeGPS >= 3.5) && dirParaOSRM !== null && !isNaN(dirParaOSRM);
         const dirArredondada = usarBearing ? ((Math.round(dirParaOSRM) % 360) + 360) % 360 : null;
+        const coneBearing = this.velocidadeGPS >= 10 ? 45 : 65;
 
         if (usarBearing && dirArredondada !== null) {
           try {
-            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},90;`;
+            const urlComBearing = `${this.OSRM_ROUTER_URL}/route/v1/driving/${sLng},${sLat};${eLng},${eLat}?${baseQuery}&bearings=${dirArredondada},${coneBearing};`;
             const resBearing = await fetch(urlComBearing, { signal: AbortSignal.timeout(2200) });
             if (resBearing.ok) {
               const dataBearing = await resBearing.json();
@@ -3719,7 +4056,9 @@ function spxRotasApp() {
           const viaSaida = this.passosRota[0].name || this.passosRota[0].ref;
           if (viaSaida && viaSaida.trim() !== '') {
             this.nomeRuaPisoAtual = viaSaida;
-            this.nomeRuaAtualCarro = viaSaida;
+            if (!this._ultimaRuaRealTs || (Date.now() - this._ultimoRuaRealTs > 5000)) {
+              this.nomeRuaAtualCarro = viaSaida;
+            }
           }
         }
 
@@ -3766,17 +4105,21 @@ function spxRotasApp() {
         ? (this.entregaNavegacao?.endereco || 'seu destino')
         : `o Canetão ${this.entregaNavegacao?.ordem_entrega}`;
 
+      const avisoPnr = (!this.entregaNavegacao?.is_gps_livre && this.entregaNavegacao?.alerta_pnr)
+        ? ` ${this.textoFalaAlertaPnr(this.entregaNavegacao)}`
+        : '';
+
       if (primeiroStep.maneuver?.modifier === 'uturn' || diff > 130) {
         this.alertaRetornoFalado = true;
 
         if (ehViaExpressaComCanteiro) {
           this.instrucaoAtual = 'Destino no sentido oposto. Siga até o retorno oficial';
           this.iconeManobraNav = '⬆️';
-          this.falarTexto(`Atenção: Destino no sentido oposto. Siga em frente até o retorno oficial para ${alvoFala}`);
+          this.falarTexto(`Atenção: Destino no sentido oposto. Siga em frente até o retorno oficial para ${alvoFala}.${avisoPnr}`);
         } else {
           this.instrucaoAtual = `Faça o retorno na ${this.nomeRuaAtualCarro || 'mesma via'}`;
           this.iconeManobraNav = '↩️';
-          this.falarTexto(`Atenção: Destino atrás de você. Faça o retorno na ${this.nomeRuaAtualCarro || 'mesma rua'} para ${alvoFala}`);
+          this.falarTexto(`Atenção: Destino atrás de você. Faça o retorno na ${this.nomeRuaAtualCarro || 'mesma rua'} para ${alvoFala}.${avisoPnr}`);
         }
       } else {
         if (!this.alertaRetornoFalado) {
@@ -3786,6 +4129,7 @@ function spxRotasApp() {
           if (!this.entregaNavegacao?.is_gps_livre && this.entregaNavegacao?.is_volumoso) {
             textoInicio += `. Pacote volumoso guardado em: ${this.entregaNavegacao.nota_local || 'veículo'}`;
           }
+          textoInicio += avisoPnr;
           this.falarTexto(textoInicio);
           this.alertaRetornoFalado = true;
         }
@@ -3798,6 +4142,8 @@ function spxRotasApp() {
       let corFundo = '#ea580c';
       if (this.entregaNavegacao?.is_gps_livre) {
         corFundo = '#0284c7';
+      } else if (this.entregaNavegacao?.alerta_pnr) {
+        corFundo = '#dc2626';
       } else {
         if (this.isPacoteConferido(this.entregaNavegacao)) corFundo = '#16a34a';
         if (this.entregaNavegacao?.status === 'entregue') corFundo = '#dc2626';
@@ -3954,13 +4300,8 @@ function spxRotasApp() {
 
       this.atualizarPosicaoAoVivoTelemetria(rawLat, rawLng, this.velocidadeGPS, this.headingAtual, false);
 
-      if (isSemDestino) {
-        this.nomeRuaAtualCarro = 'Modo Copiloto';
-      } else if (this.nomeRuaPisoAtual && this.nomeRuaPisoAtual.trim() !== '') {
-        this.nomeRuaAtualCarro = this.nomeRuaPisoAtual;
-      } else if (this.passosRota.length > 0) {
-        this.nomeRuaAtualCarro = this.passosRota[0].name || this.passosRota[0].ref || 'Sua Rota';
-      }
+      // Atualiza a pílula da rua diretamente do OSRM real embaixo do pneu (1ms local)
+      this.atualizarNomeRuaRealOSRM(rawLat, rawLng, this.headingAtual, isSemDestino || snap.distRota > 20);
 
       this.verificarRadaresProximos(lat, lng, this.headingAtual);
       this.renderizarRadaresNaPistaGL(lat, lng);
@@ -3992,6 +4333,13 @@ function spxRotasApp() {
       const distDestinoFinal = this.calcularDistancia(rawLat, rawLng, destLat, destLng);
       this.distanciaProximaManobra = distDestinoFinal > 1000 ? (distDestinoFinal / 1000).toFixed(1) + ' km' : Math.round(distDestinoFinal) + ' m';
 
+      // Alerta sonoro de PNR ao se aproximar a 65 metros do portão
+      if (!isGpsLivre && distDestinoFinal <= 65 && distDestinoFinal > 25 && !this.alertaPnrProximidadeFalado && this.entregaNavegacao?.alerta_pnr) {
+        this.alertaPnrProximidadeFalado = true;
+        this.falarTexto(this.textoFalaAlertaPnr(this.entregaNavegacao));
+        if ('vibrate' in navigator) navigator.vibrate([120, 60, 120, 60, 120]);
+      }
+
       if (distDestinoFinal <= 25 && !this.chegadaAnunciada) {
         this.chegadaAnunciada = true;
         let falaChegada = isGpsLivre
@@ -3999,6 +4347,10 @@ function spxRotasApp() {
           : `Você chegou ao destino! Canetão número ${this.entregaNavegacao?.ordem_entrega || ''}, na ${this.entregaNavegacao?.endereco || ''}`;
         if (!isGpsLivre && this.entregaNavegacao?.is_volumoso) {
           falaChegada += `. Atenção: pacote volumoso guardado em: ${this.entregaNavegacao.nota_local || 'veículo'}`;
+        }
+        if (!isGpsLivre && this.entregaNavegacao?.alerta_pnr && !this.alertaPnrProximidadeFalado) {
+          this.alertaPnrProximidadeFalado = true;
+          falaChegada += `. ${this.textoFalaAlertaPnr(this.entregaNavegacao)}`;
         }
         this.falarTexto(falaChegada);
         if ('vibrate' in navigator) navigator.vibrate([100, 50, 100, 50, 100]);
@@ -4059,35 +4411,46 @@ function spxRotasApp() {
         }
       }
 
+      // Avanço inteligente dos passos (não trava nos 14m se fizer curva aberta)
       if (this.passosRota.length > 0 && this.passoAtualIndex < this.passosRota.length) {
-        const stepManobra = this.passosRota[this.passoAtualIndex];
-        const manobraLat = stepManobra.maneuver.location[1];
-        const manobraLng = stepManobra.maneuver.location[0];
-        const distParaManobra = this.calcularDistancia(lat, lng, manobraLat, manobraLng);
-        const info = this.interpretarManobraWaze(stepManobra);
+        const limiteBusca = Math.min(this.passosRota.length - 1, this.passoAtualIndex + 2);
+        for (let k = this.passoAtualIndex; k <= limiteBusca; k++) {
+          const stK = this.passosRota[k];
+          const mLat = stK.maneuver.location[1];
+          const mLng = stK.maneuver.location[0];
+          const dK = this.calcularDistancia(lat, lng, mLat, mLng);
 
-        const isAltaVelocidade = this.velocidadeGPS > 60;
-        const distAvisoLonge = isAltaVelocidade ? 550 : 220;
-        const distAvisoPerto = isAltaVelocidade ? 160 : 65;
-
-        if (distParaManobra <= distAvisoLonge && distParaManobra > distAvisoPerto && !stepManobra._avisoLongeFalado) {
-          stepManobra._avisoLongeFalado = true;
-          const distFmt = isAltaVelocidade ? '500 metros' : '200 metros';
-          this.falarTexto(`A ${distFmt}, ${info.texto}`);
-        }
-
-        if (distParaManobra <= distAvisoPerto && distParaManobra > 25 && !stepManobra._avisoPertoFalado) {
-          stepManobra._avisoPertoFalado = true;
-          this.falarTexto(info.texto);
-        }
-
-        if (distParaManobra < 14) {
-          if (stepManobra.name && stepManobra.name.trim() !== '') {
-            this.nomeRuaPisoAtual = stepManobra.name;
-            this.nomeRuaAtualCarro = stepManobra.name;
+          if (dK < 24) {
+            if (stK.name && stK.name.trim() !== '') {
+              this.nomeRuaPisoAtual = stK.name;
+            }
+            this.passoAtualIndex = k + 1;
+            this.atualizarInstrucaoUI();
+            break;
           }
-          this.passoAtualIndex++;
-          this.atualizarInstrucaoUI();
+        }
+
+        if (this.passoAtualIndex < this.passosRota.length) {
+          const stepManobra = this.passosRota[this.passoAtualIndex];
+          const manobraLat = stepManobra.maneuver.location[1];
+          const manobraLng = stepManobra.maneuver.location[0];
+          const distParaManobra = this.calcularDistancia(lat, lng, manobraLat, manobraLng);
+          const info = this.interpretarManobraWaze(stepManobra);
+
+          const isAltaVelocidade = this.velocidadeGPS > 60;
+          const distAvisoLonge = isAltaVelocidade ? 550 : 220;
+          const distAvisoPerto = isAltaVelocidade ? 160 : 65;
+
+          if (distParaManobra <= distAvisoLonge && distParaManobra > distAvisoPerto && !stepManobra._avisoLongeFalado) {
+            stepManobra._avisoLongeFalado = true;
+            const distFmt = isAltaVelocidade ? '500 metros' : '200 metros';
+            this.falarTexto(`A ${distFmt}, ${info.texto}`);
+          }
+
+          if (distParaManobra <= distAvisoPerto && distParaManobra > 25 && !stepManobra._avisoPertoFalado) {
+            stepManobra._avisoPertoFalado = true;
+            this.falarTexto(info.texto);
+          }
         }
       }
     },
@@ -4170,7 +4533,7 @@ function spxRotasApp() {
       return { icone, texto, rua: step.name || step.ref || this.entregaNavegacao?.endereco || 'Rota' };
     },
 
-    async concluirEntregaPeloNav(entrega) {
+    concluirEntregaPeloNav(entrega) {
       if (!entrega) return;
 
       if (entrega.is_gps_livre) {
@@ -4178,7 +4541,7 @@ function spxRotasApp() {
         return;
       }
 
-      await this.concluirEntrega(entrega);
+      this.concluirEntrega(entrega);
 
       this.pararNavegacao();
       this.modo = 'rua';
@@ -4228,11 +4591,15 @@ function spxRotasApp() {
       this._ultimaCamBearing = null;
       this._ultimoRadaresRenderLat = null;
       this._ultimoRadaresRenderLng = null;
+      this._ultimaRuaRealLat = null;
+      this._ultimaRuaRealLng = null;
+      this._ultimoRuaRealTs = 0;
       this._ultPosOffRoadRecalc = null;
 
       this.modalAcoesGPS = false;
       this.modalMaoUnica = false;
       this.modalAdicionarRadar = false;
+      this.modalReportarPNR = false;
       this.acaoGPSCoordSnapshot = null;
 
       if (!this.entregaNavegacao?.is_gps_livre) {
@@ -4258,6 +4625,7 @@ function spxRotasApp() {
       this.radarProximoAlerta = null;
       this.radarExcessoVelocidade = false;
       this.alertaRetornoFalado = false;
+      this.alertaPnrProximidadeFalado = false;
       this.entregaNavegacao = null;
       this.modo = 'rua';
     },
@@ -4401,11 +4769,12 @@ function spxRotasApp() {
               }
             });
 
-            // Recalcula total_no_local por endereço exato em 3 camadas
             const dicRuas = this.obterRuasLimpasDaCarga(entregasServidor);
             entregasServidor.forEach(e => {
               e.total_no_local = entregasServidor.filter(x => this.saoMesmoEnderecoExato(e, x, dicRuas)).length || 1;
             });
+
+            this.aplicarAlertasPnrNaCarga(entregasServidor);
 
             this.idsConferidos = novosConferidos;
             this.salvarConferidosLocal();
@@ -4608,6 +4977,7 @@ function spxRotasApp() {
       lista.forEach(i => {
         i.total_no_local = lista.filter(x => this.saoMesmoEnderecoExato(i, x, dicRuas)).length || 1;
       });
+      this.aplicarAlertasPnrNaCarga(lista);
 
       return lista;
     },
@@ -4686,9 +5056,49 @@ function spxRotasApp() {
       return null;
     },
 
+    iniciarBarraProgressoOtimizacao() {
+      if (this._timerProgressoOtimizacao) clearInterval(this._timerProgressoOtimizacao);
+      this.progressoOtimizacao = 12;
+      this.textoProgressoOtimizacao = 'Validando partida e retorno...';
+
+      const etapas = [
+        { p: 28, t: 'Aplicando Pingos Inteligentes e regras de rua...' },
+        { p: 52, t: 'Consultando malha viária real no OSRM...' },
+        { p: 76, t: 'Otimizando sequência sem marcha à ré...' },
+        { p: 90, t: 'Gravando paradas e montando sacolas...' }
+      ];
+      let idxEtapa = 0;
+
+      this._timerProgressoOtimizacao = setInterval(() => {
+        if (idxEtapa < etapas.length) {
+          this.progressoOtimizacao = etapas[idxEtapa].p;
+          this.textoProgressoOtimizacao = etapas[idxEtapa].t;
+          idxEtapa++;
+        } else if (this.progressoOtimizacao < 95) {
+          this.progressoOtimizacao += 1;
+        }
+      }, 900);
+    },
+
+    pararBarraProgressoOtimizacao(sucesso = false) {
+      if (this._timerProgressoOtimizacao) {
+        clearInterval(this._timerProgressoOtimizacao);
+        this._timerProgressoOtimizacao = null;
+      }
+      if (sucesso) {
+        this.progressoOtimizacao = 100;
+        this.textoProgressoOtimizacao = '✅ Rota otimizada com sucesso!';
+      } else {
+        this.progressoOtimizacao = 0;
+        this.textoProgressoOtimizacao = '';
+      }
+    },
+
     async enviarParaN8N() {
       if (!this.assinaturaValida) { this.modalAssinatura = true; return; }
       this.carregandoProcesso = true;
+      this.iniciarBarraProgressoOtimizacao();
+
       try {
         if (!this.usuarioId) {
           const resMe = await this.fetchDirectus('/users/me');
@@ -4713,6 +5123,7 @@ function spxRotasApp() {
               const dataDup = await resDup.json();
               if (dataDup?.data && dataDup.data.length > 0) {
                 const rotaExistente = dataDup.data[0];
+                this.pararBarraProgressoOtimizacao(true);
                 this.modalResumoImportacao = false;
                 this.pacotesExtraidos = [];
                 this.nomeArquivo = '';
@@ -4764,12 +5175,14 @@ function spxRotasApp() {
         if (res.ok) {
           const resJson = await res.json();
           if (resJson.bloqueado) {
+            this.pararBarraProgressoOtimizacao(false);
             alert(resJson.mensagem || 'Assinatura necessária.');
             this.modalAssinatura = true;
             return;
           }
 
           if (resJson.duplicada) {
+            this.pararBarraProgressoOtimizacao(true);
             this.modalResumoImportacao = false;
             this.pacotesExtraidos = [];
             this.nomeArquivo = '';
@@ -4782,6 +5195,7 @@ function spxRotasApp() {
             return;
           }
 
+          this.pararBarraProgressoOtimizacao(true);
           this.modalResumoImportacao = false;
           this.pacotesExtraidos = [];
           this.nomeArquivo = '';
@@ -4816,12 +5230,20 @@ function spxRotasApp() {
           this.capturarPosicaoAoVivoSilenciosa(true);
           this.modo = 'carregamento';
         } else {
+          this.pararBarraProgressoOtimizacao(false);
           alert('Erro no servidor ao calcular rota (verifique se o servidor está ligado).');
         }
       } catch (e) {
+        this.pararBarraProgressoOtimizacao(false);
         alert('Erro de conexão com o servidor ao calcular rota: ' + e.message);
       } finally {
         this.carregandoProcesso = false;
+        setTimeout(() => {
+          if (!this.carregandoProcesso) {
+            this.progressoOtimizacao = 0;
+            this.textoProgressoOtimizacao = '';
+          }
+        }, 600);
       }
     },
 
