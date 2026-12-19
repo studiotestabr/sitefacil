@@ -7,123 +7,103 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="https://flaticon.com">
   <title>StudioTesta Cam</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
-    
-    /* Botão Instalar PWA */
-    .btn-install { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); }
+    .btn-install { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); }
     .btn-install:active { transform: scale(0.96); }
-
-    /* Login */
     #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 24px; gap: 16px; }
     .login-box { background: #1e293b; padding: 28px; border-radius: 16px; width: 100%; max-width: 360px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); text-align: center; }
     .login-box h2 { margin-bottom: 8px; font-size: 20px; }
     .login-box p { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
     .login-box input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 14px; outline: none; }
     .login-box button.btn-login { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #3b82f6; color: #fff; font-weight: 600; font-size: 16px; cursor: pointer; }
-
-    /* Header */
     header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; gap: 8px; }
     header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .badge { background: #10b981; color: #022c22; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
     .btn-sair { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-
-    /* Grid de Câmeras */
     main { padding: 14px; display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 900px; width: 100%; margin: 0 auto; }
     @media (min-width: 768px) { main { grid-template-columns: 1fr 1fr; } }
-
     .cam-card { background: #1e293b; border-radius: 14px; overflow: hidden; border: 1px solid #334155; }
     .cam-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; background: #162032; }
     .cam-title { font-size: 14px; font-weight: 600; }
     .video-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
-
-    /* Controles */
     .controls { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .action-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .btn { background: #334155; color: #f8fafc; border: none; padding: 10px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.15s; }
     .btn:active { transform: scale(0.96); background: #3b82f6; }
     .btn-cor { background: #0284c7; }
     .btn-auto { background: #475569; }
-
-    /* D-Pad PTZ */
     .ptz-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); gap: 6px; justify-content: center; margin-top: 4px; }
     .ptz-btn { background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 10px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .ptz-btn:active { background: #3b82f6; border-color: #3b82f6; }
     .ptz-center { background: transparent; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-
     #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #3b82f6; color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 99; }
   </style>
 </head>
 <body>
-
-  <!-- Tela de Login -->
   <div id="login-screen">
     <div class="login-box">
       <h2>🔒 StudioTesta Cam</h2>
       <p>Acesso privado às câmeras locais</p>
-      <input type="password" id="senha-input" placeholder="Digite a senha de acesso" onkeypress="if(event.key==='Enter') fazerLogin()">
-      <button class="btn-login" onclick="fazerLogin()">Entrar</button>
+      <input type="password" id="senha-input" placeholder="Digite a senha de acesso">
+      <button type="button" class="btn-login" id="btn-entrar">Entrar</button>
     </div>
-    <button class="btn-install" id="install-btn-login" onclick="instalarPWA()">📲 Instalar App no Celular</button>
+    <button type="button" class="btn-install" id="install-btn-login">📲 Instalar App no Celular</button>
   </div>
 
-  <!-- App Principal -->
   <div id="app-screen" style="display: none;">
     <header>
       <h1>📹 StudioCam <span class="badge">LIVE</span></h1>
       <div class="header-actions">
-        <button class="btn-install" id="install-btn-header" onclick="instalarPWA()">📲 Instalar</button>
-        <button class="btn-sair" onclick="sair()">Sair</button>
+        <button type="button" class="btn-install" id="install-btn-header" style="padding: 6px 10px; font-size: 12px;">📲 Instalar</button>
+        <button type="button" class="btn-sair" id="btn-sair">Sair</button>
       </div>
     </header>
 
     <main>
-      <!-- Câmera 1: Rua / iCSee -->
       <div class="cam-card">
         <div class="cam-header">
           <span class="cam-title">🛣️ Rua / Portão (iCSee)</span>
-          <button class="btn" style="padding: 4px 8px;" onclick="recarregar('frame-icsee')">🔄</button>
+          <button type="button" class="btn" style="padding: 4px 8px;" onclick="recarregar('frame-icsee')">🔄</button>
         </div>
         <div class="video-wrap">
           <iframe id="frame-icsee" allow="autoplay; microphone; fullscreen" allowfullscreen></iframe>
         </div>
         <div class="controls">
           <div class="action-row">
-            <button class="btn btn-cor" onclick="mudarCor(1)">☀️ Modo Cor</button>
-            <button class="btn btn-auto" onclick="mudarCor(0)">🌙 Auto IR</button>
-            <button class="btn" onclick="abrirTelaCheia('camera_icsee')">⛶ Tela Cheia</button>
+            <button type="button" class="btn btn-cor" onclick="mudarCor(1)">☀️ Modo Cor</button>
+            <button type="button" class="btn btn-auto" onclick="mudarCor(0)">🌙 Auto IR</button>
+            <button type="button" class="btn" onclick="abrirTelaCheia('camera_icsee')">⛶ Tela Cheia</button>
           </div>
           <div class="ptz-pad">
             <div></div>
-            <button class="ptz-btn" onclick="mover('icsee', 'up')">▲</button>
+            <button type="button" class="ptz-btn" onclick="mover('icsee', 'up')">▲</button>
             <div></div>
-            <button class="ptz-btn" onclick="mover('icsee', 'left')">◀</button>
+            <button type="button" class="ptz-btn" onclick="mover('icsee', 'left')">◀</button>
             <div class="ptz-center">360°</div>
-            <button class="ptz-btn" onclick="mover('icsee', 'right')">▶</button>
+            <button type="button" class="ptz-btn" onclick="mover('icsee', 'right')">▶</button>
             <div></div>
-            <button class="ptz-btn" onclick="mover('icsee', 'down')">▼</button>
+            <button type="button" class="ptz-btn" onclick="mover('icsee', 'down')">▼</button>
             <div></div>
           </div>
         </div>
       </div>
 
-      <!-- Câmera 2: Fundos / Yoosee -->
       <div class="cam-card">
         <div class="cam-header">
           <span class="cam-title">🏠 Fundos (Yoosee)</span>
-          <button class="btn" style="padding: 4px 8px;" onclick="recarregar('frame-yoosee')">🔄</button>
+          <button type="button" class="btn" style="padding: 4px 8px;" onclick="recarregar('frame-yoosee')">🔄</button>
         </div>
         <div class="video-wrap">
           <iframe id="frame-yoosee" allow="autoplay; microphone; fullscreen" allowfullscreen></iframe>
         </div>
         <div class="controls">
           <div class="action-row" style="grid-template-columns: 1fr;">
-            <button class="btn" onclick="abrirTelaCheia('camera_yoosee')">⛶ Abrir em Tela Cheia</button>
+            <button type="button" class="btn" onclick="abrirTelaCheia('camera_yoosee')">⛶ Abrir em Tela Cheia</button>
           </div>
         </div>
       </div>
@@ -136,8 +116,7 @@
     const GO2RTC_URL = "https://studiotesta.com.br";
     const API_URL = "https://studiotesta.com.br";
 
-    // Registro do Service Worker e Captura do Botão de Instalação PWA
-    let deferredPrompt;
+    let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -151,7 +130,7 @@
 
     async function instalarPWA() {
       if (!deferredPrompt) {
-        avisar("App já instalado ou use o menu do navegador");
+        avisar("Aguarde validar ou já instalado");
         return;
       }
       deferredPrompt.prompt();
@@ -167,7 +146,7 @@
       const t = document.getElementById("toast");
       t.innerText = msg;
       t.style.opacity = 1;
-      setTimeout(() => t.style.opacity = 0, 2000);
+      setTimeout(() => t.style.opacity = 0, 2200);
     }
 
     function iniciarApp() {
@@ -179,7 +158,10 @@
 
     function fazerLogin() {
       const senha = document.getElementById("senha-input").value.trim();
-      if (!senha) return;
+      if (!senha) {
+        avisar("Digite a senha primeiro!");
+        return;
+      }
       localStorage.setItem("cam_token", senha);
       iniciarApp();
     }
@@ -196,35 +178,47 @@
     }
 
     function abrirTelaCheia(streamName) {
-window.open(${GO2RTC_URL}/stream.html?src=${streamName}&mode=webrtc, "_blank");
-}
-async function mover(camera, direcao) {
-const token = localStorage.getItem("cam_token");
-avisar(Movendo ${direcao}...);
-try {
-const res = await fetch(${API_URL}/ptz/${camera}/${direcao}, {
-method: "POST",
-headers: { "x-token": token }
-});
-if (res.status === 401) avisar("Senha incorreta!");
-} catch (e) {
-avisar("Erro de conexão com servidor");
-}
-}
-async function mudarCor(modo) {
-const token = localStorage.getItem("cam_token");
-avisar(modo === 1 ? "Ativando Modo Colorido..." : "Ativando Modo Automático...");
-try {
-const res = await fetch(${API_URL}/cor/${modo}, {
-method: "POST",
-headers: { "x-token": token }
-});
-if (res.status === 401) avisar("Senha incorreta!");
-} catch (e) {
-avisar("Erro de conexão");
-}
-}
-window.onload = () => {
-const saved = localStorage.getItem("cam_token");
-if (saved) iniciarApp();
-};
+      window.open(`${GO2RTC_URL}/stream.html?src=${streamName}&mode=webrtc`, "_blank");
+    }
+
+    async function mover(camera, direcao) {
+      const token = localStorage.getItem("cam_token");
+      avisar(`Movendo ${direcao}...`);
+      try {
+        const res = await fetch(`${API_URL}/ptz/${camera}/${direcao}`, {
+          method: "POST",
+          headers: { "x-token": token }
+        });
+        if (res.status === 401) avisar("Senha incorreta!");
+      } catch (e) {
+        avisar("Erro de conexão com servidor");
+      }
+    }
+
+    async function mudarCor(modo) {
+      const token = localStorage.getItem("cam_token");
+      avisar(modo === 1 ? "Ativando Modo Colorido..." : "Ativando Modo Automático...");
+      try {
+        const res = await fetch(`${API_URL}/cor/${modo}`, {
+          method: "POST",
+          headers: { "x-token": token }
+        });
+        if (res.status === 401) avisar("Senha incorreta!");
+      } catch (e) {
+        avisar("Erro de conexão");
+      }
+    }
+
+    document.getElementById("btn-entrar").addEventListener("click", fazerLogin);
+    document.getElementById("btn-sair").addEventListener("click", sair);
+    document.getElementById("install-btn-login").addEventListener("click", instalarPWA);
+    document.getElementById("install-btn-header").addEventListener("click", instalarPWA);
+    document.getElementById("senha-input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") fazerLogin();
+    });
+
+    const saved = localStorage.getItem("cam_token");
+    if (saved) iniciarApp();
+  </script>
+</body>
+</html>
