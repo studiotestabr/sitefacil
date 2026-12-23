@@ -308,18 +308,33 @@
       const custoTotalCombustivel = litrosGastos * precoLitro;
       const custoPorPacote = entregues.length > 0 ? (custoTotalCombustivel / entregues.length) : (totalPacotes > 0 ? (custoTotalCombustivel / totalPacotes) : 0);
 
-      // 3. ANÁLISE POR BAIRRO
-      const contagemBairros = {};
+      // 3. ANÁLISE POR BAIRRO (Unifica maiúsculas/minúsculas, acentos e espaços extras)
+      const mapaBairros = {};
       ordenadas.forEach(p => {
-        const bairro = (p.bairro || 'Centro / Outros').trim();
-        contagemBairros[bairro] = (contagemBairros[bairro] || 0) + 1;
+        const bruto = String(p.bairro || 'Centro / Outros').replace(/\s+/g, ' ').trim() || 'Centro / Outros';
+        const chave = this.normalizarTextoBasico(bruto);
+        if (!mapaBairros[chave]) {
+          mapaBairros[chave] = { qtd: 0, variantes: {} };
+        }
+        mapaBairros[chave].qtd += 1;
+        mapaBairros[chave].variantes[bruto] = (mapaBairros[chave].variantes[bruto] || 0) + 1;
       });
 
-      const listaBairros = Object.entries(contagemBairros)
-        .map(([nome, qtd]) => ({
-          nome,
-          qtd,
-          porcentagem: totalPacotes > 0 ? Math.round((qtd / totalPacotes) * 100) : 0
+      const escolherNomeBairro = (variantes) => {
+        // Usa a grafia mais frequente; em empate, prefere maiúsculas/acentos corretos
+        return Object.entries(variantes).sort((a, b) => {
+          if (b[1] !== a[1]) return b[1] - a[1];
+          const scoreA = (a[0].match(/[A-ZÀ-Ú]/g) || []).length * 2 + (a[0].match(/[à-ú]/g) || []).length;
+          const scoreB = (b[0].match(/[A-ZÀ-Ú]/g) || []).length * 2 + (b[0].match(/[à-ú]/g) || []).length;
+          return scoreB - scoreA;
+        })[0]?.[0] || 'Centro / Outros';
+      };
+
+      const listaBairros = Object.values(mapaBairros)
+        .map(item => ({
+          nome: escolherNomeBairro(item.variantes),
+          qtd: item.qtd,
+          porcentagem: totalPacotes > 0 ? Math.round((item.qtd / totalPacotes) * 100) : 0
         }))
         .sort((a, b) => b.qtd - a.qtd);
 
