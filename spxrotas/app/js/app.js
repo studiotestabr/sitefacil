@@ -1,12 +1,14 @@
 /* ==========================================================================
-   SPXrotas Pro v3.7.0 - Núcleo Mestre Reativo Oficial
+   SPXrotas Pro v3.7.1 - Núcleo Mestre Reativo Oficial
    Padrão Claro (Dia / Sol / Guidão de Moto), Parser Inteligente em 3 Camadas,
    Sistema PNR Completo (2 Níveis de Voz + Apto/Bloco + '+' GPS + Histórico),
    Agrupamento Distinto de Mesma Parada SPX (Sem Baixa Conjunta),
    Total de Paradas + Barra de Progresso na Otimização,
    Baixa Instantânea Optimistic UI (Sem Travamento / Anti-Duplo-Toque),
    Bipador Ultra-Rápido 720p Sequencial, Nome Real da Rua via OSRM /nearest,
-   Hub '+' no GPS 3D com Snapshot, Bloqueio Estrito de Vencidos & Sync Offline
+   Hub '+' no GPS 3D com Snapshot, Bloqueio Estrito de Vencidos,
+   SyncQueue Prioritária Blindada (Timeout + Zero Bloqueio em Fila) &
+   Normalização de Bairros com/sem Acento
    Arquivo: /spxrotas/app/js/app.js
    ========================================================================== */
 
@@ -174,6 +176,8 @@ function spxRotasApp() {
     estaOnline: navigator.onLine,
     syncQueue: JSON.parse(localStorage.getItem('spxrotas_sync_queue') || '[]'),
     processandoSync: false,
+    _syncReexecutar: false,
+    _ultimoAvisoSyncErroMs: 0,
     intervaloSyncOffline: null,
 
     // 7. CONFERÊNCIA ANTI-PACOTE TROCADO (LISTA DE IDS BIPADOS)
@@ -1422,7 +1426,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // ARQUITETURA OFFLINE-FIRST (SYNCQUEUE & GRAVAÇÃO BLINDADA NO DIRECTUS)
+    // ARQUITETURA OFFLINE-FIRST (SYNCQUEUE PRIORITÁRIA & SEM TRAVAMENTO)
     // =========================================================================
     get totalFilaSync() {
       return (this.syncQueue || []).length;
@@ -1444,6 +1448,7 @@ function spxRotasApp() {
         metodo: metodo || 'PATCH',
         endpoint: endpoint,
         payload: payload,
+        tentativas: 0,
         timestamp: Date.now()
       };
 
@@ -1451,51 +1456,128 @@ function spxRotasApp() {
       this.salvarFilaSyncLocal();
 
       if (navigator.onLine) {
-        this.processarFilaSync();
+        if (this.processandoSync) {
+          this._syncReexecutar = true;
+        } else {
+          this.processarFilaSync();
+        }
       }
     },
 
+    prioridadeSyncItem(item) {
+      const ep = item?.endpoint || '';
+      if (ep.startsWith('/items/entregas/')) return 0;      // Baixa de entregas SEMPRE primeiro!
+      if (ep.startsWith('/items/drivexps_users/')) return 1;
+      if (ep.startsWith('/items/rotas/')) return 2;         // Telemetria depois
+      return 3;                                             // PNR, radares, mão única, pingos
+    },
+
     async processarFilaSync() {
-      if (this.processandoSync || !this.syncQueue || this.syncQueue.length === 0) return;
+      if (this.processandoSync) {
+        this._syncReexecutar = true;
+        return;
+      }
+      if (!this.syncQueue || this.syncQueue.length === 0) return;
       if (!navigator.onLine) {
         this.estaOnline = false;
         return;
       }
 
       this.processandoSync = true;
-      const filaCopia = [...this.syncQueue];
+      let precisaReexecutar = false;
 
-      for (const item of filaCopia) {
-        try {
-          let res = await this.fetchDirectus(item.endpoint, {
-            method: item.metodo,
-            body: JSON.stringify(item.payload)
+      try {
+        do {
+          this._syncReexecutar = false;
+          const filaOrdenada = [...this.syncQueue].sort((a, b) => {
+            const pA = this.prioridadeSyncItem(a);
+            const pB = this.prioridadeSyncItem(b);
+            if (pA !== pB) return pA - pB;
+            return (a.timestamp || 0) - (b.timestamp || 0);
           });
 
-          if (res && (res.status === 400 || res.status === 403) && item.metodo === 'PATCH' && item.endpoint.startsWith('/items/entregas/') && item.payload?.status !== undefined && Object.keys(item.payload).length > 1) {
-            res = await this.fetchDirectus(item.endpoint, {
-              method: 'PATCH',
-              body: JSON.stringify({ status: item.payload.status })
-            });
+          let erroRedeGlobal = false;
+
+          for (const item of filaOrdenada) {
+            if (!navigator.onLine) {
+              this.estaOnline = false;
+              erroRedeGlobal = true;
+              break;
+            }
+
+            const ehEntrega = item.endpoint && item.endpoint.startsWith('/items/entregas/');
+
+            try {
+              let res = await this.fetchDirectus(item.endpoint, {
+                method: item.metodo,
+                body: JSON.stringify(item.payload)
+              });
+
+              if (res && (res.status === 400 || res.status === 403) && item.metodo === 'PATCH' && ehEntrega && item.payload?.status !== undefined && Object.keys(item.payload).length > 1) {
+                res = await this.fetchDirectus(item.endpoint, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ status: item.payload.status })
+                });
+              }
+
+              if (res && (res.ok || res.status === 404)) {
+                if (res.ok) this.estaOnline = true;
+                this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
+                this.salvarFilaSyncLocal();
+                continue;
+              }
+
+              if (res && res.status === 401) {
+                const agora = Date.now();
+                if (agora - this._ultimoAvisoSyncErroMs > 20000) {
+                  this._ultimoAvisoSyncErroMs = agora;
+                  this.mostrarToast('⚠️ Sessão expirada — entre novamente para sincronizar entregas!', 4500);
+                }
+                erroRedeGlobal = true;
+                break;
+              }
+
+              if (res && (res.status === 400 || res.status === 403)) {
+                console.warn('[SPXrotas Sync] Item rejeitado pelo servidor:', res.status, item.endpoint, item.payload);
+                if (ehEntrega) {
+                  const agora = Date.now();
+                  if (agora - this._ultimoAvisoSyncErroMs > 15000) {
+                    this._ultimoAvisoSyncErroMs = agora;
+                    this.mostrarToast(`⚠️ Falha ao salvar entrega no banco (HTTP ${res.status})`, 4000);
+                  }
+                }
+                this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
+                this.salvarFilaSyncLocal();
+                continue;
+              }
+
+              const refItem = this.syncQueue.find(q => q.id === item.id);
+              if (refItem) refItem.tentativas = (refItem.tentativas || 0) + 1;
+              this.salvarFilaSyncLocal();
+              if (res && res.status >= 500) {
+                this.estaOnline = false;
+                erroRedeGlobal = true;
+                break;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                if (ehEntrega) {
+                  erroRedeGlobal = true;
+                  break;
+                }
+                continue;
+              }
+              this.estaOnline = false;
+              erroRedeGlobal = true;
+              break;
+            }
           }
 
-          if (res && (res.ok || res.status === 404)) {
-            if (res.ok) this.estaOnline = true;
-            this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
-            this.salvarFilaSyncLocal();
-          } else if (res && (res.status === 400 || res.status === 403)) {
-            this.syncQueue = this.syncQueue.filter(q => q.id !== item.id);
-            this.salvarFilaSyncLocal();
-          } else {
-            break;
-          }
-        } catch (err) {
-          this.estaOnline = false;
-          break;
-        }
+          precisaReexecutar = this._syncReexecutar && !erroRedeGlobal && this.syncQueue.length > 0 && navigator.onLine;
+        } while (precisaReexecutar);
+      } finally {
+        this.processandoSync = false;
       }
-
-      this.processandoSync = false;
     },
 
     // =========================================================================
@@ -2061,12 +2143,10 @@ function spxRotasApp() {
         status: 'ativo'
       };
 
-      // Atualiza imediatamente em memória e no cache offline
       this.listaPnrs.unshift({ id: `local_${Date.now()}`, ...registro });
       localStorage.setItem('spxrotas_pnr_cache', JSON.stringify(this.listaPnrs));
       this.aplicarAlertasPnrNaCarga(this.entregas);
 
-      // Envia para o Directus (tabela spxrotas_pnr) em segundo plano
       this.enfileirarSincronizacao('POST', '/items/spxrotas_pnr', registro);
 
       this.fecharModalReportarPNR();
@@ -2643,7 +2723,7 @@ function spxRotasApp() {
     },
 
     // =========================================================================
-    // COMUNICAÇÃO DIRECTUS (COM RENOVAÇÃO CORRIGIDA DE SESSÃO & BLINDAGEM)
+    // COMUNICAÇÃO DIRECTUS (COM TIMEOUT REAL, RENOVAÇÃO & BLINDAGEM)
     // =========================================================================
     async fetchDirectus(path, options = {}) {
       const url = path.startsWith('http') ? path : `${this.DIRECTUS_URL}${path}`;
@@ -2655,10 +2735,21 @@ function spxRotasApp() {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
+      const executarComTimeout = async (fetchUrl, fetchParams, timeoutMs = 8000) => {
+        if (fetchParams.signal) return await fetch(fetchUrl, fetchParams);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(fetchUrl, { ...fetchParams, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
       const fetchOpts = { ...options, headers, credentials: 'include' };
 
       try {
-        let res = await fetch(url, fetchOpts);
+        let res = await executarComTimeout(url, fetchOpts, 8000);
 
         if (res.status >= 500) {
           this.estaOnline = false;
@@ -2674,7 +2765,7 @@ function spxRotasApp() {
             } else {
               delete headers['Authorization'];
             }
-            res = await fetch(url, { ...fetchOpts, headers });
+            res = await executarComTimeout(url, { ...fetchOpts, headers }, 8000);
           }
         }
 
@@ -2683,7 +2774,9 @@ function spxRotasApp() {
         }
         return res;
       } catch (networkError) {
-        this.estaOnline = false;
+        if (!networkError || networkError.name !== 'AbortError') {
+          this.estaOnline = false;
+        }
         throw networkError;
       }
     },
@@ -2692,27 +2785,34 @@ function spxRotasApp() {
       const refreshToken = localStorage.getItem('directus_refresh_token');
 
       const tentarComModo = async (payload) => {
-        const res = await fetch(`${this.DIRECTUS_URL}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          let data = null;
-          try { data = await res.json(); } catch (e) {}
-          if (data?.data?.access_token) {
-            this.tokenAcesso = data.data.access_token;
-            localStorage.setItem('directus_token', this.tokenAcesso);
-            if (data.data.refresh_token) {
-              localStorage.setItem('directus_refresh_token', data.data.refresh_token);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const res = await fetch(`${this.DIRECTUS_URL}/auth/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          if (res.ok) {
+            let data = null;
+            try { data = await res.json(); } catch (e) {}
+            if (data?.data?.access_token) {
+              this.tokenAcesso = data.data.access_token;
+              localStorage.setItem('directus_token', this.tokenAcesso);
+              if (data.data.refresh_token) {
+                localStorage.setItem('directus_refresh_token', data.data.refresh_token);
+              }
+            } else {
+              this.tokenAcesso = null;
+              localStorage.removeItem('directus_token');
             }
-          } else {
-            this.tokenAcesso = null;
-            localStorage.removeItem('directus_token');
+            this._ultimoRefreshSessaoMs = Date.now();
+            return true;
           }
-          this._ultimoRefreshSessaoMs = Date.now();
-          return true;
+        } finally {
+          clearTimeout(timer);
         }
         return false;
       };
@@ -2841,8 +2941,8 @@ function spxRotasApp() {
 
     get entregasNoBairroRestantes() {
       if (!this.entregaAtual) return 0;
-      const bAtual = (this.entregaAtual.bairro || '').toLowerCase().trim();
-      return this.naoEntregues.filter(e => (e.bairro || '').toLowerCase().trim() === bAtual).length;
+      const bAtual = this.normalizarTextoBasico(this.entregaAtual.bairro || '');
+      return this.naoEntregues.filter(e => this.normalizarTextoBasico(e.bairro || '') === bAtual).length;
     },
 
     get entregasFiltradas() {
@@ -3046,7 +3146,7 @@ function spxRotasApp() {
       if (this.coordPartidaSalva) localStorage.setItem('spxrotas_coord_partida', JSON.stringify(this.coordPartidaSalva));
       if (this.coordChegadaSalva) localStorage.setItem('spxrotas_coord_chegada', JSON.stringify(this.coordChegadaSalva));
     },
-    // =========================================================================
+     // =========================================================================
     // MOTOR DE RADARES BLINDADO & ECONÔMICO (RAIO DE 3KM, ZERO LAG WEBGL)
     // =========================================================================
     carregarRadaresDoCacheOffline() {
@@ -3240,6 +3340,7 @@ function spxRotasApp() {
 
         const projX = t * dx;
         const projY = t * dy;
+
         const distM = Math.sqrt((px - projX) * (px - projX) + (py - projY) * (py - projY));
         if (distM < menorDist) menorDist = distM;
       }
@@ -3460,7 +3561,6 @@ function spxRotasApp() {
       if (dadosExtras.entregue_em !== undefined) payloadBanco.entregue_em = dadosExtras.entregue_em;
       if (dadosExtras.tempo_atendimento_seg !== undefined) payloadBanco.tempo_atendimento_seg = dadosExtras.tempo_atendimento_seg;
 
-      // Enfileira e sincroniza em segundo plano em 0ms (UI instantânea sem travar no 4G)
       this.enfileirarSincronizacao('PATCH', `/items/entregas/${id}`, payloadBanco);
     },
 
